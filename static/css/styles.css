@@ -808,3 +808,22 @@ body:has(.chat-fab) .site-footer { padding-bottom: 4.5rem; }
   .step-card { border: 2px solid CanvasText; }
   .step-card__num { border: 2px solid CanvasText; }
 }
+
+/* 10. Decorative icons on the question cards (hidden from screen readers) */
+.icon { width: 1em; height: 1em; display: block; }
+.concern-card__icon {
+  display: inline-grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  margin-bottom: 0.75rem;
+  border-radius: 50%;
+  background: var(--byrm-blue-pale);
+  color: var(--byrm-blue-dark);
+  font-size: 1.5rem;
+}
+.concern-card:hover .concern-card__icon { background: var(--byrm-blue-soft); }
+@media (forced-colors: active) {
+  .concern-card__icon { border: 1px solid CanvasText; }
+  .icon { color: CanvasText; }
+}

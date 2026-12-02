@@ -179,3 +179,26 @@ class NextStepsCardTests(TestCase):
         for title in ["Evaluate the candidate", "Consider reasonable adjustments", "Ask the candidate", "Offer an interview"]:
             self.assertContains(response, title)
         self.assertContains(response, "Employers have a legal duty to consider them.")
+
+
+class ConcernIconTests(TestCase):
+    fixtures = ["content"]
+
+    def test_every_card_has_a_decorative_icon(self):
+        response = self.client.get(reverse("core:concerns"))
+        self.assertContains(response, 'class="concern-card__icon"', count=6)
+        self.assertContains(response, 'aria-hidden="true" focusable="false"', count=6)
+
+    def test_every_icon_choice_has_a_template(self):
+        from django.template.loader import get_template
+
+        for value, _label in Concern.ICON_CHOICES:
+            if value:
+                with self.subTest(icon=value):
+                    get_template(f"icons/{value}.svg")
+
+    def test_card_without_icon_still_renders(self):
+        Concern.objects.filter(slug="health-and-safety").update(icon="")
+        response = self.client.get(reverse("core:concerns"))
+        self.assertContains(response, 'class="concern-card__icon"', count=5)
+        self.assertContains(response, "What about health and safety?")

@@ -5,8 +5,8 @@ from .models import CandidateLink, Concern, GuideCharacter, KnowledgeSnippet, Re
 
 @admin.register(Concern)
 class ConcernAdmin(admin.ModelAdmin):
-    list_display = ("question", "order", "is_published")
-    list_editable = ("order", "is_published")
+    list_display = ("question", "icon", "order", "is_published")
+    list_editable = ("icon", "order", "is_published")
     prepopulated_fields = {"slug": ("question",)}
     filter_horizontal = ("resources",)
 

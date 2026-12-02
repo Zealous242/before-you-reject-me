@@ -66,11 +66,28 @@ class Resource(models.Model):
 class Concern(models.Model):
     """A common employer worry and its approved, plain-English answer."""
 
+    # Decorative card icons. Each value matches a file in templates/icons/.
+    ICON_CHOICES = [
+        ("", "No icon"),
+        ("work", "Briefcase (work)"),
+        ("pound", "Pound sign (cost)"),
+        ("safety", "Shield (health and safety)"),
+        ("person", "Person (independence)"),
+        ("chat", "Speech bubbles (conversation)"),
+        ("computer", "Computer (technology)"),
+    ]
+
     slug = models.SlugField(unique=True)
     question = models.CharField(max_length=200)
     summary = models.CharField(
         max_length=200,
         help_text="One-line teaser shown on the question card.",
+    )
+    icon = models.CharField(
+        max_length=20,
+        choices=ICON_CHOICES,
+        blank=True,
+        help_text="Small decorative icon on the question card (hidden from screen readers).",
     )
     answer = models.TextField(help_text="Short approved answer. Blank lines separate paragraphs.")
     detail = models.TextField(blank=True, help_text="Optional 'Read more' content.")

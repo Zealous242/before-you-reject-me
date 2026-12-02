@@ -93,7 +93,8 @@
       "resources": [
         1,
         2
-      ]
+      ],
+      "icon": "work"
     }
   },
   {
@@ -107,7 +108,8 @@
       "detail": "We don't give funding amounts or eligibility decisions here. For accurate, up-to-date information, look at the official Access to Work guidance.",
       "order": 2,
       "is_published": true,
-      "resources": []
+      "resources": [],
+      "icon": "pound"
     }
   },
   {
@@ -121,7 +123,8 @@
       "detail": "",
       "order": 3,
       "is_published": true,
-      "resources": []
+      "resources": [],
+      "icon": "safety"
     }
   },
   {
@@ -135,7 +138,8 @@
       "detail": "",
       "order": 4,
       "is_published": true,
-      "resources": []
+      "resources": [],
+      "icon": "person"
     }
   },
   {
@@ -149,7 +153,8 @@
       "detail": "A good open question at interview is: \"Is there anything you need from us to take part in this interview, or to do this role well?\"",
       "order": 5,
       "is_published": true,
-      "resources": []
+      "resources": [],
+      "icon": "chat"
     }
   },
   {
@@ -165,7 +170,8 @@
       "is_published": true,
       "resources": [
         2
-      ]
+      ],
+      "icon": "computer"
     }
   },
   {

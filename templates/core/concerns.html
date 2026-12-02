@@ -13,6 +13,7 @@
   {% for concern in concerns %}
   <li>
     <a class="concern-card{% if concern.slug in viewed %} is-viewed{% endif %}" href="{{ concern.get_absolute_url }}">
+      {% if concern.icon %}<span class="concern-card__icon">{% include "icons/"|add:concern.icon|add:".svg" %}</span>{% endif %}
       <h2 class="concern-card__title">{{ concern.question }}</h2>
       <p class="concern-card__summary">{{ concern.summary }}</p>
       {% if concern.slug in viewed %}
