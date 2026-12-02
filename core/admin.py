@@ -1,6 +1,6 @@
 from django.contrib import admin
 
-from .models import CandidateLink, Concern, GuideCharacter, KnowledgeSnippet
+from .models import CandidateLink, Concern, GuideCharacter, KnowledgeSnippet, Resource
 
 
 @admin.register(Concern)
@@ -8,6 +8,13 @@ class ConcernAdmin(admin.ModelAdmin):
     list_display = ("question", "order", "is_published")
     list_editable = ("order", "is_published")
     prepopulated_fields = {"slug": ("question",)}
+    filter_horizontal = ("resources",)
+
+
+@admin.register(Resource)
+class ResourceAdmin(admin.ModelAdmin):
+    list_display = ("title", "organisation", "format_note", "show_on_next_steps", "is_published", "order")
+    list_editable = ("show_on_next_steps", "is_published", "order")
 
 
 @admin.register(KnowledgeSnippet)

@@ -18,6 +18,8 @@
   {% endif %}
 </article>
 
+{% include "partials/resources.html" with resources=concern.published_resources heading="See people at work" heading_id="resources-heading" intro="Hear from blind and partially sighted people about how they do their jobs." %}
+
 {% include "partials/guide.html" with message="Want to know more? You can ask me a follow-up question at any time." %}
 
 <div class="d-flex flex-wrap gap-3">

@@ -1,0 +1,21 @@
+{% comment %}
+  List of approved external resources (e.g. films of people at work).
+  Usage: {% include "partials/resources.html" with resources=... heading="..." heading_id="..." intro="..." %}
+  The format note ("video on Facebook") is visible text, so everyone knows
+  what to expect before leaving the site.
+{% endcomment %}
+{% if resources %}
+<section class="resources" aria-labelledby="{{ heading_id }}">
+  <h2 id="{{ heading_id }}" class="h4">{{ heading }}</h2>
+  {% if intro %}<p>{{ intro }}</p>{% endif %}
+  <ul class="resources__list">
+    {% for r in resources %}
+    <li class="resources__item">
+      <a class="resources__link" href="{{ r.url }}">{{ r.title }}</a>
+      <span class="resources__meta">{{ r.organisation }}, {{ r.format_note }}</span>
+      <p class="resources__desc mb-0">{{ r.description }}</p>
+    </li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}

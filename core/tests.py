@@ -1,7 +1,7 @@
 from django.test import TestCase
 from django.urls import reverse
 
-from .models import CandidateLink, Concern, GuideCharacter
+from .models import CandidateLink, Concern, GuideCharacter, Resource
 
 
 class JourneyTests(TestCase):
@@ -52,6 +52,43 @@ class JourneyTests(TestCase):
     def test_fair_recruitment_key_message(self):
         response = self.client.get(reverse("core:fair_recruitment"))
         self.assertContains(response, "Don't let assumptions about sight loss make the decision for you.")
+
+    def test_fair_recruitment_states_responsibilities_without_legal_advice(self):
+        response = self.client.get(reverse("core:fair_recruitment"))
+        self.assertContains(response, "legal and ethical responsibilities")
+        self.assertContains(response, "legal duty to consider reasonable adjustments")
+        self.assertContains(response, "not legal advice")
+
+
+class ResourceTests(TestCase):
+    fixtures = ["content"]
+
+    def test_work_examples_on_how_would_they_do_this_job(self):
+        response = self.client.get(reverse("core:concern_detail", args=["how-would-they-do-this-job"]))
+        self.assertContains(response, "See people at work")
+        self.assertContains(response, "https://www.pocklington.org.uk/employment/we-work/")
+        self.assertContains(response, "video on Facebook")
+
+    def test_jaws_answer_links_jaws_film_only(self):
+        response = self.client.get(reverse("core:concern_detail", args=["jaws-nvda-zoomtext"]))
+        self.assertContains(response, "Blind and Able")
+        self.assertNotContains(response, "pocklington.org.uk/employment/we-work")
+
+    def test_answers_without_resources_have_no_section(self):
+        response = self.client.get(reverse("core:concern_detail", args=["health-and-safety"]))
+        self.assertNotContains(response, "See people at work")
+
+    def test_next_steps_lists_work_examples(self):
+        response = self.client.get(reverse("core:next_steps"))
+        self.assertContains(response, "See blind and partially sighted people at work")
+        self.assertEqual(len(response.context["work_examples"]), 2)
+
+    def test_unpublished_resource_is_hidden(self):
+        Resource.objects.filter(pk=2).update(is_published=False)
+        response = self.client.get(reverse("core:next_steps"))
+        self.assertNotContains(response, "Blind and Able")
+        response = self.client.get(reverse("core:concern_detail", args=["jaws-nvda-zoomtext"]))
+        self.assertNotContains(response, "See people at work")
 
 
 class CandidateLinkTests(TestCase):

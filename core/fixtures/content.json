@@ -52,6 +52,34 @@
     }
   },
   {
+    "model": "core.resource",
+    "pk": 1,
+    "fields": {
+      "title": "We Work",
+      "url": "https://www.pocklington.org.uk/employment/we-work/",
+      "description": "A series of short films about blind and partially sighted people working in many different roles and sectors.",
+      "organisation": "Thomas Pocklington Trust",
+      "format_note": "short films on their website",
+      "show_on_next_steps": true,
+      "order": 1,
+      "is_published": true
+    }
+  },
+  {
+    "model": "core.resource",
+    "pk": 2,
+    "fields": {
+      "title": "Blind and Able: scheduling and running meetings using JAWS",
+      "url": "https://www.facebook.com/thomaspocklingtontrust/posts/assistive-technology-enables-blind-and-partially-sighted-people-to-perform-jobs-/3978337978860802/",
+      "description": "Courtney Nugent from Thomas Pocklington Trust shows how she uses the JAWS screen reader to schedule and run meetings as part of her job.",
+      "organisation": "Thomas Pocklington Trust",
+      "format_note": "video on Facebook",
+      "show_on_next_steps": true,
+      "order": 2,
+      "is_published": true
+    }
+  },
+  {
     "model": "core.concern",
     "pk": 1,
     "fields": {
@@ -61,7 +89,11 @@
       "answer": "We can't answer this for one particular job or one particular person, and nobody should try to guess. What we can say is that blind and partially sighted people work across many sectors and roles, and have careers like anyone else.\n\nPeople do their work using their skills and experience, supported by assistive technology and reasonable adjustments where they need them.\n\nThe best way to find out is simple: if the candidate meets the job criteria, invite them to interview and ask them how they would approach the role.",
       "detail": "Sight loss is a spectrum. Some people see nothing at all. Many people described as blind can still see some light, shapes or colour. Others are partially sighted and see blurry, patchy or narrow areas. Every person is different, so it's always better to ask than to assume.",
       "order": 1,
-      "is_published": true
+      "is_published": true,
+      "resources": [
+        1,
+        2
+      ]
     }
   },
   {
@@ -74,7 +106,8 @@
       "answer": "Not necessarily. Many adjustments are simple, and the candidate will often already know what works for them.\n\nAccess to Work may provide practical and financial support where the person is eligible. This can include support with specialist equipment, assistive software, support workers and travel.\n\nThe candidate is usually the best person to talk to about what they need.",
       "detail": "We don't give funding amounts or eligibility decisions here. For accurate, up-to-date information, look at the official Access to Work guidance.",
       "order": 2,
-      "is_published": true
+      "is_published": true,
+      "resources": []
     }
   },
   {
@@ -87,7 +120,8 @@
       "answer": "Most risks can be managed through ordinary workplace safety practice, clear orientation, accessible information and reasonable adjustments.\n\nFor example, a short walk-through of the building, clear routes and accessible safety information go a long way.\n\nAs with any new starter, talk it through together rather than assuming there's a problem.",
       "detail": "",
       "order": 3,
-      "is_published": true
+      "is_published": true,
+      "resources": []
     }
   },
   {
@@ -100,7 +134,8 @@
       "answer": "No. Blind and partially sighted people are independent adults. They work, study, travel and have careers like anyone else.\n\nThey may need clear information, orientation or specific adjustments, but they do not need colleagues to look after them or take away their independence.\n\nIf you're unsure what would help, ask the person.",
       "detail": "",
       "order": 4,
-      "is_published": true
+      "is_published": true,
+      "resources": []
     }
   },
   {
@@ -113,7 +148,8 @@
       "answer": "Respectful, plain language and open questions are usually all you need.\n\nIt's fine to say \"blind\", \"partially sighted\" or \"vision impaired\". Everyday phrases like \"see you later\" or \"have you seen this?\" are fine too.\n\nDon't guess what someone can or cannot do. Ask them. And remember that blind and partially sighted people don't want pity, they want a fair chance.",
       "detail": "A good open question at interview is: \"Is there anything you need from us to take part in this interview, or to do this role well?\"",
       "order": 5,
-      "is_published": true
+      "is_published": true,
+      "resources": []
     }
   },
   {
@@ -126,7 +162,10 @@
       "answer": "These are examples of assistive technology that help people use computers, documents and digital systems.\n\nJAWS, NVDA and Narrator are screen readers. A screen reader reads out what is on the screen. ZoomText and SuperNova are magnification software, which makes the screen bigger and clearer.\n\nYou don't need to become an expert before offering an interview. The candidate will know what they use.",
       "detail": "Some people also use high contrast colours, large text or voice control. Making your documents and systems accessible helps everyone use them.",
       "order": 6,
-      "is_published": true
+      "is_published": true,
+      "resources": [
+        2
+      ]
     }
   },
   {

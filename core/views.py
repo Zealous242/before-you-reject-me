@@ -2,7 +2,7 @@ from django.db.models import F
 from django.shortcuts import get_object_or_404, redirect, render
 
 from .forms import CreateLinkForm
-from .models import CandidateLink, Concern, GuideCharacter
+from .models import CandidateLink, Concern, GuideCharacter, Resource
 
 # The employer journey, in order. Used for the "Step X of 4" progress bar.
 JOURNEY_STEPS = [
@@ -86,7 +86,11 @@ def fair_recruitment(request):
 
 
 def next_steps(request):
-    return render(request, "core/next_steps.html", journey_context(4))
+    context = {
+        "work_examples": Resource.objects.filter(is_published=True, show_on_next_steps=True),
+        **journey_context(4),
+    }
+    return render(request, "core/next_steps.html", context)
 
 
 # --- Candidate tools -----------------------------------------------------------
