@@ -433,7 +433,7 @@ summary:focus-visible,
 .chat-fab:hover { background: var(--byrm-blue-dark); color: var(--byrm-white); }
 .chat-fab img { border-radius: 50%; background: var(--byrm-blue-soft); }
 /* Leave room so the floating button never covers the end of the page */
-body:has(.chat-fab) .site-footer { padding-bottom: 4.5rem; }
+/* (footer spacing for the chat button: see fix 12 below) */
 
 /* --- Dialog ----------------------------------------------------------------- */
 
@@ -826,4 +826,13 @@ body:has(.chat-fab) .site-footer { padding-bottom: 4.5rem; }
 @media (forced-colors: active) {
   .concern-card__icon { border: 1px solid CanvasText; }
   .icon { color: CanvasText; }
+}
+
+/* 12. Slim footer. On tablets and desktops the link (left) and the floating
+       chat button (right) never meet, so no extra space is needed. On phones
+       the footer keeps room on the right so the link wraps before reaching
+       the round chat button, instead of adding empty space underneath. */
+.site-footer .container { padding-top: 1rem; padding-bottom: 1rem; }
+@media (max-width: 575.98px) {
+  body:has(.chat-fab) .site-footer .container { padding-right: 5.25rem; }
 }
