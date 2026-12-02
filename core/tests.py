@@ -227,3 +227,39 @@ class DisplayOptionsTests(TestCase):
         head = html.split("</head>")[0]
         self.assertIn('localStorage.getItem("byrm-display")', head)
         self.assertLess(head.index("byrm-display"), html.index("<body"))
+
+
+class SelfHostedAssetsTests(TestCase):
+    """Bootstrap and the font are served by the site, so it works without internet access."""
+
+    fixtures = ["content"]
+
+    def test_no_cdn_references(self):
+        from django.template.loader import render_to_string
+
+        for html in [self.client.get(reverse("core:home")).content.decode(), render_to_string("500.html")]:
+            self.assertNotIn("cdn.jsdelivr", html)
+            self.assertIn("vendor/bootstrap-5.3.3/bootstrap.min.css", html)
+
+    def test_vendor_and_font_files_exist(self):
+        from django.contrib.staticfiles import finders
+
+        for path in [
+            "vendor/bootstrap-5.3.3/bootstrap.min.css",
+            "vendor/bootstrap-5.3.3/bootstrap.bundle.min.js",
+            "fonts/atkinson-hyperlegible/latin-400-normal.woff2",
+            "fonts/atkinson-hyperlegible/latin-700-normal.woff2",
+            "fonts/atkinson-hyperlegible/latin-400-italic.woff2",
+            "fonts/atkinson-hyperlegible/latin-700-italic.woff2",
+            "fonts/atkinson-hyperlegible/LICENSE.txt",
+        ]:
+            with self.subTest(path=path):
+                self.assertIsNotNone(finders.find(path))
+
+    def test_stylesheet_uses_font_with_swap(self):
+        from django.contrib.staticfiles import finders
+
+        css = open(finders.find("css/styles.css"), encoding="utf-8").read()
+        self.assertEqual(css.count('font-family: "Atkinson Hyperlegible";'), 4)
+        self.assertEqual(css.count("font-display: swap;"), 4)
+        self.assertIn('font-family: "Atkinson Hyperlegible", system-ui', css)

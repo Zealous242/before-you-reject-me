@@ -125,7 +125,7 @@ Then restart the server (Ctrl+C, then `runserver` again).
 | "… is not a registered tag library" after pulling new code | Restart the server. Django's auto-reload doesn't notice brand-new files in new folders. |
 | Windows Application Control blocks a database driver DLL | The project uses `psycopg2-binary` because the newer `psycopg` was blocked; keep it that way. If it's blocked too, leave `DATABASE_URL` blank (SQLite needs no driver). |
 | "That port is already in use" | Run on another port, e.g. `runserver 8003`. |
-| Pages look unstyled | Check your internet connection: Bootstrap loads from a CDN. |
+| Pages look unstyled or old styles show | Press Ctrl+F5 to reload without the browser cache (the development server doesn't version file names). |
 
 ### Mac or Linux
 
@@ -179,6 +179,16 @@ The steps are the same, except:
 |---|---|---|
 | `/assistant/chat/` | JSON endpoint the chat calls (POST only, CSRF-protected, rate-limited) | Anyone, via the chat |
 | `/admin/` | Django admin: content, guides, resources, links and accounts | Administrators (superuser) |
+
+## Self-hosted files
+
+Everything the pages need is served by the site itself, so it works without internet access
+(apart from the optional Claude API):
+
+- **Bootstrap 5.3.3** in `static/vendor/bootstrap-5.3.3/` (MIT). Verified against the official
+  integrity hashes; see the README there.
+- **Atkinson Hyperlegible**, the site's font, in `static/fonts/atkinson-hyperlegible/`. Designed by the
+  Braille Institute for readers with low vision; SIL Open Font License (licence file included).
 
 ## Editing content
 
