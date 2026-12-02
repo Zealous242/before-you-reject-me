@@ -53,7 +53,7 @@ Open `.env` in a text editor and fill it in:
 
 | Setting | What to put |
 |---|---|
-| `DJANGO_SECRET_KEY` | A new random key. Generate one with the command below and paste it in. |
+| `DJANGO_SECRET_KEY` | A new random key **of your own**. Generate one with the command below and paste it in. |
 | `DATABASE_URL` | **Leave blank** to use your own private SQLite database (recommended). Or paste the team's Neon connection string to share the team database, which the **live site also uses**. |
 | `AI_PROVIDER` | `mock` works without an API key. See [AI assistant](#ai-assistant) to use Claude. |
 | `TEST_USER_PASSWORD` | Only needed for the [test accounts](#test-accounts). Get it from the team privately. |
@@ -61,6 +61,17 @@ Open `.env` in a text editor and fill it in:
 ```powershell
 .venv\Scripts\python -c "from django.core.management.utils import get_random_secret_key as g; print(g())"
 ```
+
+**Everyone uses a different secret key**, so don't copy someone else's. Django uses the key to sign
+things inside one running copy of the app, such as the cookie that keeps you signed in and the CSRF
+tokens on forms. Your copy only needs to agree with itself, so its key doesn't have to match anyone
+else's.
+
+- **Accounts still work with different keys.** Passwords are stored as hashes that don't use the
+  secret key, so if you share the team's Neon database you can sign in to the same accounts as everyone else.
+- **Separate keys are safer.** If one person's `.env` leaks, only their local copy is affected. For
+  the same reason, the live site on Heroku has its own key.
+- **Changing your key** just signs you out of your local copy. Nothing is lost.
 
 Leave `DJANGO_DEBUG` commented out: debug mode turns on automatically when a `.env` file exists.
 **Never commit `.env`** (it's already in `.gitignore`) and never share its values in chat or on GitHub.
