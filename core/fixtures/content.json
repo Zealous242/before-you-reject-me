@@ -17,7 +17,7 @@
     "pk": 2,
     "fields": {
       "slug": "fern-fox",
-      "name": "Fern the Fox",
+      "name": "Fern",
       "image": "images/guides/fox.svg",
       "alt_text": "Fern, a smiling cartoon fox with a blue collar.",
       "greeting": "Hello, I'm Fern. Thanks for stopping by. Let's clear up a few common questions together.",
@@ -30,7 +30,7 @@
     "pk": 3,
     "fields": {
       "slug": "bolt-robot",
-      "name": "Bolt the Robot",
+      "name": "Bolt",
       "image": "images/guides/robot.svg",
       "alt_text": "Bolt, a friendly blue cartoon robot waving one arm.",
       "greeting": "Hi there, I'm Bolt. Thanks for giving this a few minutes. I'll help you find what you need.",
@@ -43,7 +43,7 @@
     "pk": 4,
     "fields": {
       "slug": "hattie-hedgehog",
-      "name": "Hattie the Hedgehog",
+      "name": "Hattie",
       "image": "images/guides/hedgehog.svg",
       "alt_text": "Hattie, a cheerful cartoon hedgehog wearing a blue bow.",
       "greeting": "Hi, I'm Hattie. Thank you for taking a moment to look around. I'm happy to show you the way.",

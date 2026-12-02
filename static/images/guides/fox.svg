@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
-  <!-- Fern the Fox: decorative; the <img> alt text describes it. -->
+  <!-- Fern: decorative; the <img> alt text describes it. -->
   <circle cx="100" cy="100" r="96" fill="#cfe0f7"/>
   <ellipse cx="100" cy="152" rx="48" ry="38" fill="#d9692b"/>
   <ellipse cx="100" cy="160" rx="28" ry="24" fill="#fff4e8"/>

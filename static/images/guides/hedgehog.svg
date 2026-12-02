@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
-  <!-- Hattie the Hedgehog: decorative; the <img> alt text describes it. -->
+  <!-- Hattie: decorative; the <img> alt text describes it. -->
   <circle cx="100" cy="100" r="96" fill="#cfe0f7"/>
   <path d="M40 140 l-8 -20 l16 2 l-10 -22 l18 4 l-6 -24 l18 8 l2 -24 l16 14 l10 -22 l10 22 l16 -14 l2 24 l18 -8 l-6 24 l18 -4 l-10 22 l16 -2 l-8 20z" fill="#5e3b26"/>
   <ellipse cx="100" cy="140" rx="56" ry="40" fill="#7a5238"/>

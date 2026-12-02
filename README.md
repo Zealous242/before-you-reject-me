@@ -251,9 +251,9 @@ Job seekers can create an account to keep track of their links (`/accounts/regis
 | `employer2@example.com` | Employer | As above |
 | `employer3@example.com` | Employer | As above |
 | `jobseeker1@example.com` | Job seeker | One link, guide: Olly |
-| `jobseeker2@example.com` | Job seeker | One link, guide: Fern the Fox |
-| `jobseeker3@example.com` | Job seeker | One link, guide: Bolt the Robot |
-| `jobseeker4@example.com` | Job seeker | One link, guide: Hattie the Hedgehog |
+| `jobseeker2@example.com` | Job seeker | One link, guide: Fern |
+| `jobseeker3@example.com` | Job seeker | One link, guide: Bolt |
+| `jobseeker4@example.com` | Job seeker | One link, guide: Hattie |
 
 None of them can use the admin. Remove them all (with their links) with
 `python manage.py create_test_users --delete`, e.g. before a public demo.
