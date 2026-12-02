@@ -10,6 +10,8 @@ document.addEventListener("DOMContentLoaded", () => {
     skip.addEventListener("click", () => main.focus());
   }
 
+  initDisplayOptions();
+
   // Move focus to a form's error summary so screen readers announce it.
   const errorSummary = document.getElementById("error-summary");
   if (errorSummary) errorSummary.focus();
@@ -48,3 +50,63 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   });
 });
+
+// Display options: text size and colours, saved in this browser only.
+// base.html applies the saved choice before the page is drawn; this wires up
+// the "Display" button and panel so visitors can change it.
+function initDisplayOptions() {
+  const toggle = document.querySelector("[data-display-toggle]");
+  const panel = document.getElementById("display-panel");
+  if (!toggle || !panel) return;
+
+  const KEY = "byrm-display";
+  const root = document.documentElement;
+  const status = panel.querySelector("[data-display-status]");
+  const LABELS = {
+    size: { standard: "Standard text size", large: "Large text", largest: "Largest text" },
+    contrast: { standard: "Standard colours", high: "High contrast colours" },
+  };
+
+  const load = () => {
+    try { return JSON.parse(localStorage.getItem(KEY) || "{}"); } catch { return {}; }
+  };
+  const save = (prefs) => {
+    try { localStorage.setItem(KEY, JSON.stringify(prefs)); } catch { /* storage blocked: still applies to this page */ }
+  };
+  const apply = (prefs) => {
+    root.classList.toggle("text-large", prefs.size === "large");
+    root.classList.toggle("text-largest", prefs.size === "largest");
+    root.classList.toggle("high-contrast", prefs.contrast === "high");
+  };
+
+  let prefs = load();
+  panel.querySelectorAll("[data-display-option]").forEach((input) => {
+    const current = prefs[input.dataset.displayOption] || "standard";
+    input.checked = input.value === current;
+    input.addEventListener("change", () => {
+      prefs = { ...prefs, [input.dataset.displayOption]: input.value };
+      apply(prefs);
+      save(prefs);
+      status.textContent = LABELS[input.dataset.displayOption][input.value] + " on.";
+    });
+  });
+
+  const setOpen = (open) => {
+    panel.hidden = !open;
+    toggle.setAttribute("aria-expanded", String(open));
+    if (open) panel.querySelector("[data-display-option]:checked")?.focus();
+  };
+
+  toggle.hidden = false;
+  toggle.addEventListener("click", () => setOpen(panel.hidden));
+  panel.querySelector("[data-display-close]").addEventListener("click", () => {
+    setOpen(false);
+    toggle.focus();
+  });
+  panel.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") {
+      setOpen(false);
+      toggle.focus();
+    }
+  });
+}

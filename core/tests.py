@@ -202,3 +202,28 @@ class ConcernIconTests(TestCase):
         response = self.client.get(reverse("core:concerns"))
         self.assertContains(response, 'class="concern-card__icon"', count=5)
         self.assertContains(response, "What about health and safety?")
+
+
+class DisplayOptionsTests(TestCase):
+    fixtures = ["content"]
+
+    def test_display_panel_on_every_page(self):
+        for url in [reverse("core:home"), reverse("core:create_link"), reverse("accounts:login"), reverse("assistant:chat_page")]:
+            with self.subTest(url=url):
+                response = self.client.get(url)
+                self.assertContains(response, 'id="display-panel"')
+                self.assertContains(response, 'aria-controls="display-panel"')
+
+    def test_controls_hidden_until_javascript_and_grouped(self):
+        html = self.client.get(reverse("core:home")).content.decode()
+        self.assertRegex(html, r'data-display-toggle aria-expanded="false" aria-controls="display-panel" hidden')
+        self.assertIn("<legend>Text size</legend>", html)
+        self.assertIn("<legend>Colours</legend>", html)
+        self.assertEqual(html.count('data-display-option="size"'), 3)
+        self.assertEqual(html.count('data-display-option="contrast"'), 2)
+
+    def test_saved_choice_applied_before_page_draws(self):
+        html = self.client.get(reverse("core:home")).content.decode()
+        head = html.split("</head>")[0]
+        self.assertIn('localStorage.getItem("byrm-display")', head)
+        self.assertLess(head.index("byrm-display"), html.index("<body"))

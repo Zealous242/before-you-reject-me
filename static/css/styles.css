@@ -611,7 +611,7 @@ summary:focus-visible,
    ========================================================================== */
 
 /* Account area in the header, set apart from the employer navigation */
-@media (min-width: 768px) {
+@media (min-width: 1200px) {
   .nav-account { margin-left: 1rem; padding-left: 1rem; border-left: 2px solid rgba(255, 255, 255, 0.4); }
 }
 .nav-signout { margin: 0; }
@@ -835,4 +835,80 @@ summary:focus-visible,
 .site-footer .container { padding-top: 1rem; padding-bottom: 1rem; }
 @media (max-width: 575.98px) {
   body:has(.chat-fab) .site-footer .container { padding-right: 5.25rem; }
+}
+
+/* ==========================================================================
+   14. Display options: text size and high contrast
+   ========================================================================== */
+
+/* Header "Display" button styled like the other nav links */
+.nav-button { background: none; border: 0; text-align: left; width: 100%; }
+
+.display-panel {
+  background: var(--byrm-white);
+  color: var(--byrm-navy);
+  border-bottom: 3px solid var(--byrm-navy);
+}
+.display-panel__title { font-size: 1.25rem; margin-bottom: 0.75rem; }
+.display-panel__groups { display: flex; flex-wrap: wrap; gap: 1rem 3rem; }
+.display-panel__group { border: 0; padding: 0; margin: 0; }
+.display-panel__group legend { float: none; width: auto; font-size: 1rem; font-weight: 700; margin-bottom: 0.35rem; }
+.display-panel .form-check-input { width: 1.2em; height: 1.2em; border: 2px solid var(--byrm-navy); }
+.display-panel .form-check-input:checked { background-color: var(--byrm-blue); border-color: var(--byrm-blue); }
+.display-panel .form-check-label { padding-left: 0.25rem; }
+.display-panel__note { font-size: 0.95rem; margin: 0.75rem 0 0.5rem; }
+
+/* Text size: everything is sized in rem, so scaling the root scales the page */
+html.text-large { font-size: 112.5%; }
+html.text-largest { font-size: 131.25%; }
+
+/* High contrast: black and white, heavier outlines, no pale tints.
+   Overriding the theme variables switches most of the site at once. */
+html.high-contrast {
+  --byrm-navy: #000000;
+  --byrm-blue: #000000;
+  --byrm-blue-dark: #000000;
+  --byrm-blue-pale: #ffffff;
+  --byrm-blue-soft: #ffffff;
+  --bs-body-color: #000000;
+  --bs-body-bg: #ffffff;
+  --bs-link-color: #000000;
+  --bs-link-color-rgb: 0, 0, 0;
+  --bs-link-hover-color: #000000;
+  --bs-link-hover-color-rgb: 0, 0, 0;
+}
+/* Pale tints would vanish on white, so give these a solid black outline */
+html.high-contrast :is(.concern-card, .answer-card, .guide__bubble, .reflect, .thank-you, .resources,
+  .responsibility, .link-card, .empty-state, .account-box, .step-card, .welcome-hero, .chat,
+  .account-note, .site-message, .guide-option__label, .eyebrow, .chat-msg--assistant, .chat__tts,
+  .chat__consent, .journey-progress__bar, .error-summary) {
+  border-color: #000000 !important;
+  border-style: solid;
+  border-width: 2px;
+  box-shadow: none;
+}
+html.high-contrast .concern-card.is-viewed { background: #ffffff; }
+html.high-contrast .guide__bubble::before { border-right-color: #000000; }
+html.high-contrast .journey-progress__item.is-done .journey-progress__num { background: #ffffff; }
+html.high-contrast .btn:hover, html.high-contrast .chat-fab:hover { text-decoration: underline; }
+html.high-contrast .welcome-hero::before, html.high-contrast .welcome-hero::after { display: none; }
+@media (min-width: 992px) {
+  html.high-contrast .col-lg-5 .guide__bubble::before { border-color: transparent transparent #000000; }
+}
+@media (max-width: 575.98px) {
+  html.high-contrast .guide__bubble::before { border-color: transparent transparent #000000; }
+}
+
+/* The header row needs ~1090px at standard size, so it only spreads out from
+   1200px (navbar-expand-xl). With larger text it never fits, so keep the
+   menu button at every width. */
+@media (min-width: 1200px) {
+  html:is(.text-large, .text-largest) .site-header .navbar { flex-wrap: wrap; }
+  html:is(.text-large, .text-largest) .site-header .navbar > .container { flex-wrap: wrap; }
+  html:is(.text-large, .text-largest) .site-header .navbar-toggler { display: block; }
+  html:is(.text-large, .text-largest) .site-header .navbar-collapse { display: none !important; flex-basis: 100%; }
+  html:is(.text-large, .text-largest) .site-header .navbar-collapse.show,
+  html:is(.text-large, .text-largest) .site-header .navbar-collapse.collapsing { display: block !important; }
+  html:is(.text-large, .text-largest) .site-header .navbar-nav { flex-direction: column; }
+  html:is(.text-large, .text-largest) .site-header .nav-account { margin-left: 0; padding-left: 0; border-left: 0; }
 }
