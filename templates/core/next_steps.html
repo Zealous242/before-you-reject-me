@@ -3,11 +3,32 @@
 {% block content %}
 <h1>What happens next?</h1>
 {% include "partials/guide.html" with message="Thanks for taking the time. Here's what you can do now." %}
-<ol class="steps-list">
-  <li><strong>Evaluate the candidate</strong> against the actual job requirements.</li>
-  <li><strong>Consider reasonable adjustments</strong> where they're needed. Employers have a legal duty to consider them.</li>
-  <li><strong>Ask the candidate</strong> about their individual access requirements, rather than making assumptions.</li>
-  <li><strong>Offer an interview</strong> if the candidate meets the required standard.</li>
+{% comment %}
+  Step cards. role="list" keeps list semantics in Safari/VoiceOver, which
+  drops them when list-style is removed. The big numbers are decorative
+  (aria-hidden): screen readers announce the item number from the list.
+{% endcomment %}
+<ol class="step-cards" role="list">
+  <li class="step-card">
+    <span class="step-card__num" aria-hidden="true">1</span>
+    <p class="step-card__title">Evaluate the candidate</p>
+    <p class="step-card__text">Against the actual job requirements.</p>
+  </li>
+  <li class="step-card">
+    <span class="step-card__num" aria-hidden="true">2</span>
+    <p class="step-card__title">Consider reasonable adjustments</p>
+    <p class="step-card__text">Where they're needed. Employers have a legal duty to consider them.</p>
+  </li>
+  <li class="step-card">
+    <span class="step-card__num" aria-hidden="true">3</span>
+    <p class="step-card__title">Ask the candidate</p>
+    <p class="step-card__text">About their individual access requirements, rather than making assumptions.</p>
+  </li>
+  <li class="step-card">
+    <span class="step-card__num" aria-hidden="true">4</span>
+    <p class="step-card__title">Offer an interview</p>
+    <p class="step-card__text">If the candidate meets the required standard.</p>
+  </li>
 </ol>
 
 {% include "partials/resources.html" with resources=work_examples heading="See blind and partially sighted people at work" heading_id="work-heading" intro="Short films showing people in a wide range of jobs, and the skills and technology they use." %}

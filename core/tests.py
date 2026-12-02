@@ -167,3 +167,15 @@ class QuickUIFixTests(TestCase):
         page = self.client.get(reverse("core:create_link"))
         self.assertContains(page, "For job seekers")
         self.assertNotContains(page, "For candidates")
+
+
+class NextStepsCardTests(TestCase):
+    fixtures = ["content"]
+
+    def test_four_step_cards_in_a_real_list(self):
+        response = self.client.get(reverse("core:next_steps"))
+        self.assertContains(response, '<ol class="step-cards" role="list">')
+        self.assertContains(response, 'class="step-card"', count=4)
+        for title in ["Evaluate the candidate", "Consider reasonable adjustments", "Ask the candidate", "Offer an interview"]:
+            self.assertContains(response, title)
+        self.assertContains(response, "Employers have a legal duty to consider them.")

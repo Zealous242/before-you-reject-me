@@ -764,3 +764,47 @@ body:has(.chat-fab) .site-footer { padding-bottom: 4.5rem; }
   .welcome-hero { border: 2px solid CanvasText; }
   .welcome-hero::before, .welcome-hero::after { display: none; }
 }
+
+/* 9. Next steps as cards: the key takeaway of the journey */
+.step-cards {
+  list-style: none;
+  padding: 0;
+  margin: 1.5rem 0 0;
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: 1fr;
+  max-width: 48rem; /* same width as the cards below it */
+}
+@media (min-width: 768px) {
+  .step-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.step-card {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  grid-template-rows: auto 1fr;
+  column-gap: 1rem;
+  background: var(--byrm-white);
+  border: 2px solid var(--byrm-blue-soft);
+  border-radius: var(--byrm-radius);
+  padding: 1.25rem 1.25rem 1.25rem 1rem;
+  box-shadow: 0 4px 14px rgba(11, 37, 69, 0.06);
+}
+.step-card__num {
+  grid-row: 1 / span 2;
+  display: grid;
+  place-items: center;
+  width: 3.25rem;
+  height: 3.25rem;
+  border-radius: 50%;
+  background: var(--byrm-navy);
+  color: var(--byrm-white);
+  font-size: 1.6rem;
+  font-weight: 700;
+  line-height: 1;
+}
+.step-card__title { margin: 0.15rem 0 0.25rem; font-size: 1.25rem; font-weight: 700; color: var(--byrm-navy); }
+.step-card__text { margin: 0; }
+@media (forced-colors: active) {
+  .step-card { border: 2px solid CanvasText; }
+  .step-card__num { border: 2px solid CanvasText; }
+}
