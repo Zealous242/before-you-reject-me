@@ -4,26 +4,10 @@ from django.shortcuts import get_object_or_404, redirect, render
 from .forms import CreateLinkForm
 from .models import CandidateLink, Concern, GuideCharacter, Resource
 
-# The employer journey, in order. Used for the "Step X of 4" progress bar.
-JOURNEY_STEPS = [
-    ("core:home", "Welcome"),
-    ("core:concerns", "Common questions"),
-    ("core:fair_recruitment", "Fair recruitment"),
-    ("core:next_steps", "Next steps"),
-]
-
 VIEWED_SESSION_KEY = "viewed_concerns"
 
-
-def journey_context(step_number):
-    """Context for the progress indicator partial."""
-    return {
-        "journey_steps": JOURNEY_STEPS,
-        "current_step": step_number,
-        "current_step_label": JOURNEY_STEPS[step_number - 1][1],
-        "total_steps": len(JOURNEY_STEPS),
-        "progress_percent": round(step_number / len(JOURNEY_STEPS) * 100),
-    }
+# The journey steps and progress indicator come from core/journey.py (a
+# context processor), so the views don't need to pass them.
 
 
 # --- Employer journey -----------------------------------------------------------
@@ -31,7 +15,7 @@ def journey_context(step_number):
 
 def home(request):
     """Welcome screen with the guide character."""
-    return render(request, "core/home.html", journey_context(1))
+    return render(request, "core/home.html")
 
 
 def candidate_link(request, slug):
@@ -56,7 +40,6 @@ def concerns(request):
         "concerns": items,
         "viewed": viewed,
         "viewed_count": sum(1 for c in items if c.slug in viewed),
-        **journey_context(2),
     }
     return render(request, "core/concerns.html", context)
 
@@ -78,19 +61,17 @@ def concern_detail(request, slug):
         "next_concern": next_concern,
         "position": position,
         "total": published.count(),
-        **journey_context(2),
     }
     return render(request, "core/answer.html", context)
 
 
 def fair_recruitment(request):
-    return render(request, "core/fair_recruitment.html", journey_context(3))
+    return render(request, "core/fair_recruitment.html")
 
 
 def next_steps(request):
     context = {
         "work_examples": Resource.objects.filter(is_published=True, show_on_next_steps=True),
-        **journey_context(4),
     }
     return render(request, "core/next_steps.html", context)
 

@@ -15,8 +15,6 @@
 {% endcomment %}
 {% block title %}Look beyond sight loss{% endblock %}
 {% block body_class %} class="page-home"{% endblock %}
-{# The journey overview further down replaces the small progress bar #}
-{% block progress %}{% endblock %}
 
 {% block content %}
 {% with guide_name=guide.name|default:"our guide" %}
@@ -63,38 +61,39 @@
   </div>
 </section>
 
-{# --- Four-step journey -------------------------------------------------------- #}
+{# --- Four-step journey overview ------------------------------------------------- #}
 {% comment %}
-  The real journey from core/views.py (JOURNEY_STEPS): this page is step 1.
-  Each step says in words whether it's where you are, never colour alone.
+  A fuller description of each step than the progress bar under the
+  navigation. A section rather than a second navigation landmark, since
+  the progress bar already is one. Steps come from core/journey.py.
 {% endcomment %}
-<nav class="home-section" aria-labelledby="journey-heading">
+<section class="home-section" aria-labelledby="journey-heading">
   <h2 id="journey-heading" class="home-section__title">Your learning journey</h2>
   <p class="home-section__intro">Four short steps. You're at the start: the next three take about a minute each.</p>
   <ol class="journey-steps">
-    {% for url_name, label in journey_steps %}
-    <li class="journey-step{% if forloop.counter == current_step %} is-current{% endif %}">
-      {% if forloop.counter == current_step %}
+    {% for step in journey_steps %}
+    <li class="journey-step{% if step.is_current %} is-current{% endif %}">
+      {% if step.is_current %}
       <div class="journey-step__card" aria-current="step">
       {% else %}
-      <a class="journey-step__card" href="{% url url_name %}">
+      <a class="journey-step__card" href="{{ step.url }}">
       {% endif %}
-        <span class="journey-step__marker" aria-hidden="true">{{ forloop.counter }}</span>
+        <span class="journey-step__marker" aria-hidden="true">{{ step.number }}</span>
         <span class="journey-step__body">
-          <span class="journey-step__title"><span class="visually-hidden">Step {{ forloop.counter }}: </span>{{ label }}</span>
+          <span class="journey-step__title"><span class="visually-hidden">Step {{ step.number }}: </span>{{ step.label }}</span>
           <span class="journey-step__desc">
-            {% if forloop.counter == 1 %}What this short guide covers, and how {{ guide_name }} can help.
-            {% elif forloop.counter == 2 %}Straight answers to the questions employers most often ask about sight loss.
-            {% elif forloop.counter == 3 %}A quick check that your decision is based on skills, not sight.
+            {% if step.number == 1 %}What this short guide covers, and how {{ guide_name }} can help.
+            {% elif step.number == 2 %}Straight answers to the questions employers most often ask about sight loss.
+            {% elif step.number == 3 %}A quick check that your decision is based on skills, not sight.
             {% else %}Practical actions, and examples of blind and partially sighted people at work.{% endif %}
           </span>
-          {% if forloop.counter == current_step %}<span class="journey-step__badge">You are here</span>{% endif %}
+          {% if step.is_current %}<span class="journey-step__badge">You are here</span>{% endif %}
         </span>
-      {% if forloop.counter == current_step %}</div>{% else %}</a>{% endif %}
+      {% if step.is_current %}</div>{% else %}</a>{% endif %}
     </li>
     {% endfor %}
   </ol>
-</nav>
+</section>
 
 {# --- What you'll discover ---------------------------------------------------------- #}
 <section class="home-section" aria-labelledby="discover-heading">

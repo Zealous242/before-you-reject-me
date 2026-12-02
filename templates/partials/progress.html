@@ -1,22 +1,32 @@
 {% comment %}
-  Journey progress. Text + underline, not colour alone.
-  On phones only the one-line label and a thin bar show (the full list would
-  push the page heading a third of the way down the screen); the same links
-  are in the main menu.
+  Journey progress, under the navigation bar on the four journey pages.
+  Included once, in base.html; the steps and the current step come from
+  core/journey.py (a context processor), so pages don't pass anything.
+
+  Each step is a link, so you can go back (or ahead) freely. Its state is
+  shown three ways, never by colour alone:
+    previous – solid ring, solid line after it, "(earlier step)" for screen readers
+    current  – filled circle, bold underlined label, aria-current="step"
+    upcoming – dashed ring, dashed line, "(coming up)" for screen readers
+  There's no completion tracking, so no step is called "completed".
+
+  On narrow screens only the numbered circles show, and the summary line
+  names the current step; the labels stay in the links for screen readers.
 {% endcomment %}
 {% if current_step %}
 <nav class="journey-progress" aria-label="Your progress">
-  <p class="journey-progress__label">Step {{ current_step }} of {{ total_steps }}<span class="journey-progress__current">: {{ current_step_label }}</span></p>
-  <div class="journey-progress__bar" aria-hidden="true"><span style="width: {{ progress_percent }}%"></span></div>
-  <ol class="journey-progress__list">
-    {% for url_name, label in journey_steps %}
-    <li class="journey-progress__item{% if forloop.counter == current_step %} is-current{% elif forloop.counter < current_step %} is-done{% endif %}">
-      <a href="{% url url_name %}" {% if forloop.counter == current_step %}aria-current="step"{% endif %}>
-        <span class="journey-progress__num" aria-hidden="true">{{ forloop.counter }}</span>
-        {{ label }}
-      </a>
-    </li>
-    {% endfor %}
-  </ol>
+  <div class="container">
+    <p class="journey-progress__summary">Step {{ current_step }} of {{ total_steps }}<span class="journey-progress__summary-label">: {{ current_step_label }}</span></p>
+    <ol class="journey-progress__list">
+      {% for step in journey_steps %}
+      <li class="journey-progress__item is-{{ step.state }}">
+        <a class="journey-progress__link" href="{{ step.url }}"{% if step.is_current %} aria-current="step"{% endif %}>
+          <span class="journey-progress__num" aria-hidden="true">{{ step.number }}</span>
+          <span class="journey-progress__text"><span class="visually-hidden">Step {{ step.number }}: </span>{{ step.label }}<span class="visually-hidden">{% if step.state == "previous" %} (earlier step){% elif step.state == "upcoming" %} (coming up){% endif %}</span></span>
+        </a>
+      </li>
+      {% endfor %}
+    </ol>
+  </div>
 </nav>
 {% endif %}

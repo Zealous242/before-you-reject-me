@@ -10,18 +10,16 @@
       </button>
       <div class="collapse navbar-collapse" id="main-nav">
         <ul class="navbar-nav ms-auto">
+          {% comment %}
+            The four journey steps, from core/journey.py. The active step is
+            marked with aria-current: "page" on the step's own page, "true"
+            on a page inside it (an answer is inside Common questions).
+          {% endcomment %}
+          {% for step in journey_steps %}
           <li class="nav-item">
-            <a class="nav-link" href="{% url 'core:home' %}" {% if url_name == 'home' %}aria-current="page"{% endif %}>Welcome</a>
+            <a class="nav-link" href="{{ step.url }}"{% if step.is_page %} aria-current="page"{% elif step.is_current %} aria-current="true"{% endif %}>{{ step.label }}</a>
           </li>
-          <li class="nav-item">
-            <a class="nav-link" href="{% url 'core:concerns' %}" {% if url_name == 'concerns' or url_name == 'concern_detail' %}aria-current="page"{% endif %}>Common questions</a>
-          </li>
-          <li class="nav-item">
-            <a class="nav-link" href="{% url 'core:fair_recruitment' %}" {% if url_name == 'fair_recruitment' %}aria-current="page"{% endif %}>Fair recruitment</a>
-          </li>
-          <li class="nav-item">
-            <a class="nav-link" href="{% url 'core:next_steps' %}" {% if url_name == 'next_steps' %}aria-current="page"{% endif %}>Next steps</a>
-          </li>
+          {% endfor %}
           <li class="nav-item">
             <a class="nav-link" href="{% url 'assistant:chat_page' %}" {% if url_name == 'chat_page' %}aria-current="page"{% endif %}>Ask the guide</a>
           </li>

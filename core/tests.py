@@ -160,8 +160,8 @@ class QuickUIFixTests(TestCase):
 
     def test_progress_has_one_line_label_for_phones(self):
         response = self.client.get(reverse("core:concerns"))
-        self.assertContains(response, ": Common questions</span>")
-        self.assertContains(response, 'style="width: 50%"')
+        # Phones show "Step 2 of 4: Common questions" above the numbered circles
+        self.assertContains(response, 'Step 2 of 4<span class="journey-progress__summary-label">: Common questions</span>')
 
     def test_favicon_and_wording(self):
         self.assertContains(self.client.get(reverse("core:home")), 'rel="icon"')
@@ -343,13 +343,12 @@ class HomepageTests(TestCase):
 
     def test_journey_overview_uses_the_real_steps(self):
         html = self.get_home()
-        self.assertNotIn("journey-progress", html)  # replaced by the larger overview on this page
+        # The fuller overview is a section; the progress bar under the navigation is the landmark
+        self.assertIn('<section class="home-section" aria-labelledby="journey-heading">', html)
         self.assertIn('<div class="journey-step__card" aria-current="step">', html)
         self.assertIn("You are here", html)
         for url, label in [("/concerns/", "Common questions"), ("/fair-recruitment/", "Fair recruitment"), ("/next-steps/", "Next steps")]:
             self.assertRegex(html, rf'<a class="journey-step__card" href="{url}">[\s\S]*?</span>{label}</span>')
-        # Other pages still have the small progress bar
-        self.assertContains(self.client.get(reverse("core:concerns")), "journey-progress")
 
     def test_discover_cards_link_to_real_pages(self):
         html = self.get_home()
@@ -371,3 +370,74 @@ class HomepageTests(TestCase):
         self.assertIn("Ask Fern", html)
         self.assertIn("Meet Fern, your inclusive recruitment guide.", html)
         self.assertNotIn("Ask Olly", html.split('class="chat-fab')[0])
+
+
+class NavigationAndProgressTests(TestCase):
+    """The navigation bar and the four-step progress indicator (core/journey.py)."""
+
+    fixtures = ["content"]
+    STEPS = [
+        ("core:home", "Welcome"),
+        ("core:concerns", "Common questions"),
+        ("core:fair_recruitment", "Fair recruitment"),
+        ("core:next_steps", "Next steps"),
+    ]
+
+    def progress(self, html):
+        start = html.index('<nav class="journey-progress" aria-label="Your progress">')
+        return html[start:html.index("</nav>", start)]
+
+    def test_journey_steps_are_defined_once_in_order(self):
+        from core.journey import JOURNEY_STEPS
+
+        self.assertEqual([(name, label) for name, label, _ in JOURNEY_STEPS], self.STEPS)
+
+    def test_navigation_marks_the_current_step(self):
+        for number, (url_name, label) in enumerate(self.STEPS, start=1):
+            with self.subTest(page=label):
+                html = self.client.get(reverse(url_name)).content.decode()
+                nav = html[html.index('id="main-nav"'):html.index('aria-label="Your account"')]
+                self.assertIn(f'<a class="nav-link" href="{reverse(url_name)}" aria-current="page">{label}</a>', nav)
+                self.assertEqual(nav.count("aria-current"), 1)
+                # Every step link is present on every page
+                for other_name, other_label in self.STEPS:
+                    self.assertIn(f'href="{reverse(other_name)}"', nav)
+
+    def test_answer_page_marks_common_questions_as_current_step(self):
+        concern = Concern.objects.first()
+        html = self.client.get(concern.get_absolute_url()).content.decode()
+        self.assertIn('href="/concerns/" aria-current="true">Common questions</a>', html)
+        self.assertIn("Step 2 of 4", html)
+
+    def test_progress_states_on_each_step(self):
+        expected = {
+            1: ["current", "upcoming", "upcoming", "upcoming"],
+            2: ["previous", "current", "upcoming", "upcoming"],
+            3: ["previous", "previous", "current", "upcoming"],
+            4: ["previous", "previous", "previous", "current"],
+        }
+        for number, (url_name, label) in enumerate(self.STEPS, start=1):
+            with self.subTest(page=label):
+                progress = self.progress(self.client.get(reverse(url_name)).content.decode())
+                self.assertIn(f"Step {number} of 4", progress)
+                self.assertEqual(re.findall(r'journey-progress__item is-(\w+)', progress), expected[number])
+                self.assertEqual(progress.count('aria-current="step"'), 1)
+                # Not colour alone: screen readers hear the state too
+                self.assertEqual(progress.count("(earlier step)"), number - 1)
+                self.assertEqual(progress.count("(coming up)"), 4 - number)
+                # Every step stays a link, so earlier (and later) steps can be revisited
+                self.assertEqual(progress.count('class="journey-progress__link"'), 4)
+                # No completion claims: the app doesn't track completion
+                self.assertNotIn("complete", progress.lower())
+
+    def test_progress_only_on_journey_pages(self):
+        for url in [reverse("assistant:chat_page"), reverse("core:create_link"), reverse("accounts:login")]:
+            with self.subTest(url=url):
+                self.assertNotContains(self.client.get(url), 'class="journey-progress"')
+        response = self.client.get("/no-such-page/")
+        self.assertNotContains(response, 'class="journey-progress"', status_code=404)
+
+    def test_progress_sits_under_the_navigation_not_in_main(self):
+        html = self.client.get(reverse("core:fair_recruitment")).content.decode()
+        self.assertLess(html.index("</header>"), html.index('class="journey-progress"'))
+        self.assertLess(html.index('class="journey-progress"'), html.index('<main id="main-content"'))

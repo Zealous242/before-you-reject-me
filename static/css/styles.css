@@ -46,31 +46,33 @@
 }
 
 /* ==========================================================================
-   Before You Reject Me – blue theme
-   All text/background pairs meet WCAG 2.2 AA (most meet AAA).
+   Before You Reject Me – brand theme: deep navy, teal, warm amber, off-white.
+   All text/background pairs meet WCAG 2.2 AA. The variable names (--byrm-blue
+   and so on) are kept from the first, all-blue design so every component
+   follows without renaming; they now hold the brand colours.
    ========================================================================== */
 
 :root {
-  --byrm-navy: #0b2545;        /* body text, headings – ~15:1 on white */
-  --byrm-blue: #1558b0;        /* buttons, links – 6.9:1 with white */
-  --byrm-blue-dark: #0e3f80;   /* hover / active */
-  --byrm-blue-pale: #eaf2fc;   /* page background */
-  --byrm-blue-soft: #cfe0f7;   /* borders, card accents */
+  --byrm-navy: #173d55;        /* deep navy: body text, headings – 11.4:1 on white, 10.6:1 on off-white */
+  --byrm-blue: #087e83;        /* teal: buttons, links – 4.9:1 with white, 4.5:1 on off-white */
+  --byrm-blue-dark: #06656a;   /* darker teal: hover, active, strong accent text – 6.3:1 on off-white */
+  --byrm-blue-pale: #f5f7f5;   /* soft off-white: page background */
+  --byrm-blue-soft: #cfe3e1;   /* soft teal: borders, card accents (never behind teal text) */
+  --byrm-accent: #f2b66d;      /* warm amber: highlights and decoration (navy text on it 6.4:1) */
+  --byrm-accent-soft: #fbe6c9; /* pale amber, decoration only */
   --byrm-white: #ffffff;
   --byrm-focus: #ffbf47;       /* amber focus ring: stands out on blue */
   --byrm-chrome: #173d55;      /* dark areas: header, footer, banners, badges – 11.4:1 with white */
   --byrm-on-chrome: #ffffff;   /* text and borders on those dark areas */
-  --byrm-on-accent: #ffffff;   /* text on blue buttons and accents */
-  --byrm-surface-alt: #f5f9fe; /* slightly tinted cards (viewed, selected) */
+  --byrm-on-accent: #ffffff;   /* text on teal buttons and accents – 4.9:1 */
+  --byrm-surface-alt: #f4f9f8; /* slightly tinted cards (viewed, selected) – teal text 4.6:1 */
   --byrm-error: #b3261e;       /* error text and borders */
   --byrm-error-strong: #8c1d18;
   --byrm-error-bg: #fff0ef;
   --byrm-radius: 1rem;
 
-  /* Brand palette (homepage redesign). Kept separate from the tokens above
-     so any page can opt in, as the homepage does with body.page-home.
-     Contrast: navy on off-white 10.6:1; teal on white 4.9:1 and on
-     off-white 4.5:1 (AA); white on teal 4.9:1; navy on amber 6.4:1. */
+  /* The brand palette by name, for places that need the exact colour
+     whatever the theme (the shared tokens above change in dark mode). */
   --byrm-brand-navy: #173d55;
   --byrm-brand-teal: #087e83;
   --byrm-brand-teal-dark: #06656a;   /* hover: white text 6.8:1 */
@@ -84,9 +86,9 @@
   --bs-body-color: var(--byrm-navy);
   --bs-body-bg: var(--byrm-blue-pale);
   --bs-link-color: var(--byrm-blue);
-  --bs-link-color-rgb: 21, 88, 176;
+  --bs-link-color-rgb: 8, 126, 131;
   --bs-link-hover-color: var(--byrm-blue-dark);
-  --bs-link-hover-color-rgb: 14, 63, 128;
+  --bs-link-hover-color-rgb: 6, 101, 106;
   --bs-body-font-size: 1.125rem;
   --bs-body-line-height: 1.6;
 }
@@ -157,20 +159,7 @@ summary:focus-visible,
 
 /* --- Header & footer --------------------------------------------------------- */
 
-.site-header { background: var(--byrm-chrome); }
-.site-header .navbar-brand { color: var(--byrm-on-chrome); font-weight: 700; }
-.site-header .navbar-brand:hover { color: var(--byrm-on-chrome); }
-.site-header .nav-link { color: var(--byrm-on-chrome); font-weight: 500; border-radius: 0.5rem; }
-/* Hover: a soft panel and an underline, so it never relies on colour alone */
-.site-header .nav-link:hover { color: var(--byrm-on-chrome); text-decoration: underline; background: rgba(255, 255, 255, 0.1); }
-.site-header .nav-link[aria-current="page"] {
-  text-decoration: underline;
-  text-decoration-thickness: 3px;
-  text-underline-offset: 0.4em;
-  text-decoration-color: var(--byrm-brand-amber);  /* amber on navy: 6.4:1 */
-}
-.site-header .navbar-toggler { border-color: var(--byrm-on-chrome); }
-.site-header .navbar-toggler-icon { filter: invert(1); }
+/* Header: see "Navigation bar and journey progress" at the end of this file */
 
 .site-footer {
   background: var(--byrm-chrome);
@@ -192,6 +181,10 @@ summary:focus-visible,
   --bs-btn-hover-color: var(--byrm-on-accent);
   --bs-btn-active-bg: var(--byrm-navy);
   --bs-btn-active-border-color: var(--byrm-navy);
+  /* Disabled buttons keep the brand colours (Bootstrap would fall back to its own blue) */
+  --bs-btn-disabled-bg: var(--byrm-blue);
+  --bs-btn-disabled-border-color: var(--byrm-blue);
+  --bs-btn-disabled-color: var(--byrm-on-accent);
 }
 
 .btn-outline-primary {
@@ -202,6 +195,11 @@ summary:focus-visible,
   --bs-btn-hover-border-color: var(--byrm-blue);
   --bs-btn-hover-color: var(--byrm-on-accent);
   --bs-btn-active-bg: var(--byrm-blue-dark);
+  --bs-btn-active-border-color: var(--byrm-blue-dark);
+  --bs-btn-active-color: var(--byrm-on-accent);
+  --bs-btn-disabled-color: var(--byrm-blue);
+  --bs-btn-disabled-border-color: var(--byrm-blue);
+  --bs-btn-disabled-bg: transparent;
   border-width: 2px;
 }
 
@@ -327,42 +325,7 @@ summary:focus-visible,
 .site-footer a { color: var(--byrm-on-chrome); font-weight: 600; }
 .site-footer a:hover { color: var(--byrm-blue-soft); }
 
-/* --- Journey progress ---------------------------------------------------------- */
-
-.journey-progress { margin-bottom: 2rem; }
-.journey-progress__label { font-weight: 600; margin-bottom: 0.5rem; }
-.journey-progress__list {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem 1.25rem;
-  list-style: none;
-  padding: 0;
-  margin: 0;
-  font-size: 1rem;
-}
-.journey-progress__item a {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  color: var(--byrm-navy);
-  text-decoration: none;
-  padding: 0.25rem 0;
-}
-.journey-progress__item a:hover { text-decoration: underline; }
-.journey-progress__num {
-  display: inline-grid;
-  place-items: center;
-  width: 1.9rem;
-  height: 1.9rem;
-  border-radius: 50%;
-  border: 2px solid var(--byrm-blue);
-  background: var(--byrm-white);
-  color: var(--byrm-blue-dark);
-  font-weight: 700;
-}
-.journey-progress__item.is-done .journey-progress__num { background: var(--byrm-blue-soft); }
-.journey-progress__item.is-current a { font-weight: 700; text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 0.35em; }
-.journey-progress__item.is-current .journey-progress__num { background: var(--byrm-blue); color: var(--byrm-on-accent); }
+/* Journey progress: see "Navigation bar and journey progress" at the end of this file */
 
 /* --- Viewed questions ------------------------------------------------------------- */
 
@@ -498,7 +461,7 @@ summary:focus-visible,
   color: var(--byrm-on-accent);
   font-weight: 700;
   text-decoration: none;
-  box-shadow: 0 4px 14px rgba(11, 37, 69, 0.35);
+  box-shadow: 0 4px 14px rgba(23, 61, 85, 0.35);
   border: 2px solid var(--byrm-on-chrome);
 }
 .chat-fab:hover { background: var(--byrm-blue-dark); color: var(--byrm-on-accent); }
@@ -516,10 +479,10 @@ summary:focus-visible,
   height: min(42rem, calc(100vh - 2rem));
   max-height: none;
   margin: auto 1rem 1rem auto; /* bottom-right on larger screens */
-  box-shadow: 0 10px 40px rgba(11, 37, 69, 0.45);
+  box-shadow: 0 10px 40px rgba(23, 61, 85, 0.45);
   color: var(--byrm-navy);
 }
-.chat-dialog::backdrop { background: rgba(11, 37, 69, 0.45); }
+.chat-dialog::backdrop { background: rgba(23, 61, 85, 0.45); }
 .chat-dialog .chat { height: 100%; border: 0; border-radius: 0; }
 
 @media (max-width: 575.98px) {
@@ -683,7 +646,7 @@ summary:focus-visible,
 
 /* Account area in the header, set apart from the employer navigation */
 @media (min-width: 1200px) {
-  .nav-account { margin-left: 1rem; padding-left: 1rem; border-left: 2px solid rgba(255, 255, 255, 0.4); }
+  .nav-account { margin-left: 1rem; padding-left: 1rem; border-left: 2px solid var(--nav-border); }
 }
 .nav-signout { margin: 0; }
 .nav-signout .nav-link { background: none; border: 0; text-align: left; width: 100%; }
@@ -761,22 +724,6 @@ summary:focus-visible,
   body:has(.chat-fab) main { padding-bottom: 4.5rem; }
 }
 
-/* 2. Progress: full step list on tablets and up; one line + thin bar on phones */
-.journey-progress__current, .journey-progress__bar { display: none; }
-@media (max-width: 575.98px) {
-  .journey-progress { margin-bottom: 1.25rem; }
-  .journey-progress__current { display: inline; }
-  .journey-progress__list { display: none; }
-  .journey-progress__bar {
-    display: block;
-    height: 0.5rem;
-    border-radius: 999px;
-    background: var(--byrm-blue-soft);
-    overflow: hidden;
-  }
-  .journey-progress__bar span { display: block; height: 100%; background: var(--byrm-blue); border-radius: 999px; }
-}
-
 /* 3. Guide speech bubble: stack the avatar above it on phones so the
       message isn't squeezed into a narrow column */
 @media (max-width: 575.98px) {
@@ -813,7 +760,7 @@ summary:focus-visible,
   border: 2px solid var(--byrm-blue-soft);
   border-radius: 2rem;
   padding: clamp(1.5rem, 4vw, 3rem);
-  box-shadow: 0 6px 24px rgba(11, 37, 69, 0.08);
+  box-shadow: 0 6px 24px rgba(23, 61, 85, 0.08);
 }
 .welcome-hero::before,
 .welcome-hero::after {
@@ -858,7 +805,7 @@ summary:focus-visible,
   border: 2px solid var(--byrm-blue-soft);
   border-radius: var(--byrm-radius);
   padding: 1.25rem 1.25rem 1.25rem 1rem;
-  box-shadow: 0 4px 14px rgba(11, 37, 69, 0.06);
+  box-shadow: 0 4px 14px rgba(23, 61, 85, 0.06);
 }
 .step-card__num {
   grid-row: 1 / span 2;
@@ -926,9 +873,9 @@ summary:focus-visible,
   overflow-y: auto;
   color: var(--byrm-navy);
   background: var(--byrm-white);
-  box-shadow: 0 10px 40px rgba(11, 37, 69, 0.45);
+  box-shadow: 0 10px 40px rgba(23, 61, 85, 0.45);
 }
-.display-dialog::backdrop { background: rgba(11, 37, 69, 0.55); }
+.display-dialog::backdrop { background: rgba(23, 61, 85, 0.55); }
 .display-dialog__header {
   display: flex;
   align-items: center;
@@ -990,7 +937,7 @@ html.high-contrast {
 html.high-contrast :is(.concern-card, .answer-card, .guide__bubble, .reflect, .thank-you, .resources,
   .responsibility, .link-card, .empty-state, .account-box, .step-card, .welcome-hero, .chat,
   .account-note, .site-message, .guide-option__label, .eyebrow, .chat-msg--assistant, .chat__tts,
-  .chat__consent, .journey-progress__bar, .error-summary) {
+  .chat__consent, .error-summary) {
   border-color: var(--byrm-navy) !important;
   border-style: solid;
   border-width: 2px;
@@ -998,7 +945,6 @@ html.high-contrast :is(.concern-card, .answer-card, .guide__bubble, .reflect, .t
 }
 html.high-contrast .concern-card.is-viewed { background: var(--byrm-white); }
 html.high-contrast .guide__bubble::before { border-right-color: var(--byrm-navy); }
-html.high-contrast .journey-progress__item.is-done .journey-progress__num { background: var(--byrm-white); }
 html.high-contrast .btn:hover, html.high-contrast .chat-fab:hover { text-decoration: underline; }
 html.high-contrast .welcome-hero::before, html.high-contrast .welcome-hero::after { display: none; }
 @media (min-width: 992px) {
@@ -1031,24 +977,25 @@ html.high-contrast .welcome-hero::before, html.high-contrast .welcome-hero::afte
 html.theme-dark {
   color-scheme: dark;
   --byrm-navy: #e8eef8;        /* text and headings */
-  --byrm-blue: #8ab8ff;        /* links, buttons, accents */
-  --byrm-blue-dark: #b5d1ff;   /* strong accent text, hover */
+  --byrm-blue: #6fd3d6;        /* light teal: links, buttons, accents – 9:1 on cards */
+  --byrm-blue-dark: #a6e6e8;   /* strong accent text, hover – 11.4:1 on cards */
   --byrm-blue-pale: #0b1626;   /* page background, soft tints */
-  --byrm-blue-soft: #2b4a72;   /* borders, tints */
+  --byrm-blue-soft: #2f5a63;   /* borders, tints */
+  --byrm-accent-soft: #2a3346;
   --byrm-white: #13233a;       /* cards and panels */
   --byrm-chrome: #050c17;      /* header, footer, banners */
   --byrm-on-chrome: #ffffff;
-  --byrm-on-accent: #0b1626;   /* dark text on the light-blue buttons */
+  --byrm-on-accent: #0b1626;   /* dark text on the light-teal buttons – 10.3:1 */
   --byrm-surface-alt: #182c49;
   --byrm-error: #ff9a8f;
   --byrm-error-strong: #ffb4ab;
   --byrm-error-bg: #3a1714;
   /* Bootstrap colours links from these red-green-blue numbers, so they must
      be set explicitly (they don't follow the variables above) */
-  --bs-link-color: #8ab8ff;
-  --bs-link-color-rgb: 138, 184, 255;
-  --bs-link-hover-color: #b5d1ff;
-  --bs-link-hover-color-rgb: 181, 209, 255;
+  --bs-link-color: #6fd3d6;
+  --bs-link-color-rgb: 111, 211, 214;
+  --bs-link-hover-color: #a6e6e8;
+  --bs-link-hover-color-rgb: 166, 230, 232;
 }
 html.theme-dark .site-header, html.theme-dark .site-footer { border-color: var(--byrm-blue-soft); }
 html.theme-dark .site-footer { border-top: 1px solid var(--byrm-blue-soft); }
@@ -1216,7 +1163,7 @@ html.shortcut-off .theme-toggle__key { display: none; }
   --bs-dropdown-item-padding-x: 1rem;
   --bs-dropdown-font-size: 1rem;
   min-width: 15rem;
-  box-shadow: 0 10px 30px rgba(11, 37, 69, 0.2);
+  box-shadow: 0 10px 30px rgba(23, 61, 85, 0.2);
 }
 .account-menu__list .dropdown-item { display: flex; align-items: center; gap: 0.65rem; font-weight: 500; }
 .account-menu__list .dropdown-item .icon { width: 1.1em; height: 1.1em; flex: 0 0 auto; }
@@ -1275,7 +1222,6 @@ html.high-contrast .settings-section { border-color: var(--byrm-navy); }
 .avatar--xl { --avatar-size: 7rem; outline-width: 3px; outline-offset: 2px; }
 .avatar .icon { width: 50%; height: 50%; }
 .avatar__photo { width: 100%; height: 100%; object-fit: cover; display: block; }
-.site-header .avatar { --avatar-ring: var(--byrm-on-chrome); }
 .account-menu__list .avatar { --avatar-ring: var(--byrm-navy); }
 
 /* Settings page: preview beside the choices (stacked on narrow screens) */
@@ -1355,40 +1301,12 @@ html:is(.text-large, .text-largest) .avatar-editor { grid-template-columns: 1fr;
 
 /* ==========================================================================
    Homepage (templates/core/home.html)
-   body.page-home switches the main content to the brand palette by
-   re-pointing the shared colour tokens, so every component on the page
-   (buttons, links, cards) follows. The header, footer, chat and dialogs are
-   shared with other pages and keep their own colours. Dark mode and high
-   contrast keep working: high contrast isn't remapped at all.
+   The brand colours are the site-wide defaults (see the top of this file);
+   body.page-home only adds the homepage's heading font and layout.
    ========================================================================== */
-html:not(.theme-dark):not(.high-contrast) body.page-home { --bs-body-bg: var(--byrm-brand-offwhite); }
-html:not(.theme-dark):not(.high-contrast) .page-home main {
-  --byrm-navy: var(--byrm-brand-navy);
-  --byrm-blue: var(--byrm-brand-teal);
-  --byrm-blue-dark: var(--byrm-brand-teal-dark);
-  --byrm-blue-pale: var(--byrm-brand-offwhite);
-  --byrm-blue-soft: #cfe3e1;          /* soft teal borders */
-  --byrm-surface-alt: #eef5f4;
-  --byrm-accent: var(--byrm-brand-amber);
-  --byrm-accent-soft: #fbe6c9;        /* pale amber, decoration only */
-  --bs-body-color: var(--byrm-brand-navy);
-  --bs-link-color: #087e83;
-  --bs-link-color-rgb: 8, 126, 131;
-  --bs-link-hover-color: #06656a;
-  --bs-link-hover-color-rgb: 6, 101, 106;
-}
-/* Dark mode: a light teal accent on the dark cards (9:1) */
-html.theme-dark:not(.high-contrast) .page-home main {
-  --byrm-blue: #6fd3d6;
-  --byrm-blue-dark: #a6e6e8;
-  --byrm-accent: var(--byrm-brand-amber);
-  --byrm-accent-soft: #2a3346;
-  --bs-link-color: #6fd3d6;
-  --bs-link-color-rgb: 111, 211, 214;
-  --bs-link-hover-color: #a6e6e8;
-  --bs-link-hover-color-rgb: 166, 230, 232;
-}
-html.high-contrast .page-home main { --byrm-accent: var(--byrm-white); --byrm-accent-soft: var(--byrm-white); }
+html.high-contrast { --byrm-accent: var(--byrm-white); --byrm-accent-soft: var(--byrm-white); }
+/* High contrast: amber becomes the page colour, so text on it follows the theme text */
+html.high-contrast :is(.journey-step__badge, .discover-card__icon) { color: var(--byrm-navy); }
 .page-home main { color: var(--bs-body-color); }
 
 .page-home main :is(h1, h2, h3) { font-family: var(--byrm-font-heading); letter-spacing: -0.01em; }
@@ -1608,4 +1526,187 @@ html.high-contrast .discover-card__icon { border: 2px solid var(--byrm-navy); }
   .home-hero, .home-meet, .discover-card, .journey-step__card, .home-guide__bubble { border-color: CanvasText; }
   .home-hero::before { display: none; }
   .journey-step.is-current .journey-step__marker { forced-color-adjust: none; background: Highlight; color: HighlightText; }
+}
+
+/* ==========================================================================
+   Navigation bar and journey progress (templates/partials/header.html and
+   progress.html). Both sit on one white band in the brand colours on every
+   page, so teal text and lines reach AA (teal on the pale-blue page would
+   only be 4.3:1). The steps come from core/journey.py.
+
+   Colours, light mode (on white):
+     navy text 11.4:1 · teal active text and lines 4.9:1 · slate "upcoming"
+     text 6.2:1 · navy on the soft-teal "previous" circle 10:1.
+   ========================================================================== */
+:root {
+  --nav-bg: var(--byrm-brand-white);
+  --nav-text: var(--byrm-brand-navy);
+  --nav-active: var(--byrm-brand-teal);
+  --nav-muted: #4f6470;            /* upcoming steps */
+  --nav-hover-bg: var(--byrm-brand-offwhite);
+  --nav-soft: #e6f2f1;             /* previous step circles */
+  --nav-border: #d5e1df;
+}
+html.theme-dark {
+  --nav-bg: #050c17;
+  --nav-text: #e8eef8;             /* 16.8:1 */
+  --nav-active: #6fd3d6;           /* 11.2:1 */
+  --nav-muted: #9fb3bf;            /* 9.4:1 */
+  --nav-hover-bg: rgba(255, 255, 255, 0.08);
+  --nav-soft: #12303a;
+  --nav-border: #2f5a63;
+}
+html.high-contrast {
+  --nav-bg: #ffffff;
+  --nav-text: #000000;
+  --nav-active: #000000;
+  --nav-muted: #000000;
+  --nav-hover-bg: #ffffff;
+  --nav-soft: #ffffff;
+  --nav-border: #000000;
+}
+html.high-contrast.theme-dark {
+  --nav-bg: #000000;
+  --nav-text: #ffffff;
+  --nav-active: #ffffff;
+  --nav-muted: #ffffff;
+  --nav-hover-bg: #000000;
+  --nav-soft: #000000;
+  --nav-border: #ffffff;
+}
+
+/* --- Navigation bar --- */
+.site-header { background: var(--nav-bg); border-bottom: 1px solid var(--nav-border); }
+.site-header .navbar-brand { color: var(--nav-text); font-weight: 800; }
+.site-header .navbar-brand:hover { color: var(--nav-text); text-decoration: underline; text-underline-offset: 0.2em; }
+.site-header .nav-link {
+  color: var(--nav-text);
+  font-weight: 500;
+  border-radius: 0.5rem;
+  min-height: 2.75rem;            /* 44px touch target */
+  display: flex;
+  align-items: center;
+}
+/* Inactive links: a soft panel and an underline on hover, never colour alone */
+.site-header .nav-link:hover,
+.site-header .nav-link:focus-visible {
+  color: var(--nav-text);
+  background: var(--nav-hover-bg);
+  text-decoration: underline;
+  text-underline-offset: 0.3em;
+}
+/* Active step: teal, bold and a thick teal underline */
+.site-header .nav-link[aria-current] {
+  color: var(--nav-active);
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-color: var(--nav-active);
+  text-decoration-thickness: 3px;
+  text-underline-offset: 0.45em;
+}
+.site-header .navbar-toggler { border: 2px solid var(--nav-text); min-height: 2.75rem; }
+.site-header .navbar-toggler-icon { filter: none; }
+html.theme-dark .site-header .navbar-toggler-icon { filter: invert(1); }
+.site-header .avatar { --avatar-ring: var(--nav-text); }
+/* Collapsed menu (phones, tablets, larger text): a little space between rows */
+@media (max-width: 1199.98px) {
+  .site-header .navbar-collapse { padding-bottom: 0.75rem; }
+}
+
+/* --- Journey progress (under the navigation bar on the four steps) --- */
+.journey-progress {
+  background: var(--nav-bg);
+  border-bottom: 1px solid var(--nav-border);
+  color: var(--nav-text);
+  padding: 0.75rem 0;
+}
+.journey-progress__summary { margin: 0 0 0.5rem; font-weight: 700; font-size: 1rem; }
+.journey-progress__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  align-items: center;
+}
+.journey-progress__item { display: flex; align-items: center; flex: 1 1 0; min-width: 0; }
+.journey-progress__item:last-child { flex: 0 0 auto; }
+/* Lines between steps: solid teal up to where you are, dashed grey after */
+.journey-progress__item:not(:last-child)::after {
+  content: "";
+  flex: 1 1 auto;
+  min-width: 1rem;
+  margin: 0 0.5rem;
+  border-top: 3px dashed var(--nav-muted);
+}
+.journey-progress__item.is-previous::after { border-top-style: solid; border-top-color: var(--nav-active); }
+.journey-progress__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 2.75rem;
+  padding: 0.25rem 0.5rem 0.25rem 0.25rem;
+  border-radius: 999px;
+  color: var(--nav-text);
+  text-decoration: none;
+  font-size: 1rem;
+}
+.journey-progress__link:hover { background: var(--nav-hover-bg); color: var(--nav-text); }
+.journey-progress__link:hover .journey-progress__text { text-decoration: underline; text-underline-offset: 0.2em; }
+.journey-progress__num {
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 50%;
+  font-weight: 800;
+  line-height: 1;
+}
+.journey-progress__text { white-space: nowrap; }
+/* Previous: solid teal ring on soft teal */
+.is-previous .journey-progress__num { border: 2px solid var(--nav-active); background: var(--nav-soft); color: var(--nav-text); }
+/* Current: filled teal, bold label with a teal underline */
+.is-current .journey-progress__num { border: 2px solid var(--nav-active); background: var(--nav-active); color: var(--nav-bg); }
+.is-current .journey-progress__text {
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-color: var(--nav-active);
+  text-decoration-thickness: 3px;
+  text-underline-offset: 0.35em;
+}
+/* Upcoming: dashed grey ring, grey label */
+.is-upcoming .journey-progress__num { border: 2px dashed var(--nav-muted); background: var(--nav-bg); color: var(--nav-muted); }
+.is-upcoming .journey-progress__link { color: var(--nav-muted); }
+/* Desktop shows every label, so the summary only needs "Step 2 of 4" */
+.journey-progress__summary-label { display: none; }
+
+/* Narrower screens (and the largest text): numbered circles only, with the
+   current step named in the summary line. The labels stay available to
+   screen readers, so every circle is still a fully named link. */
+@media (max-width: 991.98px) {
+  .journey-progress__summary-label { display: inline; }
+  .journey-progress__text {
+    position: absolute !important;
+    width: 1px !important; height: 1px !important;
+    padding: 0 !important; margin: -1px !important;
+    overflow: hidden !important; clip: rect(0, 0, 0, 0) !important;
+    white-space: nowrap !important; border: 0 !important;
+  }
+  .journey-progress__link { padding: 0; }
+  .journey-progress__num { width: 2.75rem; height: 2.75rem; font-size: 1.1rem; }  /* 44px targets */
+  .is-current .journey-progress__num { box-shadow: 0 0 0 3px var(--nav-bg), 0 0 0 5px var(--nav-active); }
+}
+@media (min-width: 992px) {
+  html.text-largest .journey-progress__summary-label { display: inline; }
+  html.text-largest .journey-progress__text {
+    position: absolute !important; width: 1px !important; height: 1px !important;
+    overflow: hidden !important; clip: rect(0, 0, 0, 0) !important; white-space: nowrap !important;
+  }
+  html.text-largest .journey-progress__link { padding: 0; }
+}
+@media (forced-colors: active) {
+  .journey-progress__num { border: 2px solid CanvasText !important; }
+  .is-upcoming .journey-progress__num { border-style: dashed !important; }
+  .is-current .journey-progress__num { forced-color-adjust: none; background: Highlight; color: HighlightText; }
+  .journey-progress__item:not(:last-child)::after { border-top-color: CanvasText; }
 }
