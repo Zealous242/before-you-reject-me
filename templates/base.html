@@ -9,10 +9,18 @@
   {# Apply the visitor's saved display options before the page is drawn, so it never flashes the default style #}
   <script>
     (function () {
+      var c = document.documentElement.classList;
       try {
-        var d = JSON.parse(localStorage.getItem("byrm-display") || "{}"), c = document.documentElement.classList;
+        var d = JSON.parse(localStorage.getItem("byrm-display") || "{}");
         if (d.size === "large" || d.size === "largest") c.add("text-" + d.size);
         if (d.contrast === "high") c.add("high-contrast");
+        if (d.shortcut === "off") c.add("shortcut-off");
+      } catch (e) {}
+      // Light/dark: the visitor's choice, otherwise their system setting
+      try {
+        var t = localStorage.getItem("byrm-theme");
+        var dark = t ? t === "dark" : window.matchMedia("(prefers-color-scheme: dark)").matches;
+        if (dark) { c.add("theme-dark"); document.documentElement.setAttribute("data-bs-theme", "dark"); }
       } catch (e) {}
     })();
   </script>
@@ -45,6 +53,21 @@
   {% endwith %}
 
   {% include "partials/footer.html" %}
+
+  {% comment %}
+    Light/dark toggle, fixed bottom left. Shown by main.js (it needs
+    JavaScript). aria-pressed says whether dark mode is on; the shortcut is
+    announced through aria-keyshortcuts and shown in the label on hover/focus.
+  {% endcomment %}
+  <button type="button" class="theme-toggle" data-theme-toggle aria-pressed="false" aria-keyshortcuts="T" hidden>
+    <span class="visually-hidden">Dark mode</span>
+    <span class="theme-toggle__moon">{% include "icons/moon.svg" %}</span>
+    <span class="theme-toggle__sun">{% include "icons/sun.svg" %}</span>
+    {# The visible shortcut key. Hidden from screen readers, which get it from aria-keyshortcuts #}
+    <kbd class="theme-toggle__key" aria-hidden="true" data-theme-key>T</kbd>
+    <span class="theme-toggle__tip" aria-hidden="true" data-theme-tip>Switch to dark mode (press T)</span>
+  </button>
+  <p class="visually-hidden" role="status" aria-live="polite" data-theme-status></p>
 
   <script src="{% static 'vendor/bootstrap-5.3.3/bootstrap.bundle.min.js' %}"></script>
   <script src="{% static 'js/main.js' %}" defer></script>

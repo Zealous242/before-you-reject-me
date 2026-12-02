@@ -24,7 +24,16 @@
       <div class="form-check"><input class="form-check-input" type="radio" name="display-contrast" id="display-contrast-standard" value="standard" data-display-option="contrast"><label class="form-check-label" for="display-contrast-standard">Standard (blue)</label></div>
       <div class="form-check"><input class="form-check-input" type="radio" name="display-contrast" id="display-contrast-high" value="high" data-display-option="contrast"><label class="form-check-label" for="display-contrast-high">High contrast (black and white)</label></div>
     </fieldset>
-    <p class="display-panel__note" id="display-note">Changes apply straight away and are saved in this browser only.</p>
+    <fieldset class="display-panel__group">
+      <legend>Keyboard shortcut</legend>
+      <div class="form-check">
+        <input class="form-check-input" type="checkbox" id="display-shortcut" data-display-shortcut>
+        <label class="form-check-label" for="display-shortcut">Press T to switch between light and dark mode</label>
+      </div>
+    </fieldset>
+    <p class="display-panel__note" id="display-note">Changes apply straight away and are saved in this browser only.
+      For dark mode, use the button in the bottom left of the screen, or press T. T doesn't work while you're typing in a box,
+      and you can turn it off above if you use speech recognition or press it by accident.</p>
     <button type="button" class="btn btn-primary" data-display-close>Done</button>
     <p class="visually-hidden" role="status" aria-live="polite" data-display-status></p>
   </div>

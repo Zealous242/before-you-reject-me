@@ -41,6 +41,13 @@
   --byrm-blue-soft: #cfe0f7;   /* borders, card accents */
   --byrm-white: #ffffff;
   --byrm-focus: #ffbf47;       /* amber focus ring: stands out on blue */
+  --byrm-chrome: #0b2545;      /* dark areas: header, footer, banners, badges */
+  --byrm-on-chrome: #ffffff;   /* text and borders on those dark areas */
+  --byrm-on-accent: #ffffff;   /* text on blue buttons and accents */
+  --byrm-surface-alt: #f5f9fe; /* slightly tinted cards (viewed, selected) */
+  --byrm-error: #b3261e;       /* error text and borders */
+  --byrm-error-strong: #8c1d18;
+  --byrm-error-bg: #fff0ef;
   --byrm-radius: 1rem;
 
   /* Feed our colours into Bootstrap */
@@ -110,32 +117,32 @@ summary:focus-visible,
   left: 1rem;
   top: -10rem;
   z-index: 1000;
-  background: var(--byrm-navy);
-  color: var(--byrm-white);
+  background: var(--byrm-chrome);
+  color: var(--byrm-on-chrome);
   padding: 0.75rem 1rem;
   border-radius: 0.5rem;
   font-weight: 600;
 }
-.skip-link:focus { top: 1rem; color: var(--byrm-white); }
+.skip-link:focus { top: 1rem; color: var(--byrm-on-chrome); }
 
 /* --- Header & footer --------------------------------------------------------- */
 
-.site-header { background: var(--byrm-navy); }
-.site-header .navbar-brand { color: var(--byrm-white); font-weight: 700; }
-.site-header .navbar-brand:hover { color: var(--byrm-white); }
-.site-header .nav-link { color: var(--byrm-white); font-weight: 500; }
-.site-header .nav-link:hover { color: var(--byrm-white); text-decoration: underline; }
+.site-header { background: var(--byrm-chrome); }
+.site-header .navbar-brand { color: var(--byrm-on-chrome); font-weight: 700; }
+.site-header .navbar-brand:hover { color: var(--byrm-on-chrome); }
+.site-header .nav-link { color: var(--byrm-on-chrome); font-weight: 500; }
+.site-header .nav-link:hover { color: var(--byrm-on-chrome); text-decoration: underline; }
 .site-header .nav-link[aria-current="page"] {
   text-decoration: underline;
   text-decoration-thickness: 3px;
   text-underline-offset: 0.4em;
 }
-.site-header .navbar-toggler { border-color: var(--byrm-white); }
+.site-header .navbar-toggler { border-color: var(--byrm-on-chrome); }
 .site-header .navbar-toggler-icon { filter: invert(1); }
 
 .site-footer {
-  background: var(--byrm-navy);
-  color: var(--byrm-white);
+  background: var(--byrm-chrome);
+  color: var(--byrm-on-chrome);
   font-size: 1rem;
 }
 
@@ -146,10 +153,10 @@ summary:focus-visible,
 .btn-primary {
   --bs-btn-bg: var(--byrm-blue);
   --bs-btn-border-color: var(--byrm-blue);
-  --bs-btn-color: var(--byrm-white);
+  --bs-btn-color: var(--byrm-on-accent);
   --bs-btn-hover-bg: var(--byrm-blue-dark);
   --bs-btn-hover-border-color: var(--byrm-blue-dark);
-  --bs-btn-hover-color: var(--byrm-white);
+  --bs-btn-hover-color: var(--byrm-on-accent);
   --bs-btn-active-bg: var(--byrm-navy);
   --bs-btn-active-border-color: var(--byrm-navy);
 }
@@ -160,7 +167,7 @@ summary:focus-visible,
   --bs-btn-bg: var(--byrm-white);
   --bs-btn-hover-bg: var(--byrm-blue);
   --bs-btn-hover-border-color: var(--byrm-blue);
-  --bs-btn-hover-color: var(--byrm-white);
+  --bs-btn-hover-color: var(--byrm-on-accent);
   --bs-btn-active-bg: var(--byrm-blue-dark);
   border-width: 2px;
 }
@@ -250,14 +257,14 @@ summary:focus-visible,
 /* --- Fair recruitment banner ---------------------------------------------------------- */
 
 .fair-banner {
-  background: var(--byrm-navy);
-  color: var(--byrm-white);
+  background: var(--byrm-chrome);
+  color: var(--byrm-on-chrome);
   border-radius: calc(var(--byrm-radius) * 1.5);
   padding: clamp(1.5rem, 5vw, 3.5rem);
   border-left: 12px solid var(--byrm-focus);
   max-width: 56rem;
 }
-.fair-banner h1 { color: var(--byrm-white); }
+.fair-banner h1 { color: var(--byrm-on-chrome); }
 .fair-banner__lead { font-size: clamp(1.25rem, 2.5vw, 1.6rem); font-weight: 600; }
 
 /* --- Next steps -------------------------------------------------------------------------- */
@@ -284,7 +291,7 @@ summary:focus-visible,
 .narrow { max-width: 48rem; }
 
 /* Footer links sit on navy, so they must be light */
-.site-footer a { color: var(--byrm-white); font-weight: 600; }
+.site-footer a { color: var(--byrm-on-chrome); font-weight: 600; }
 .site-footer a:hover { color: var(--byrm-blue-soft); }
 
 /* --- Journey progress ---------------------------------------------------------- */
@@ -322,19 +329,19 @@ summary:focus-visible,
 }
 .journey-progress__item.is-done .journey-progress__num { background: var(--byrm-blue-soft); }
 .journey-progress__item.is-current a { font-weight: 700; text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 0.35em; }
-.journey-progress__item.is-current .journey-progress__num { background: var(--byrm-blue); color: var(--byrm-white); }
+.journey-progress__item.is-current .journey-progress__num { background: var(--byrm-blue); color: var(--byrm-on-accent); }
 
 /* --- Viewed questions ------------------------------------------------------------- */
 
 .viewed-summary { font-weight: 600; }
-.concern-card.is-viewed { border-left-color: var(--byrm-navy); background: #f5f9fe; }
+.concern-card.is-viewed { border-left-color: var(--byrm-navy); background: var(--byrm-surface-alt); }
 .viewed-badge {
   display: inline-block;
   margin-top: 0.75rem;
   padding: 0.15rem 0.7rem;
   border-radius: 999px;
-  background: var(--byrm-navy);
-  color: var(--byrm-white);
+  background: var(--byrm-chrome);
+  color: var(--byrm-on-chrome);
   font-size: 0.9rem;
   font-weight: 600;
 }
@@ -389,7 +396,7 @@ summary:focus-visible,
 .guide-option__greeting { font-size: 0.95rem; }
 .guide-option__input:checked + .guide-option__label {
   border-color: var(--byrm-blue);
-  background: #f5f9fe;
+  background: var(--byrm-surface-alt);
   box-shadow: inset 0 0 0 2px var(--byrm-blue);
 }
 .guide-option__input:checked + .guide-option__label .guide-option__name::after { content: " (selected)"; font-weight: 600; }
@@ -401,13 +408,13 @@ summary:focus-visible,
 /* --- Forms & errors ------------------------------------------------------------------- */
 
 .error-summary {
-  border: 4px solid #b3261e;
+  border: 4px solid var(--byrm-error);
   background: var(--byrm-white);
   border-radius: var(--byrm-radius);
   padding: 1rem 1.25rem;
   margin: 1.5rem 0;
 }
-.error-summary a, .field-error { color: #b3261e; font-weight: 700; }
+.error-summary a, .field-error { color: var(--byrm-error); font-weight: 700; }
 
 .copy-row { display: flex; flex-wrap: wrap; gap: 0.75rem; }
 .copy-row .form-control { flex: 1 1 18rem; border: 2px solid var(--byrm-navy); }
@@ -455,13 +462,13 @@ summary:focus-visible,
   padding: 0.5rem 1.25rem 0.5rem 0.5rem;
   border-radius: 999px;
   background: var(--byrm-blue);
-  color: var(--byrm-white);
+  color: var(--byrm-on-accent);
   font-weight: 700;
   text-decoration: none;
   box-shadow: 0 4px 14px rgba(11, 37, 69, 0.35);
-  border: 2px solid var(--byrm-white);
+  border: 2px solid var(--byrm-on-chrome);
 }
-.chat-fab:hover { background: var(--byrm-blue-dark); color: var(--byrm-white); }
+.chat-fab:hover { background: var(--byrm-blue-dark); color: var(--byrm-on-accent); }
 .chat-fab img { border-radius: 50%; background: var(--byrm-blue-soft); }
 /* Leave room so the floating button never covers the end of the page */
 /* (footer spacing for the chat button: see fix 12 below) */
@@ -503,18 +510,18 @@ summary:focus-visible,
   align-items: center;
   gap: 0.75rem;
   padding: 0.75rem 1rem;
-  background: var(--byrm-navy);
-  color: var(--byrm-white);
+  background: var(--byrm-chrome);
+  color: var(--byrm-on-chrome);
 }
 .chat__avatar { border-radius: 50%; background: var(--byrm-blue-soft); }
-.chat__title { color: var(--byrm-white); font-size: 1.25rem; margin: 0; flex: 1; }
+.chat__title { color: var(--byrm-on-chrome); font-size: 1.25rem; margin: 0; flex: 1; }
 .chat__close {
   width: 2.75rem;
   height: 2.75rem;
-  border: 2px solid var(--byrm-white);
+  border: 2px solid var(--byrm-on-chrome);
   border-radius: 50%;
   background: transparent;
-  color: var(--byrm-white);
+  color: var(--byrm-on-chrome);
   font-size: 1.6rem;
   line-height: 1;
 }
@@ -545,10 +552,10 @@ summary:focus-visible,
 .chat-msg__body a { word-break: break-word; }
 
 .chat-msg--assistant { align-self: flex-start; background: var(--byrm-blue-pale); border: 1px solid var(--byrm-blue-soft); }
-.chat-msg--user { align-self: flex-end; background: var(--byrm-blue); color: var(--byrm-white); }
-.chat-msg--user a { color: var(--byrm-white); }
-.chat-msg--error { align-self: flex-start; background: var(--byrm-white); border: 3px solid #b3261e; }
-.chat-msg--error .chat-msg__who { color: #b3261e; }
+.chat-msg--user { align-self: flex-end; background: var(--byrm-blue); color: var(--byrm-on-accent); }
+.chat-msg--user a { color: var(--byrm-on-accent); }
+.chat-msg--error { align-self: flex-start; background: var(--byrm-white); border: 3px solid var(--byrm-error); }
+.chat-msg--error .chat-msg__who { color: var(--byrm-error); }
 
 .chat-thinking { margin: 0; font-style: italic; font-weight: 600; }
 
@@ -566,7 +573,7 @@ summary:focus-visible,
   font-weight: 600;
   text-align: left;
 }
-.chat__suggestion:hover { background: var(--byrm-blue); color: var(--byrm-white); }
+.chat__suggestion:hover { background: var(--byrm-blue); color: var(--byrm-on-accent); }
 
 .chat__form { padding: 0.75rem 1rem 1rem; border-top: 1px solid var(--byrm-blue-soft); }
 .chat__label { font-weight: 700; }
@@ -587,13 +594,13 @@ summary:focus-visible,
 /* Microphone button: the text changes to "Stop listening" and a red
    recording dot appears, so the state never depends on colour alone. */
 .chat__mic { display: inline-flex; align-items: center; gap: 0.45rem; }
-.chat__mic-dot { display: none; width: 0.75rem; height: 0.75rem; border-radius: 50%; background: #b3261e; }
+.chat__mic-dot { display: none; width: 0.75rem; height: 0.75rem; border-radius: 50%; background: var(--byrm-error); }
 .chat__mic.is-listening {
-  --bs-btn-color: #8c1d18;
-  --bs-btn-border-color: #b3261e;
-  --bs-btn-bg: #fff0ef;
-  --bs-btn-hover-bg: #b3261e;
-  --bs-btn-hover-color: var(--byrm-white);
+  --bs-btn-color: var(--byrm-error-strong);
+  --bs-btn-border-color: var(--byrm-error);
+  --bs-btn-bg: var(--byrm-error-bg);
+  --bs-btn-hover-bg: var(--byrm-error);
+  --bs-btn-hover-color: var(--byrm-on-chrome);
   border-width: 3px;
 }
 .chat__mic.is-listening .chat__mic-dot { display: inline-block; animation: byrm-pulse 1.2s ease-in-out infinite; }
@@ -602,7 +609,7 @@ summary:focus-visible,
 .chat__voice { padding: 0 1rem 0.75rem; }
 .chat__voice-status { margin: 0 0 0.4rem; font-weight: 600; font-size: 0.95rem; }
 .chat__voice-status:empty { display: none; }
-.chat.is-listening .chat__voice-status { color: #8c1d18; }
+.chat.is-listening .chat__voice-status { color: var(--byrm-error-strong); }
 .chat__voice-note { font-size: 0.9rem; margin: 0 0 0.5rem; }
 
 .chat__consent {
@@ -666,8 +673,8 @@ summary:focus-visible,
 .form-field .form-label { font-weight: 700; margin-bottom: 0.25rem; }
 .form-hint { font-size: 1rem; margin: 0 0 0.4rem; }
 .form-field .form-control { border: 2px solid var(--byrm-navy); }
-.form-field.has-error { border-left: 5px solid #b3261e; padding-left: 0.9rem; }
-.form-field.has-error .form-control { border-color: #b3261e; }
+.form-field.has-error { border-left: 5px solid var(--byrm-error); padding-left: 0.9rem; }
+.form-field.has-error .form-control { border-color: var(--byrm-error); }
 .field-error { margin: 0 0 0.35rem; }
 .account-note {
   background: var(--byrm-white);
@@ -746,8 +753,8 @@ summary:focus-visible,
 }
 
 /* 4. Standalone 500 page header link */
-.error-brand { color: var(--byrm-white); font-weight: 700; font-size: 1.25rem; text-decoration: none; }
-.error-brand:hover { color: var(--byrm-white); text-decoration: underline; }
+.error-brand { color: var(--byrm-on-chrome); font-weight: 700; font-size: 1.25rem; text-decoration: none; }
+.error-brand:hover { color: var(--byrm-on-chrome); text-decoration: underline; }
 
 /* 11. Guide picker: an even 2 x 2 grid (one column on phones) instead of 3 + 1 */
 .guide-picker__grid { grid-template-columns: 1fr; }
@@ -827,8 +834,8 @@ summary:focus-visible,
   width: 3.25rem;
   height: 3.25rem;
   border-radius: 50%;
-  background: var(--byrm-navy);
-  color: var(--byrm-white);
+  background: var(--byrm-chrome);
+  color: var(--byrm-on-chrome);
   font-size: 1.6rem;
   font-weight: 700;
   line-height: 1;
@@ -895,17 +902,17 @@ summary:focus-visible,
   justify-content: space-between;
   gap: 1rem;
   padding: 0.75rem 1rem 0.75rem 1.25rem;
-  background: var(--byrm-navy);
+  background: var(--byrm-chrome);
 }
-.display-dialog__title { color: var(--byrm-white); font-size: 1.35rem; margin: 0; }
+.display-dialog__title { color: var(--byrm-on-chrome); font-size: 1.35rem; margin: 0; }
 .display-dialog__close {
   flex: 0 0 auto;
   width: 2.75rem;
   height: 2.75rem;
-  border: 2px solid var(--byrm-white);
+  border: 2px solid var(--byrm-on-chrome);
   border-radius: 50%;
   background: transparent;
-  color: var(--byrm-white);
+  color: var(--byrm-on-chrome);
   font-size: 1.6rem;
   line-height: 1;
 }
@@ -918,7 +925,7 @@ summary:focus-visible,
 .display-dialog .form-check-input:checked { background-color: var(--byrm-blue); border-color: var(--byrm-blue); }
 .display-dialog .form-check-label { padding-left: 0.25rem; }
 .display-panel__note { font-size: 0.95rem; margin: 0; }
-html.high-contrast .display-dialog { border: 3px solid #000000; }
+html.high-contrast .display-dialog { border: 3px solid var(--byrm-navy); }
 @media (forced-colors: active) {
   .display-dialog { border: 2px solid CanvasText; }
 }
@@ -930,6 +937,10 @@ html.text-largest { font-size: 131.25%; }
 /* High contrast: black and white, heavier outlines, no pale tints.
    Overriding the theme variables switches most of the site at once. */
 html.high-contrast {
+  --byrm-chrome: #000000;
+  --byrm-on-chrome: #ffffff;
+  --byrm-on-accent: #ffffff;
+  --byrm-surface-alt: #ffffff;
   --byrm-navy: #000000;
   --byrm-blue: #000000;
   --byrm-blue-dark: #000000;
@@ -947,21 +958,21 @@ html.high-contrast :is(.concern-card, .answer-card, .guide__bubble, .reflect, .t
   .responsibility, .link-card, .empty-state, .account-box, .step-card, .welcome-hero, .chat,
   .account-note, .site-message, .guide-option__label, .eyebrow, .chat-msg--assistant, .chat__tts,
   .chat__consent, .journey-progress__bar, .error-summary) {
-  border-color: #000000 !important;
+  border-color: var(--byrm-navy) !important;
   border-style: solid;
   border-width: 2px;
   box-shadow: none;
 }
-html.high-contrast .concern-card.is-viewed { background: #ffffff; }
-html.high-contrast .guide__bubble::before { border-right-color: #000000; }
-html.high-contrast .journey-progress__item.is-done .journey-progress__num { background: #ffffff; }
+html.high-contrast .concern-card.is-viewed { background: var(--byrm-white); }
+html.high-contrast .guide__bubble::before { border-right-color: var(--byrm-navy); }
+html.high-contrast .journey-progress__item.is-done .journey-progress__num { background: var(--byrm-white); }
 html.high-contrast .btn:hover, html.high-contrast .chat-fab:hover { text-decoration: underline; }
 html.high-contrast .welcome-hero::before, html.high-contrast .welcome-hero::after { display: none; }
 @media (min-width: 992px) {
-  html.high-contrast .col-lg-5 .guide__bubble::before { border-color: transparent transparent #000000; }
+  html.high-contrast .col-lg-5 .guide__bubble::before { border-color: transparent transparent var(--byrm-navy); }
 }
 @media (max-width: 575.98px) {
-  html.high-contrast .guide__bubble::before { border-color: transparent transparent #000000; }
+  html.high-contrast .guide__bubble::before { border-color: transparent transparent var(--byrm-navy); }
 }
 
 /* The header row needs ~1090px at standard size, so it only spreads out from
@@ -977,3 +988,127 @@ html.high-contrast .welcome-hero::before, html.high-contrast .welcome-hero::afte
   html:is(.text-large, .text-largest) .site-header .navbar-nav { flex-direction: column; }
   html:is(.text-large, .text-largest) .site-header .nav-account { margin-left: 0; padding-left: 0; border-left: 0; }
 }
+
+/* ==========================================================================
+   Dark mode (toggle bottom-left, or Alt+Shift+D). Follows the system setting
+   until the visitor chooses. Same variable names as the light theme, so every
+   component switches with them. Contrast: text 13.6:1, links 7.6:1,
+   button text 8.6:1, errors 7.8:1 (measured on the card colour).
+   ========================================================================== */
+html.theme-dark {
+  color-scheme: dark;
+  --byrm-navy: #e8eef8;        /* text and headings */
+  --byrm-blue: #8ab8ff;        /* links, buttons, accents */
+  --byrm-blue-dark: #b5d1ff;   /* strong accent text, hover */
+  --byrm-blue-pale: #0b1626;   /* page background, soft tints */
+  --byrm-blue-soft: #2b4a72;   /* borders, tints */
+  --byrm-white: #13233a;       /* cards and panels */
+  --byrm-chrome: #050c17;      /* header, footer, banners */
+  --byrm-on-chrome: #ffffff;
+  --byrm-on-accent: #0b1626;   /* dark text on the light-blue buttons */
+  --byrm-surface-alt: #182c49;
+  --byrm-error: #ff9a8f;
+  --byrm-error-strong: #ffb4ab;
+  --byrm-error-bg: #3a1714;
+  /* Bootstrap colours links from these red-green-blue numbers, so they must
+     be set explicitly (they don't follow the variables above) */
+  --bs-link-color: #8ab8ff;
+  --bs-link-color-rgb: 138, 184, 255;
+  --bs-link-hover-color: #b5d1ff;
+  --bs-link-hover-color-rgb: 181, 209, 255;
+}
+html.theme-dark .site-header, html.theme-dark .site-footer { border-color: var(--byrm-blue-soft); }
+html.theme-dark .site-footer { border-top: 1px solid var(--byrm-blue-soft); }
+
+/* High contrast in dark mode: white on black */
+html.high-contrast.theme-dark {
+  --byrm-chrome: #000000;
+  --byrm-on-chrome: #ffffff;
+  --byrm-on-accent: #000000;
+  --byrm-surface-alt: #000000;
+  --byrm-navy: #ffffff;
+  --byrm-blue: #ffffff;
+  --byrm-blue-dark: #ffffff;
+  --byrm-blue-pale: #000000;
+  --byrm-blue-soft: #000000;
+  --byrm-white: #000000;
+  --bs-body-color: #ffffff;
+  --bs-body-bg: #000000;
+  --bs-link-color: #ffffff;
+  --bs-link-color-rgb: 255, 255, 255;
+  --bs-link-hover-color: #ffffff;
+  --bs-link-hover-color-rgb: 255, 255, 255;
+}
+
+/* --- The toggle button (fixed, bottom left) ------------------------------ */
+.theme-toggle {
+  position: fixed;
+  left: 1rem;
+  bottom: 1rem;
+  z-index: 1030;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  height: 3.25rem;
+  padding: 0 0.6rem 0 0.8rem;
+  border-radius: 999px;
+  border: 2px solid var(--byrm-on-chrome);
+  background: var(--byrm-chrome);
+  color: var(--byrm-on-chrome);
+  font-size: 1.6rem;
+  box-shadow: 0 4px 14px rgba(11, 37, 69, 0.35);
+}
+.theme-toggle:hover { background: var(--byrm-blue-dark); color: var(--byrm-on-accent); }
+.theme-toggle .icon { width: 1em; height: 1em; }
+.theme-toggle__sun { display: none; }
+html.theme-dark .theme-toggle__moon { display: none; }
+html.theme-dark .theme-toggle__sun { display: block; }
+/* Visible label with the shortcut, on hover and keyboard focus. It can be
+   hovered over and dismissed with Escape (WCAG 1.4.13). */
+.theme-toggle__tip {
+  position: absolute;
+  left: calc(100% + 0.6rem);
+  top: 50%;
+  transform: translateY(-50%);
+  white-space: nowrap;
+  padding: 0.35rem 0.7rem;
+  border-radius: 0.5rem;
+  background: var(--byrm-chrome);
+  color: var(--byrm-on-chrome);
+  border: 1px solid var(--byrm-on-chrome);
+  font-size: 0.95rem;
+  font-weight: 600;
+  visibility: hidden;
+}
+.theme-toggle:hover .theme-toggle__tip,
+.theme-toggle:focus-visible .theme-toggle__tip { visibility: visible; }
+.theme-toggle.tip-dismissed .theme-toggle__tip { visibility: hidden; }
+/* Keep the footer link clear of the button when the page ends */
+body:has(.theme-toggle) .site-footer .container { padding-left: 6.5rem; }
+@media (max-width: 575.98px) {
+  .theme-toggle { left: 0.75rem; bottom: 0.75rem; }
+}
+@media (forced-colors: active) {
+  .theme-toggle, .theme-toggle__tip { border: 2px solid ButtonText; }
+}
+
+/* The visible "T" shortcut key next to the light/dark icon */
+.theme-toggle__key {
+  display: inline-grid;
+  place-items: center;
+  min-width: 1.75rem;
+  height: 1.75rem;
+  padding: 0 0.35rem;
+  border-radius: 0.4rem;
+  border: 2px solid currentColor;
+  background: transparent;
+  color: inherit;
+  font-family: inherit;
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1;
+  box-shadow: inset 0 -2px 0 currentColor; /* looks like a keyboard key */
+}
+/* Shortcut switched off in Display options: don't advertise it */
+html.shortcut-off .theme-toggle__key { display: none; }
+html.shortcut-off .theme-toggle { padding: 0; width: 3.25rem; justify-content: center; }

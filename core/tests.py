@@ -1,3 +1,4 @@
+import re
 from django.test import TestCase
 from django.urls import reverse
 
@@ -187,7 +188,8 @@ class ConcernIconTests(TestCase):
     def test_every_card_has_a_decorative_icon(self):
         response = self.client.get(reverse("core:concerns"))
         self.assertContains(response, 'class="concern-card__icon"', count=6)
-        self.assertContains(response, 'aria-hidden="true" focusable="false"', count=6)
+        # Count only the icons inside the cards (the theme toggle has icons too)
+        self.assertEqual(len(re.findall(r'class="concern-card__icon">\s*<svg class="icon" aria-hidden="true" focusable="false"', response.content.decode())), 6)
 
     def test_every_icon_choice_has_a_template(self):
         from django.template.loader import get_template
@@ -265,3 +267,51 @@ class SelfHostedAssetsTests(TestCase):
         self.assertEqual(css.count('font-family: "Atkinson Hyperlegible";'), 4)
         self.assertEqual(css.count("font-display: swap;"), 4)
         self.assertIn('font-family: "Atkinson Hyperlegible", system-ui', css)
+
+
+class ThemeToggleTests(TestCase):
+    fixtures = ["content"]
+
+    def test_toggle_on_every_page_hidden_until_javascript(self):
+        for url in [reverse("core:home"), reverse("core:create_link"), reverse("accounts:login"), reverse("assistant:chat_page")]:
+            with self.subTest(url=url):
+                html = self.client.get(url).content.decode()
+                self.assertRegex(html, r'class="theme-toggle" data-theme-toggle aria-pressed="false" aria-keyshortcuts="T" hidden')
+
+    def test_toggle_has_accessible_name_and_hidden_icons(self):
+        html = self.client.get(reverse("core:home")).content.decode()
+        start = html.index('class="theme-toggle"')
+        button = html[start:html.index("</button>", start)]
+        self.assertIn('<span class="visually-hidden">Dark mode</span>', button)
+        self.assertEqual(button.count('aria-hidden="true" focusable="false"'), 2)  # moon and sun icons
+        self.assertIn('data-theme-status', html)
+
+    def test_theme_applied_before_page_draws(self):
+        html = self.client.get(reverse("core:home")).content.decode()
+        head = html.split("</head>")[0]
+        self.assertIn('localStorage.getItem("byrm-theme")', head)
+        self.assertIn("prefers-color-scheme: dark", head)
+        self.assertLess(head.index("byrm-theme"), head.index("styles.css"))
+
+    def test_shortcut_mentioned_in_display_options(self):
+        self.assertContains(self.client.get(reverse("core:home")), "or press T.")
+
+    def test_visible_t_key_badge_hidden_from_screen_readers(self):
+        html = self.client.get(reverse("core:home")).content.decode()
+        self.assertIn('<kbd class="theme-toggle__key" aria-hidden="true" data-theme-key>T</kbd>', html)
+
+    def test_shortcut_can_be_turned_off(self):
+        # WCAG 2.1.4: single-character shortcuts must be possible to turn off
+        html = self.client.get(reverse("core:home")).content.decode()
+        self.assertIn("<legend>Keyboard shortcut</legend>", html)
+        self.assertIn('type="checkbox" id="display-shortcut" data-display-shortcut', html)
+        head = html.split("</head>")[0]
+        self.assertIn('d.shortcut === "off"', head)
+        self.assertIn('c.add("shortcut-off")', head)
+
+    def test_dark_theme_defined_in_stylesheet(self):
+        from django.contrib.staticfiles import finders
+
+        css = open(finders.find("css/styles.css"), encoding="utf-8").read()
+        self.assertIn("html.theme-dark {", css)
+        self.assertIn("html.high-contrast.theme-dark {", css)
