@@ -1,7 +1,13 @@
-{% comment %} Journey progress. Text + underline, not colour alone. {% endcomment %}
+{% comment %}
+  Journey progress. Text + underline, not colour alone.
+  On phones only the one-line label and a thin bar show (the full list would
+  push the page heading a third of the way down the screen); the same links
+  are in the main menu.
+{% endcomment %}
 {% if current_step %}
 <nav class="journey-progress" aria-label="Your progress">
-  <p class="journey-progress__label">Step {{ current_step }} of {{ total_steps }}</p>
+  <p class="journey-progress__label">Step {{ current_step }} of {{ total_steps }}<span class="journey-progress__current">: {{ current_step_label }}</span></p>
+  <div class="journey-progress__bar" aria-hidden="true"><span style="width: {{ progress_percent }}%"></span></div>
   <ol class="journey-progress__list">
     {% for url_name, label in journey_steps %}
     <li class="journey-progress__item{% if forloop.counter == current_step %} is-current{% elif forloop.counter < current_step %} is-done{% endif %}">

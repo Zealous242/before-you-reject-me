@@ -20,7 +20,9 @@ def journey_context(step_number):
     return {
         "journey_steps": JOURNEY_STEPS,
         "current_step": step_number,
+        "current_step_label": JOURNEY_STEPS[step_number - 1][1],
         "total_steps": len(JOURNEY_STEPS),
+        "progress_percent": round(step_number / len(JOURNEY_STEPS) * 100),
     }
 
 

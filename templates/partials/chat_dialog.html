@@ -7,7 +7,8 @@
 {% endcomment %}
 <a class="chat-fab" href="{% url 'assistant:chat_page' %}" data-open-chat aria-haspopup="dialog">
   {% if guide %}<img src="{% static guide.image %}" alt="" width="36" height="36">{% endif %}
-  <span>Ask {{ guide.name|default:"the guide" }}</span>
+  {# On phones the label is visually hidden (CSS) but still read by screen readers #}
+  <span class="chat-fab__label">Ask {{ guide.name|default:"the guide" }}</span>
 </a>
 
 <dialog class="chat-dialog" id="chat-dialog" aria-labelledby="chat-title" aria-describedby="chat-notice">

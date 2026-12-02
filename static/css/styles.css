@@ -638,3 +638,58 @@ body:has(.chat-fab) .site-footer { padding-bottom: 4.5rem; }
 .link-card__meta { margin: 0; font-size: 1rem; }
 .link-card__actions { display: flex; gap: 1.5rem; margin-top: 0.75rem; font-weight: 600; }
 .link-address { font-family: ui-monospace, Consolas, monospace; word-break: break-all; }
+
+/* ==========================================================================
+   Quick UI fixes
+   ========================================================================== */
+
+/* 1. On phones the floating chat button becomes a round avatar button so it
+      doesn't cover the page's own buttons. The label stays available to
+      screen readers. Extra space at the end of <main> means nothing is ever
+      hidden underneath it. */
+@media (max-width: 575.98px) {
+  .chat-fab { padding: 0.3rem; right: 0.75rem; bottom: 0.75rem; }
+  .chat-fab img { width: 48px; height: 48px; }
+  .chat-fab__label {
+    position: absolute !important;
+    width: 1px !important; height: 1px !important;
+    padding: 0 !important; margin: -1px !important;
+    overflow: hidden !important; clip: rect(0, 0, 0, 0) !important;
+    white-space: nowrap !important; border: 0 !important;
+  }
+  body:has(.chat-fab) main { padding-bottom: 4.5rem; }
+}
+
+/* 2. Progress: full step list on tablets and up; one line + thin bar on phones */
+.journey-progress__current, .journey-progress__bar { display: none; }
+@media (max-width: 575.98px) {
+  .journey-progress { margin-bottom: 1.25rem; }
+  .journey-progress__current { display: inline; }
+  .journey-progress__list { display: none; }
+  .journey-progress__bar {
+    display: block;
+    height: 0.5rem;
+    border-radius: 999px;
+    background: var(--byrm-blue-soft);
+    overflow: hidden;
+  }
+  .journey-progress__bar span { display: block; height: 100%; background: var(--byrm-blue); border-radius: 999px; }
+}
+
+/* 3. Guide speech bubble: stack the avatar above it on phones so the
+      message isn't squeezed into a narrow column */
+@media (max-width: 575.98px) {
+  .guide { flex-direction: column; align-items: flex-start; gap: 0.5rem; }
+  .guide__image { width: 88px; }
+  .guide__bubble { width: 100%; }
+}
+
+/* 4. Standalone 500 page header link */
+.error-brand { color: var(--byrm-white); font-weight: 700; font-size: 1.25rem; text-decoration: none; }
+.error-brand:hover { color: var(--byrm-white); text-decoration: underline; }
+
+/* 11. Guide picker: an even 2 x 2 grid (one column on phones) instead of 3 + 1 */
+.guide-picker__grid { grid-template-columns: 1fr; }
+@media (min-width: 576px) {
+  .guide-picker__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

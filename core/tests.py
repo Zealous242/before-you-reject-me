@@ -124,3 +124,46 @@ class CandidateLinkTests(TestCase):
 
     def test_unknown_link_is_404(self):
         self.assertEqual(self.client.get("/r/nope/").status_code, 404)
+
+
+class QuickUIFixTests(TestCase):
+    fixtures = ["content"]
+
+    def test_branded_404_page(self):
+        response = self.client.get("/no-such-page/")
+        self.assertEqual(response.status_code, 404)
+        self.assertContains(response, "Sorry, we can't find that page", status_code=404)
+        self.assertContains(response, "If a job seeker sent you a link", status_code=404)
+        self.assertContains(response, reverse("core:home"), status_code=404)
+
+    def test_deleted_candidate_link_shows_branded_404(self):
+        response = self.client.get("/r/deleted-link/")
+        self.assertContains(response, "ask them for a new link", status_code=404)
+
+    def test_500_page_renders_without_a_request(self):
+        from django.template.loader import render_to_string
+
+        html = render_to_string("500.html")
+        self.assertIn("Sorry, something went wrong", html)
+        self.assertIn(reverse("core:home"), html)
+
+    def test_chat_button_only_on_employer_pages(self):
+        self.assertContains(self.client.get(reverse("core:home")), "chat-fab")
+        self.assertContains(self.client.get(reverse("core:concerns")), "chat-fab")
+        for url in [reverse("core:create_link"), reverse("accounts:login"), reverse("accounts:register"), "/no-such-page/"]:
+            with self.subTest(url=url):
+                self.assertNotContains(self.client.get(url), "chat-fab", status_code=404 if url.startswith("/no-") else 200)
+
+    def test_chat_button_label_available_to_screen_readers(self):
+        self.assertContains(self.client.get(reverse("core:home")), '<span class="chat-fab__label">Ask Olly</span>', html=True)
+
+    def test_progress_has_one_line_label_for_phones(self):
+        response = self.client.get(reverse("core:concerns"))
+        self.assertContains(response, ": Common questions</span>")
+        self.assertContains(response, 'style="width: 50%"')
+
+    def test_favicon_and_wording(self):
+        self.assertContains(self.client.get(reverse("core:home")), 'rel="icon"')
+        page = self.client.get(reverse("core:create_link"))
+        self.assertContains(page, "For job seekers")
+        self.assertNotContains(page, "For candidates")

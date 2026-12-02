@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% comment %}
+  Shown for any missing page (only when DEBUG is off, i.e. on the live site
+  and in tests). Most likely visitor: an employer with a mistyped or deleted
+  candidate link, so it explains that and offers a way into the resource.
+{% endcomment %}
+{% block title %}Page not found{% endblock %}
+{% block content %}
+<div class="narrow">
+  <h1>Sorry, we can't find that page</h1>
+  {% include "partials/guide.html" with message="Don't worry, you can still explore everything from here." %}
+  <p class="lead">The address may have been typed incorrectly, or the page may no longer exist.</p>
+  <p>If a job seeker sent you a link, it may have been deleted. You can still read the resource, and you might like to ask them for a new link.</p>
+  <div class="d-flex flex-wrap gap-3 mt-4">
+    <a class="btn btn-primary btn-lg" href="{% url 'core:home' %}">Go to the welcome page</a>
+    <a class="btn btn-outline-primary btn-lg" href="{% url 'core:concerns' %}">Read common questions</a>
+  </div>
+</div>
+{% endblock %}
