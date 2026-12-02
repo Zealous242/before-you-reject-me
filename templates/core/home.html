@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 {% block title %}Welcome{% endblock %}
 {% block content %}
+<div class="welcome-hero">
 <div class="row align-items-center g-4 g-lg-5">
   <div class="col-lg-7">
     <p class="eyebrow">Takes about 3 minutes</p>
@@ -17,6 +18,7 @@
   <div class="col-lg-5">
     {% include "partials/guide.html" %}
   </div>
+</div>
 </div>
 
 <section class="welcome-points mt-5" aria-labelledby="what-heading">

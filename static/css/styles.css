@@ -34,7 +34,13 @@ body {
 main { flex: 1; }
 main:focus { outline: none; }
 
-h1, h2, h3 { color: var(--byrm-navy); font-weight: 700; line-height: 1.25; }
+h1, h2, h3 {
+  color: var(--byrm-navy);
+  font-weight: 700;
+  line-height: 1.25;
+  /* Even line lengths, so a heading never leaves one word alone on a line */
+  text-wrap: balance;
+}
 h1 { font-size: clamp(1.9rem, 4vw, 2.6rem); margin-bottom: 1rem; }
 
 a { text-underline-offset: 0.2em; }
@@ -146,9 +152,33 @@ summary:focus-visible,
 }
 .guide__name { font-weight: 700; color: var(--byrm-blue-dark); margin-bottom: 0.25rem; }
 
+/* Speech bubble "tail" pointing at the guide (decorative; two stacked
+   triangles draw the border and the white fill). By default the guide is on
+   the left, so the tail points left. */
+.guide__bubble::before,
+.guide__bubble::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  border-style: solid;
+  border-color: transparent;
+  transform: translateY(-50%);
+}
+.guide__bubble::before { left: -14px; border-width: 11px 14px 11px 0; border-right-color: var(--byrm-blue-soft); }
+.guide__bubble::after { left: -10px; border-width: 9px 11px 9px 0; border-right-color: var(--byrm-white); }
+
 @media (min-width: 992px) {
-  .col-lg-5 .guide { flex-direction: column; text-align: center; }
-  .col-lg-5 .guide__image { width: 220px; }
+  .col-lg-5 .guide { flex-direction: column; text-align: center; gap: 1.25rem; }
+  .col-lg-5 .guide__image { width: 260px; }
+  /* Guide above the bubble: the tail points up, centred */
+  .col-lg-5 .guide__bubble::before,
+  .col-lg-5 .guide__bubble::after { top: auto; left: 50%; transform: translateX(-50%); }
+  .col-lg-5 .guide__bubble::before { bottom: 100%; border-width: 0 12px 14px; border-color: transparent transparent var(--byrm-blue-soft); }
+  .col-lg-5 .guide__bubble::after { bottom: calc(100% - 3px); border-width: 0 10px 12px; border-color: transparent transparent var(--byrm-white); }
+}
+
+@media (forced-colors: active) {
+  .guide__bubble::before, .guide__bubble::after { display: none; }
 }
 
 /* --- Concern cards ---------------------------------------------------------------- */
@@ -692,4 +722,45 @@ body:has(.chat-fab) .site-footer { padding-bottom: 4.5rem; }
 .guide-picker__grid { grid-template-columns: 1fr; }
 @media (min-width: 576px) {
   .guide-picker__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* Phones: the guide sits above the bubble (fix 3), so the tail points up
+   at the guide, which is aligned left */
+@media (max-width: 575.98px) {
+  .guide__bubble::before,
+  .guide__bubble::after { top: auto; transform: none; }
+  .guide__bubble::before { left: 32px; bottom: 100%; border-width: 0 12px 14px; border-color: transparent transparent var(--byrm-blue-soft); }
+  .guide__bubble::after { left: 34px; bottom: calc(100% - 3px); border-width: 0 10px 12px; border-color: transparent transparent var(--byrm-white); }
+}
+
+/* 8. Welcome hero: a white rounded panel with soft decorative circles.
+      The circles are pale enough that navy text keeps over 13:1 contrast. */
+.welcome-hero {
+  position: relative;
+  overflow: hidden;
+  background: var(--byrm-white);
+  border: 2px solid var(--byrm-blue-soft);
+  border-radius: 2rem;
+  padding: clamp(1.5rem, 4vw, 3rem);
+  box-shadow: 0 6px 24px rgba(11, 37, 69, 0.08);
+}
+.welcome-hero::before,
+.welcome-hero::after {
+  content: "";
+  position: absolute;
+  border-radius: 50%;
+  background: var(--byrm-blue-pale);
+  z-index: 0;
+}
+.welcome-hero::before { width: 34rem; height: 34rem; right: -9rem; top: -11rem; }
+.welcome-hero::after { width: 14rem; height: 14rem; left: -6rem; bottom: -8rem; }
+.welcome-hero > * { position: relative; z-index: 1; }
+.welcome-hero h1 { margin-top: 0.25rem; }
+@media (max-width: 575.98px) {
+  .welcome-hero { border-radius: 1.25rem; }
+  .welcome-hero::before { width: 18rem; height: 18rem; right: -8rem; top: -8rem; }
+}
+@media (forced-colors: active) {
+  .welcome-hero { border: 2px solid CanvasText; }
+  .welcome-hero::before, .welcome-hero::after { display: none; }
 }
