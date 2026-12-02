@@ -14,19 +14,115 @@ Hackathon prototype built with Django, Bootstrap 5 and vanilla JavaScript.
 | **Job seeker (with account)** | A candidate who has registered with an email address and password | Yes (email + password only) | Everything above, plus: links they create are saved to "Your links", where they can copy, preview and delete them; delete their account and all its links | See whether an employer opened a link (employers should choose whether the candidate is told); see other people's links; use the admin | `/accounts/register/`, `/accounts/sign-in/`, `/accounts/my-links/`, `/accounts/delete/` |
 | **Administrator** | A team member managing the prototype, created with `python manage.py createsuperuser` | Yes (superuser) | Use the Django admin to edit concerns, knowledge snippets, resources and guides (which also changes what the AI guide knows), and view or remove candidate links and user accounts | — | `/admin/` |
 
-## Setup (Windows / PowerShell)
+## Getting started
+
+How to run the app on your own machine. The commands are for Windows PowerShell, run from the
+project folder; see [Mac or Linux](#mac-or-linux) for the differences.
+
+### 1. Install the prerequisites
+
+- **Python 3.12** from [python.org](https://www.python.org/downloads/). During installation, tick
+  "Add python.exe to PATH".
+- **Git** from [git-scm.com](https://git-scm.com/).
+- **Access to this repository**: if it's private, ask the owner to add you as a collaborator on GitHub.
+
+### 2. Get the code
+
+```powershell
+git clone https://github.com/Zealous242/before-you-reject-me.git
+cd before-you-reject-me
+```
+
+### 3. Create a virtual environment and install the packages
 
 ```powershell
 python -m venv .venv
-.venv\Scripts\Activate.ps1
-pip install -r requirements.txt
-Copy-Item .env.example .env      # then set DJANGO_SECRET_KEY
-python manage.py migrate
-python manage.py loaddata content
-python manage.py runserver 8001
+.venv\Scripts\python -m pip install -r requirements.txt
 ```
 
-Open http://localhost:8001. Admin: `python manage.py createsuperuser`, then http://localhost:8001/admin/.
+Running `.venv\Scripts\python` directly means you don't need to activate the environment, which
+avoids PowerShell's "running scripts is disabled" error on new machines.
+
+### 4. Create your `.env` file
+
+```powershell
+Copy-Item .env.example .env
+```
+
+Open `.env` in a text editor and fill it in:
+
+| Setting | What to put |
+|---|---|
+| `DJANGO_SECRET_KEY` | A new random key. Generate one with the command below and paste it in. |
+| `DATABASE_URL` | **Leave blank** to use your own private SQLite database (recommended). Or paste the team's Neon connection string to share the team database, which the **live site also uses**. |
+| `AI_PROVIDER` | `mock` works without an API key. See [AI assistant](#ai-assistant) to use Claude. |
+| `TEST_USER_PASSWORD` | Only needed for the [test accounts](#test-accounts). Get it from the team privately. |
+
+```powershell
+.venv\Scripts\python -c "from django.core.management.utils import get_random_secret_key as g; print(g())"
+```
+
+Leave `DJANGO_DEBUG` commented out: debug mode turns on automatically when a `.env` file exists.
+**Never commit `.env`** (it's already in `.gitignore`) and never share its values in chat or on GitHub.
+
+### 5. Set up the database
+
+Skip this step if you're using the team's Neon database: it's already set up.
+
+```powershell
+.venv\Scripts\python manage.py migrate
+.venv\Scripts\python manage.py loaddata content
+```
+
+Optional extras:
+
+```powershell
+.venv\Scripts\python manage.py create_test_users   # the 7 test accounts (needs TEST_USER_PASSWORD)
+.venv\Scripts\python manage.py createsuperuser     # an admin login for /admin/
+```
+
+### 6. Run the app
+
+```powershell
+.venv\Scripts\python manage.py runserver 8001
+```
+
+Open http://localhost:8001. Any free port works if 8001 is already in use (e.g. `runserver 8003`).
+
+To check everything works, run the tests:
+
+```powershell
+.venv\Scripts\python manage.py test
+```
+
+### Updating to the latest code
+
+```powershell
+git pull
+.venv\Scripts\python -m pip install -r requirements.txt
+.venv\Scripts\python manage.py migrate
+.venv\Scripts\python manage.py loaddata content
+```
+
+Then restart the server (Ctrl+C, then `runserver` again).
+
+### Common problems
+
+| Problem | Fix |
+|---|---|
+| `python` is not recognised | Python isn't on PATH. Reinstall with "Add python.exe to PATH" ticked, or use `py` instead of `python`. |
+| "… is not a registered tag library" after pulling new code | Restart the server. Django's auto-reload doesn't notice brand-new files in new folders. |
+| Windows Application Control blocks a database driver DLL | The project uses `psycopg2-binary` because the newer `psycopg` was blocked; keep it that way. If it's blocked too, leave `DATABASE_URL` blank (SQLite needs no driver). |
+| "That port is already in use" | Run on another port, e.g. `runserver 8003`. |
+| Pages look unstyled | Check your internet connection: Bootstrap loads from a CDN. |
+
+### Mac or Linux
+
+The steps are the same, except:
+
+- use `python3 -m venv .venv` to create the environment,
+- use `.venv/bin/python` instead of `.venv\Scripts\python`,
+- use `cp .env.example .env` instead of `Copy-Item`.
 
 ## Project layout
 
