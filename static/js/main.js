@@ -91,22 +91,22 @@ function initDisplayOptions() {
     });
   });
 
-  const setOpen = (open) => {
-    panel.hidden = !open;
-    toggle.setAttribute("aria-expanded", String(open));
-    if (open) panel.querySelector("[data-display-option]:checked")?.focus();
-  };
+  // The panel is a native <dialog>: showModal() keeps focus inside and makes
+  // the page behind inert; Escape closes it without any extra code.
+  if (typeof panel.showModal !== "function") return; // very old browsers: button stays hidden
 
   toggle.hidden = false;
-  toggle.addEventListener("click", () => setOpen(panel.hidden));
-  panel.querySelector("[data-display-close]").addEventListener("click", () => {
-    setOpen(false);
-    toggle.focus();
+  toggle.addEventListener("click", () => {
+    panel.showModal();
+    panel.querySelector("[data-display-option]:checked")?.focus();
   });
-  panel.addEventListener("keydown", (event) => {
-    if (event.key === "Escape") {
-      setOpen(false);
-      toggle.focus();
-    }
+  panel.querySelectorAll("[data-display-close]").forEach((button) => {
+    button.addEventListener("click", () => panel.close());
   });
+  // Clicking the dimmed backdrop (outside the box) closes it.
+  panel.addEventListener("click", (event) => {
+    if (event.target === panel) panel.close();
+  });
+  // However it closes, put focus back on the Display button.
+  panel.addEventListener("close", () => toggle.focus());
 }

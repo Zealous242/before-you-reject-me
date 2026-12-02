@@ -1,27 +1,31 @@
 {% comment %}
-  Display options panel, opened by the header's "Display" button (main.js).
-  It sits in the normal page flow under the header (not a pop-up), so it
-  pushes the page down rather than covering it. Choices are saved in this
-  browser only (localStorage) and applied by the script in base.html.
+  Display options modal, opened by the header's "Display" button (main.js).
+  Uses the native <dialog> element (like the chat): while open it keeps focus
+  inside, makes the page behind inert, and closes with Escape. Choices apply
+  straight away and are saved in this browser only (localStorage); the script
+  in base.html applies them before each page is drawn.
 {% endcomment %}
-<div class="display-panel" id="display-panel" role="region" aria-labelledby="display-title" hidden>
-  <div class="container py-3">
-    <h2 class="display-panel__title" id="display-title">Display options</h2>
-    <div class="display-panel__groups">
-      <fieldset class="display-panel__group">
-        <legend>Text size</legend>
-        <div class="form-check"><input class="form-check-input" type="radio" name="display-size" id="display-size-standard" value="standard" data-display-option="size"><label class="form-check-label" for="display-size-standard">Standard</label></div>
-        <div class="form-check"><input class="form-check-input" type="radio" name="display-size" id="display-size-large" value="large" data-display-option="size"><label class="form-check-label" for="display-size-large">Large</label></div>
-        <div class="form-check"><input class="form-check-input" type="radio" name="display-size" id="display-size-largest" value="largest" data-display-option="size"><label class="form-check-label" for="display-size-largest">Largest</label></div>
-      </fieldset>
-      <fieldset class="display-panel__group">
-        <legend>Colours</legend>
-        <div class="form-check"><input class="form-check-input" type="radio" name="display-contrast" id="display-contrast-standard" value="standard" data-display-option="contrast"><label class="form-check-label" for="display-contrast-standard">Standard (blue)</label></div>
-        <div class="form-check"><input class="form-check-input" type="radio" name="display-contrast" id="display-contrast-high" value="high" data-display-option="contrast"><label class="form-check-label" for="display-contrast-high">High contrast (black and white)</label></div>
-      </fieldset>
-    </div>
-    <p class="display-panel__note">Your choices are saved in this browser only.</p>
-    <button type="button" class="btn btn-outline-primary btn-sm" data-display-close>Close display options</button>
+<dialog class="display-dialog" id="display-panel" aria-labelledby="display-title" aria-describedby="display-note">
+  <div class="display-dialog__header">
+    <h2 class="display-dialog__title" id="display-title">Display options</h2>
+    <button type="button" class="display-dialog__close" data-display-close aria-label="Close display options">
+      <span aria-hidden="true">×</span>
+    </button>
+  </div>
+  <div class="display-dialog__body">
+    <fieldset class="display-panel__group">
+      <legend>Text size</legend>
+      <div class="form-check"><input class="form-check-input" type="radio" name="display-size" id="display-size-standard" value="standard" data-display-option="size"><label class="form-check-label" for="display-size-standard">Standard</label></div>
+      <div class="form-check"><input class="form-check-input" type="radio" name="display-size" id="display-size-large" value="large" data-display-option="size"><label class="form-check-label" for="display-size-large">Large</label></div>
+      <div class="form-check"><input class="form-check-input" type="radio" name="display-size" id="display-size-largest" value="largest" data-display-option="size"><label class="form-check-label" for="display-size-largest">Largest</label></div>
+    </fieldset>
+    <fieldset class="display-panel__group">
+      <legend>Colours</legend>
+      <div class="form-check"><input class="form-check-input" type="radio" name="display-contrast" id="display-contrast-standard" value="standard" data-display-option="contrast"><label class="form-check-label" for="display-contrast-standard">Standard (blue)</label></div>
+      <div class="form-check"><input class="form-check-input" type="radio" name="display-contrast" id="display-contrast-high" value="high" data-display-option="contrast"><label class="form-check-label" for="display-contrast-high">High contrast (black and white)</label></div>
+    </fieldset>
+    <p class="display-panel__note" id="display-note">Changes apply straight away and are saved in this browser only.</p>
+    <button type="button" class="btn btn-primary" data-display-close>Done</button>
     <p class="visually-hidden" role="status" aria-live="polite" data-display-status></p>
   </div>
-</div>
+</dialog>

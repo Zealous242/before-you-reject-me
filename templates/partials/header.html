@@ -29,7 +29,7 @@
         <ul class="navbar-nav nav-account" aria-label="Your account">
           {# Shown by main.js (the options need JavaScript) #}
           <li class="nav-item">
-            <button type="button" class="nav-link nav-button" data-display-toggle aria-expanded="false" aria-controls="display-panel" hidden>Display</button>
+            <button type="button" class="nav-link nav-button" data-display-toggle aria-haspopup="dialog" aria-controls="display-panel" hidden>Display</button>
           </li>
           {% if user.is_authenticated %}
           <li class="nav-item">

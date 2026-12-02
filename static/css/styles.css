@@ -875,19 +875,53 @@ summary:focus-visible,
 /* Header "Display" button styled like the other nav links */
 .nav-button { background: none; border: 0; text-align: left; width: 100%; }
 
-.display-panel {
-  background: var(--byrm-white);
+/* Display options modal (native <dialog>). No padding on the dialog itself,
+   so a click on it can only mean the backdrop (see main.js). */
+.display-dialog {
+  padding: 0;
+  border: 0;
+  border-radius: var(--byrm-radius);
+  width: min(30rem, calc(100vw - 2rem));
+  max-height: calc(100vh - 2rem);
+  overflow-y: auto;
   color: var(--byrm-navy);
-  border-bottom: 3px solid var(--byrm-navy);
+  background: var(--byrm-white);
+  box-shadow: 0 10px 40px rgba(11, 37, 69, 0.45);
 }
-.display-panel__title { font-size: 1.25rem; margin-bottom: 0.75rem; }
-.display-panel__groups { display: flex; flex-wrap: wrap; gap: 1rem 3rem; }
+.display-dialog::backdrop { background: rgba(11, 37, 69, 0.55); }
+.display-dialog__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.75rem 1rem 0.75rem 1.25rem;
+  background: var(--byrm-navy);
+}
+.display-dialog__title { color: var(--byrm-white); font-size: 1.35rem; margin: 0; }
+.display-dialog__close {
+  flex: 0 0 auto;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 2px solid var(--byrm-white);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--byrm-white);
+  font-size: 1.6rem;
+  line-height: 1;
+}
+.display-dialog__close:hover { background: var(--byrm-blue-dark); }
+.display-dialog__body { padding: 1.25rem; display: grid; gap: 1.25rem; justify-items: start; }
 .display-panel__group { border: 0; padding: 0; margin: 0; }
-.display-panel__group legend { float: none; width: auto; font-size: 1rem; font-weight: 700; margin-bottom: 0.35rem; }
-.display-panel .form-check-input { width: 1.2em; height: 1.2em; border: 2px solid var(--byrm-navy); }
-.display-panel .form-check-input:checked { background-color: var(--byrm-blue); border-color: var(--byrm-blue); }
-.display-panel .form-check-label { padding-left: 0.25rem; }
-.display-panel__note { font-size: 0.95rem; margin: 0.75rem 0 0.5rem; }
+.display-panel__group legend { float: none; width: auto; font-size: 1.05rem; font-weight: 700; margin-bottom: 0.35rem; }
+.display-dialog .form-check { margin-bottom: 0.25rem; }
+.display-dialog .form-check-input { width: 1.2em; height: 1.2em; border: 2px solid var(--byrm-navy); }
+.display-dialog .form-check-input:checked { background-color: var(--byrm-blue); border-color: var(--byrm-blue); }
+.display-dialog .form-check-label { padding-left: 0.25rem; }
+.display-panel__note { font-size: 0.95rem; margin: 0; }
+html.high-contrast .display-dialog { border: 3px solid #000000; }
+@media (forced-colors: active) {
+  .display-dialog { border: 2px solid CanvasText; }
+}
 
 /* Text size: everything is sized in rem, so scaling the root scales the page */
 html.text-large { font-size: 112.5%; }

@@ -216,7 +216,9 @@ class DisplayOptionsTests(TestCase):
 
     def test_controls_hidden_until_javascript_and_grouped(self):
         html = self.client.get(reverse("core:home")).content.decode()
-        self.assertRegex(html, r'data-display-toggle aria-expanded="false" aria-controls="display-panel" hidden')
+        self.assertRegex(html, r'data-display-toggle aria-haspopup="dialog" aria-controls="display-panel" hidden')
+        self.assertIn('<dialog class="display-dialog" id="display-panel" aria-labelledby="display-title"', html)
+        self.assertIn('aria-label="Close display options"', html)
         self.assertIn("<legend>Text size</legend>", html)
         self.assertIn("<legend>Colours</legend>", html)
         self.assertEqual(html.count('data-display-option="size"'), 3)
