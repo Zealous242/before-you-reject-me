@@ -57,6 +57,31 @@ database instead, set `DATABASE_URL` in `.env` to its connection string
 The driver is `psycopg2-binary`: on this Windows setup, Application Control
 blocks the newer `psycopg` binary, so don't swap it back.
 
+## Debug mode
+
+`DEBUG` is set automatically in `config/settings.py`:
+
+- **Local** (a `.env` file exists): debug **on**.
+- **Heroku** (the `DYNO` variable is set): debug **always off**, even if `DJANGO_DEBUG` is set.
+- **Anything else** (e.g. the Heroku build step): debug **off**.
+
+To try production mode locally, add `DJANGO_DEBUG=False` to `.env`.
+
+## Deploying to Heroku
+
+The `Procfile` runs gunicorn and applies migrations on each release; WhiteNoise serves static files.
+Set these config vars on the Heroku app (no need to set `DJANGO_DEBUG`):
+
+| Key | Value |
+|---|---|
+| `DJANGO_SECRET_KEY` | a new random key |
+| `DJANGO_ALLOWED_HOSTS` | the app's domain, e.g. `my-app-1a2b3c.herokuapp.com` |
+| `DJANGO_CSRF_TRUSTED_ORIGINS` | `https://` + the app's domain |
+| `DATABASE_URL` | the Neon connection string |
+| `AI_PROVIDER` | `mock` (or `anthropic` plus `ANTHROPIC_API_KEY`) |
+
+Don't add the Heroku Postgres add-on: it would replace `DATABASE_URL`.
+
 ## Secrets
 
 API keys live only in `.env` (git-ignored). They are never sent to the browser.

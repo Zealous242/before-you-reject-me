@@ -12,9 +12,10 @@ import dj_database_url
 from dotenv import load_dotenv
 
 BASE_DIR = Path(__file__).resolve().parent.parent
+ENV_FILE = BASE_DIR / ".env"
 
 # Load variables from .env into the environment (does nothing if the file is missing).
-load_dotenv(BASE_DIR / ".env")
+load_dotenv(ENV_FILE)
 
 
 def env_bool(name, default=False):
@@ -24,7 +25,17 @@ def env_bool(name, default=False):
 # --- Core security settings -------------------------------------------------
 
 SECRET_KEY = os.getenv("DJANGO_SECRET_KEY", "")
-DEBUG = env_bool("DJANGO_DEBUG", False)
+
+# DEBUG is decided automatically:
+# - Running on Heroku (it sets DYNO on every running dyno): always OFF, even if
+#   DJANGO_DEBUG is set by mistake, so the live site never shows debug pages.
+# - Local copy (has a .env file, which is git-ignored and never deployed): ON.
+# - Anything else, e.g. the Heroku build step where collectstatic runs and DYNO
+#   isn't set yet: OFF, so the build produces the production static files.
+# Locally you can still set DJANGO_DEBUG=False in .env to try production mode.
+ON_HEROKU = "DYNO" in os.environ
+IS_LOCAL = ENV_FILE.exists() and not ON_HEROKU
+DEBUG = False if ON_HEROKU else env_bool("DJANGO_DEBUG", IS_LOCAL)
 
 if not SECRET_KEY:
     if DEBUG:
@@ -33,9 +44,15 @@ if not SECRET_KEY:
     else:
         raise RuntimeError("DJANGO_SECRET_KEY must be set when DJANGO_DEBUG is off.")
 
-ALLOWED_HOSTS = [
-    h.strip() for h in os.getenv("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1").split(",") if h.strip()
-]
+def env_list(name, default=""):
+    return [item.strip() for item in os.getenv(name, default).split(",") if item.strip()]
+
+
+# On Heroku set e.g. DJANGO_ALLOWED_HOSTS=your-app.herokuapp.com
+ALLOWED_HOSTS = env_list("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1")
+
+# Full origins (with https://) allowed to submit forms, e.g. https://your-app.herokuapp.com
+CSRF_TRUSTED_ORIGINS = env_list("DJANGO_CSRF_TRUSTED_ORIGINS")
 
 
 # --- Applications -----------------------------------------------------------
@@ -54,6 +71,8 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
+    # Serves the static files (CSS, JS, images) in production, e.g. on Heroku.
+    "whitenoise.middleware.WhiteNoiseMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
@@ -130,17 +149,47 @@ USE_TZ = True
 
 STATIC_URL = "static/"
 STATICFILES_DIRS = [BASE_DIR / "static"]
-STATIC_ROOT = BASE_DIR / "staticfiles"  # used by `collectstatic` if we ever deploy
+STATIC_ROOT = BASE_DIR / "staticfiles"  # filled by `collectstatic` (Heroku runs it on deploy)
+
+STORAGES = {
+    "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
+    # In production WhiteNoise serves compressed files with cache-busting names.
+    # In development the plain storage avoids needing to run collectstatic.
+    "staticfiles": {
+        "BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"
+        if DEBUG
+        else "whitenoise.storage.CompressedManifestStaticFilesStorage"
+    },
+}
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 
-# --- Sessions & cookies --------------------------------------------------------
+# --- Sessions, cookies & HTTPS --------------------------------------------------
 
 SESSION_COOKIE_HTTPONLY = True
 CSRF_COOKIE_HTTPONLY = False  # chat.js reads the CSRF token from the cookie
 SESSION_COOKIE_SECURE = not DEBUG
 CSRF_COOKIE_SECURE = not DEBUG
+
+if not DEBUG:
+    # Heroku's router terminates HTTPS and tells Django via this header.
+    SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+    SECURE_SSL_REDIRECT = env_bool("DJANGO_SECURE_SSL_REDIRECT", True)
+    SECURE_HSTS_SECONDS = 3600  # short for a prototype; raise once the domain is settled
+    SECURE_CONTENT_TYPE_NOSNIFF = True
+    SECURE_REFERRER_POLICY = "same-origin"
+
+
+# --- Logging --------------------------------------------------------------------
+# Send errors to the console so they appear in `heroku logs`.
+
+LOGGING = {
+    "version": 1,
+    "disable_existing_loggers": False,
+    "handlers": {"console": {"class": "logging.StreamHandler"}},
+    "root": {"handlers": ["console"], "level": "WARNING"},
+}
 
 
 # --- AI assistant (Stage 4) ---------------------------------------------------
