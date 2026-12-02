@@ -195,3 +195,58 @@ class DeleteAccountTests(AccountTestCase):
         self.assertFalse(CandidateLink.objects.filter(pk=self.link.pk).exists())
         self.assertNotIn("_auth_user_id", self.client.session)
         self.assertContains(self.client.get(reverse("core:home")), "Your account and all your links have been deleted")
+
+
+class CreateTestUsersCommandTests(TestCase):
+    fixtures = ["content"]
+    env = {"TEST_USER_PASSWORD": "Unit-Test-Purple-Giraffe-91"}  # test value only, not the real one
+
+    def run_command(self, *args):
+        from io import StringIO
+        from unittest import mock
+
+        from django.core.management import call_command
+
+        out = StringIO()
+        with mock.patch.dict("os.environ", self.env):
+            call_command("create_test_users", *args, stdout=out)
+        return out.getvalue()
+
+    def test_creates_three_employers_and_four_job_seekers(self):
+        self.run_command()
+        self.assertEqual(User.objects.filter(groups__name="Employer").count(), 3)
+        self.assertEqual(User.objects.filter(groups__name="Job seeker").count(), 4)
+        for user in User.objects.all():
+            self.assertTrue(user.check_password(self.env["TEST_USER_PASSWORD"]))
+            self.assertFalse(user.is_staff or user.is_superuser)
+            self.assertTrue(user.email.endswith("@example.com"))
+
+    def test_job_seekers_get_one_link_each_with_different_guides(self):
+        self.run_command()
+        seekers = User.objects.filter(groups__name="Job seeker")
+        self.assertEqual(CandidateLink.objects.filter(owner__in=seekers).count(), 4)
+        self.assertEqual(CandidateLink.objects.values("guide").distinct().count(), 4)
+        self.assertFalse(CandidateLink.objects.filter(owner__groups__name="Employer").exists())
+
+    def test_running_twice_does_not_duplicate(self):
+        self.run_command()
+        output = self.run_command()
+        self.assertIn("Updated employer: employer1@example.com", output)
+        self.assertEqual(User.objects.count(), 7)
+        self.assertEqual(CandidateLink.objects.count(), 4)
+
+    def test_delete_removes_accounts_and_links(self):
+        self.run_command()
+        self.run_command("--delete")
+        self.assertFalse(User.objects.exists())
+        self.assertFalse(CandidateLink.objects.exists())
+
+    def test_requires_a_strong_password(self):
+        from django.core.management.base import CommandError
+
+        for value, message in [("", "Set TEST_USER_PASSWORD"), ("password", "too weak")]:
+            with self.subTest(value=value):
+                self.env = {"TEST_USER_PASSWORD": value}
+                with self.assertRaisesMessage(CommandError, message):
+                    self.run_command()
+        self.assertFalse(User.objects.exists())

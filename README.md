@@ -111,6 +111,24 @@ Job seekers can create an account to keep track of their links (`/accounts/regis
   should choose whether the candidate is told.
 - There's no "forgot password" yet: it needs an email service to be configured.
 
+### Test accounts
+
+`python manage.py create_test_users` creates (or updates) these accounts in whichever database
+`.env` points to. They all use the password in `TEST_USER_PASSWORD` in your `.env` (never committed).
+
+| Email | Role (Django group) | Notes |
+|---|---|---|
+| `employer1@example.com` | Employer | No links. Employers don't need accounts, so this account has no employer-only features yet |
+| `employer2@example.com` | Employer | As above |
+| `employer3@example.com` | Employer | As above |
+| `jobseeker1@example.com` | Job seeker | One link, guide: Olly |
+| `jobseeker2@example.com` | Job seeker | One link, guide: Fern the Fox |
+| `jobseeker3@example.com` | Job seeker | One link, guide: Bolt the Robot |
+| `jobseeker4@example.com` | Job seeker | One link, guide: Hattie the Hedgehog |
+
+None of them can use the admin. Remove them all (with their links) with
+`python manage.py create_test_users --delete`, e.g. before a public demo.
+
 ## Debug mode
 
 `DEBUG` is set automatically in `config/settings.py`:
