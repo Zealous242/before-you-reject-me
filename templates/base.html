@@ -27,7 +27,8 @@
   <link rel="stylesheet" href="{% static 'vendor/bootstrap-5.3.3/bootstrap.min.css' %}">
   <link rel="stylesheet" href="{% static 'css/styles.css' %}">
 </head>
-<body>
+{# Pages can add a class to <body>, e.g. the homepage uses "page-home" for its palette #}
+<body{% block body_class %}{% endblock %}>
   <a class="skip-link" href="#main-content">Skip to main content</a>
 
   {% include "partials/header.html" %}
@@ -35,7 +36,8 @@
   <main id="main-content" tabindex="-1">
     <div class="container py-4 py-md-5">
       {% include "partials/messages.html" %}
-      {% include "partials/progress.html" %}
+      {# The homepage draws its own, larger journey overview instead #}
+      {% block progress %}{% include "partials/progress.html" %}{% endblock %}
       {% block content %}{% endblock %}
     </div>
   </main>

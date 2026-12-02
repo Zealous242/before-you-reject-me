@@ -191,6 +191,8 @@ Everything the pages need is served by the site itself, so it works without inte
   integrity hashes; see the README there.
 - **Atkinson Hyperlegible**, the site's font, in `static/fonts/atkinson-hyperlegible/`. Designed by the
   Braille Institute for readers with low vision; SIL Open Font License (licence file included).
+- **Nunito Sans** (bold and extra bold), the homepage heading font, in `static/fonts/nunito-sans/`.
+  From Fontsource (`@fontsource/nunito-sans` 5.3.0); SIL Open Font License (licence file included).
 
 ## Editing content
 

@@ -265,8 +265,12 @@ class SelfHostedAssetsTests(TestCase):
 
         css = open(finders.find("css/styles.css"), encoding="utf-8").read()
         self.assertEqual(css.count('font-family: "Atkinson Hyperlegible";'), 4)
-        self.assertEqual(css.count("font-display: swap;"), 4)
+        self.assertEqual(css.count('font-family: "Nunito Sans";'), 2)  # homepage headings
+        self.assertEqual(css.count("font-display: swap;"), 6)  # every face
         self.assertIn('font-family: "Atkinson Hyperlegible", system-ui', css)
+        for weight in (700, 800):
+            self.assertTrue(finders.find(f"fonts/nunito-sans/latin-{weight}-normal.woff2"))
+        self.assertTrue(finders.find("fonts/nunito-sans/LICENSE.txt"))
 
 
 class ThemeToggleTests(TestCase):
@@ -315,3 +319,55 @@ class ThemeToggleTests(TestCase):
         css = open(finders.find("css/styles.css"), encoding="utf-8").read()
         self.assertIn("html.theme-dark {", css)
         self.assertIn("html.high-contrast.theme-dark {", css)
+
+
+class HomepageTests(TestCase):
+    fixtures = ["content"]
+
+    def get_home(self):
+        return self.client.get(reverse("core:home")).content.decode()
+
+    def test_hero_heading_and_buttons(self):
+        html = self.get_home()
+        self.assertIn("Look beyond sight loss.", html)
+        self.assertIn("See the potential.", html)
+        self.assertIn("A few minutes could change how you approach your next recruitment decision.", html)
+        self.assertRegex(html, r'<a class="btn btn-primary btn-lg" href="/concerns/">\s*Start exploring')
+        # "Ask" opens the existing chat (a link to the chat page without JavaScript)
+        self.assertRegex(html, r'href="/assistant/" data-open-chat>\s*Ask Olly<span class="visually-hidden">, the AI guide</span>')
+        self.assertIn("Chat with Olly", html)
+
+    def test_uses_brand_palette_only_on_homepage(self):
+        self.assertIn('<body class="page-home">', self.get_home())
+        self.assertNotIn("page-home", self.client.get(reverse("core:concerns")).content.decode())
+
+    def test_journey_overview_uses_the_real_steps(self):
+        html = self.get_home()
+        self.assertNotIn("journey-progress", html)  # replaced by the larger overview on this page
+        self.assertIn('<div class="journey-step__card" aria-current="step">', html)
+        self.assertIn("You are here", html)
+        for url, label in [("/concerns/", "Common questions"), ("/fair-recruitment/", "Fair recruitment"), ("/next-steps/", "Next steps")]:
+            self.assertRegex(html, rf'<a class="journey-step__card" href="{url}">[\s\S]*?</span>{label}</span>')
+        # Other pages still have the small progress bar
+        self.assertContains(self.client.get(reverse("core:concerns")), "journey-progress")
+
+    def test_discover_cards_link_to_real_pages(self):
+        html = self.get_home()
+        for title in ["Understand sight loss", "Challenge assumptions", "Fair recruitment", "Workplace adjustments"]:
+            self.assertIn(f'<h3 class="discover-card__title">{title}</h3>', html)
+        for href in re.findall(r'class="discover-card__link" href="([^"]+)"', html):
+            with self.subTest(href=href):
+                self.assertEqual(self.client.get(href).status_code, 200)
+
+    def test_guide_picture_described_once(self):
+        html = self.get_home()
+        self.assertIn('alt="Olly, a cheerful cartoon otter in a blue scarf, waving hello."', html)
+        self.assertRegex(html, r'<div class="home-meet__art">\s*<img src="[^"]+otter\.svg" alt=""')
+
+    def test_follows_the_job_seekers_chosen_guide(self):
+        fox = GuideCharacter.objects.get(slug="fern-fox")
+        self.client.get(CandidateLink.objects.create(guide=fox).get_absolute_url())
+        html = self.get_home()
+        self.assertIn("Ask Fern", html)
+        self.assertIn("Meet Fern, your inclusive recruitment guide.", html)
+        self.assertNotIn("Ask Olly", html.split('class="chat-fab')[0])

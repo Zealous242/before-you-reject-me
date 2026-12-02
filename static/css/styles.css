@@ -27,6 +27,23 @@
   font-style: italic;
   font-display: swap; /* show text in the fallback font straight away, never invisible text */
 }
+/* Nunito Sans for headings (homepage), bold and extra bold only. Self-hosted
+   from Fontsource; SIL Open Font License in static/fonts/nunito-sans/. Used
+   through --byrm-font-heading, which falls back to Atkinson Hyperlegible. */
+@font-face {
+  font-family: "Nunito Sans";
+  src: url("../fonts/nunito-sans/latin-700-normal.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Nunito Sans";
+  src: url("../fonts/nunito-sans/latin-800-normal.woff2") format("woff2");
+  font-weight: 800;
+  font-style: normal;
+  font-display: swap;
+}
 
 /* ==========================================================================
    Before You Reject Me – blue theme
@@ -41,7 +58,7 @@
   --byrm-blue-soft: #cfe0f7;   /* borders, card accents */
   --byrm-white: #ffffff;
   --byrm-focus: #ffbf47;       /* amber focus ring: stands out on blue */
-  --byrm-chrome: #0b2545;      /* dark areas: header, footer, banners, badges */
+  --byrm-chrome: #173d55;      /* dark areas: header, footer, banners, badges – 11.4:1 with white */
   --byrm-on-chrome: #ffffff;   /* text and borders on those dark areas */
   --byrm-on-accent: #ffffff;   /* text on blue buttons and accents */
   --byrm-surface-alt: #f5f9fe; /* slightly tinted cards (viewed, selected) */
@@ -49,6 +66,19 @@
   --byrm-error-strong: #8c1d18;
   --byrm-error-bg: #fff0ef;
   --byrm-radius: 1rem;
+
+  /* Brand palette (homepage redesign). Kept separate from the tokens above
+     so any page can opt in, as the homepage does with body.page-home.
+     Contrast: navy on off-white 10.6:1; teal on white 4.9:1 and on
+     off-white 4.5:1 (AA); white on teal 4.9:1; navy on amber 6.4:1. */
+  --byrm-brand-navy: #173d55;
+  --byrm-brand-teal: #087e83;
+  --byrm-brand-teal-dark: #06656a;   /* hover: white text 6.8:1 */
+  --byrm-brand-amber: #f2b66d;       /* highlights and decoration only, never text on white */
+  --byrm-brand-offwhite: #f5f7f5;
+  --byrm-brand-white: #ffffff;
+  /* Headings use Nunito Sans when it's available, otherwise Atkinson Hyperlegible */
+  --byrm-font-heading: "Nunito Sans", "Atkinson Hyperlegible", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
 
   /* Feed our colours into Bootstrap */
   --bs-body-color: var(--byrm-navy);
@@ -130,12 +160,14 @@ summary:focus-visible,
 .site-header { background: var(--byrm-chrome); }
 .site-header .navbar-brand { color: var(--byrm-on-chrome); font-weight: 700; }
 .site-header .navbar-brand:hover { color: var(--byrm-on-chrome); }
-.site-header .nav-link { color: var(--byrm-on-chrome); font-weight: 500; }
-.site-header .nav-link:hover { color: var(--byrm-on-chrome); text-decoration: underline; }
+.site-header .nav-link { color: var(--byrm-on-chrome); font-weight: 500; border-radius: 0.5rem; }
+/* Hover: a soft panel and an underline, so it never relies on colour alone */
+.site-header .nav-link:hover { color: var(--byrm-on-chrome); text-decoration: underline; background: rgba(255, 255, 255, 0.1); }
 .site-header .nav-link[aria-current="page"] {
   text-decoration: underline;
   text-decoration-thickness: 3px;
   text-underline-offset: 0.4em;
+  text-decoration-color: var(--byrm-brand-amber);  /* amber on navy: 6.4:1 */
 }
 .site-header .navbar-toggler { border-color: var(--byrm-on-chrome); }
 .site-header .navbar-toggler-icon { filter: invert(1); }
@@ -144,6 +176,7 @@ summary:focus-visible,
   background: var(--byrm-chrome);
   color: var(--byrm-on-chrome);
   font-size: 1rem;
+  border-top: 4px solid var(--byrm-brand-amber);  /* decorative brand accent */
 }
 
 /* --- Buttons ---------------------------------------------------------------- */
@@ -1307,4 +1340,261 @@ html:is(.text-large, .text-largest) .avatar-editor { grid-template-columns: 1fr;
 @media (forced-colors: active) {
   .avatar, .avatar-swatch { forced-color-adjust: none; outline-color: CanvasText; }
   .avatar-option__input:checked + .avatar-option__label { border-color: Highlight; }
+}
+
+/* ==========================================================================
+   Homepage (templates/core/home.html)
+   body.page-home switches the main content to the brand palette by
+   re-pointing the shared colour tokens, so every component on the page
+   (buttons, links, cards) follows. The header, footer, chat and dialogs are
+   shared with other pages and keep their own colours. Dark mode and high
+   contrast keep working: high contrast isn't remapped at all.
+   ========================================================================== */
+html:not(.theme-dark):not(.high-contrast) body.page-home { --bs-body-bg: var(--byrm-brand-offwhite); }
+html:not(.theme-dark):not(.high-contrast) .page-home main {
+  --byrm-navy: var(--byrm-brand-navy);
+  --byrm-blue: var(--byrm-brand-teal);
+  --byrm-blue-dark: var(--byrm-brand-teal-dark);
+  --byrm-blue-pale: var(--byrm-brand-offwhite);
+  --byrm-blue-soft: #cfe3e1;          /* soft teal borders */
+  --byrm-surface-alt: #eef5f4;
+  --byrm-accent: var(--byrm-brand-amber);
+  --byrm-accent-soft: #fbe6c9;        /* pale amber, decoration only */
+  --bs-body-color: var(--byrm-brand-navy);
+  --bs-link-color: #087e83;
+  --bs-link-color-rgb: 8, 126, 131;
+  --bs-link-hover-color: #06656a;
+  --bs-link-hover-color-rgb: 6, 101, 106;
+}
+/* Dark mode: a light teal accent on the dark cards (9:1) */
+html.theme-dark:not(.high-contrast) .page-home main {
+  --byrm-blue: #6fd3d6;
+  --byrm-blue-dark: #a6e6e8;
+  --byrm-accent: var(--byrm-brand-amber);
+  --byrm-accent-soft: #2a3346;
+  --bs-link-color: #6fd3d6;
+  --bs-link-color-rgb: 111, 211, 214;
+  --bs-link-hover-color: #a6e6e8;
+  --bs-link-hover-color-rgb: 166, 230, 232;
+}
+html.high-contrast .page-home main { --byrm-accent: var(--byrm-white); --byrm-accent-soft: var(--byrm-white); }
+.page-home main { color: var(--bs-body-color); }
+
+.page-home main :is(h1, h2, h3) { font-family: var(--byrm-font-heading); letter-spacing: -0.01em; }
+.page-home main .btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.6rem; min-height: 3.25rem; }
+.page-home main .btn .icon { width: 1em; height: 1em; flex: 0 0 auto; }
+.page-home .eyebrow { background: var(--byrm-accent-soft); color: var(--byrm-navy); }
+html.high-contrast .page-home .eyebrow { border: 2px solid var(--byrm-navy); }
+
+/* --- Hero --- */
+.home-hero {
+  position: relative;
+  overflow: hidden;
+  background: var(--byrm-white);
+  border: 2px solid var(--byrm-blue-soft);
+  border-radius: 2rem;
+  padding: clamp(1.5rem, 4vw, 3.5rem);
+}
+/* One soft decorative circle behind the guide (pale enough for any text) */
+.home-hero::before {
+  content: "";
+  position: absolute;
+  width: 36rem;
+  height: 36rem;
+  right: -10rem;
+  top: -12rem;
+  border-radius: 50%;
+  background: var(--byrm-blue-pale);
+}
+.home-hero > * { position: relative; }
+.home-hero__title { font-size: clamp(2.1rem, 5vw, 3.4rem); font-weight: 800; line-height: 1.12; margin-bottom: 1.25rem; }
+.home-hero__accent { display: block; color: var(--byrm-blue); }  /* own line; large text: teal 4.9:1 */
+.home-hero__lead { font-size: clamp(1.2rem, 2.2vw, 1.4rem); font-weight: 600; }
+
+.home-points { list-style: none; padding: 0; margin: 1.5rem 0 0; display: grid; gap: 0.6rem; }
+.home-points li { display: flex; gap: 0.75rem; align-items: flex-start; }
+.home-points .icon { flex: 0 0 auto; width: 1.3rem; height: 1.3rem; margin-top: 0.2rem; color: var(--byrm-blue); }
+
+.home-hero__actions { display: flex; flex-wrap: wrap; gap: 1rem; margin-top: 2rem; }
+@media (max-width: 575.98px) {
+  .home-hero { border-radius: 1.25rem; }
+  .home-hero::before { width: 20rem; height: 20rem; right: -9rem; top: -9rem; }
+  .home-hero__actions .btn { width: 100%; }   /* big, easy targets on phones */
+}
+
+/* The guide: big, on an amber ring, with the greeting below */
+.home-guide { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 1.5rem; }
+.home-guide__art {
+  width: min(100%, 20rem);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 8px solid var(--byrm-accent);
+  background: var(--byrm-white);
+  padding: 0.75rem;
+}
+.home-guide__art img { display: block; width: 100%; height: 100%; }
+.home-guide__bubble {
+  position: relative;
+  max-width: 24rem;
+  background: var(--byrm-white);
+  border: 2px solid var(--byrm-blue-soft);
+  border-radius: 1rem;
+  padding: 1rem 1.25rem;
+}
+/* Speech tail pointing up at the guide */
+.home-guide__bubble::before,
+.home-guide__bubble::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  border-style: solid;
+  border-color: transparent;
+}
+.home-guide__bubble::before { bottom: 100%; border-width: 0 13px 15px; border-bottom-color: var(--byrm-blue-soft); }
+.home-guide__bubble::after { bottom: calc(100% - 3px); border-width: 0 11px 13px; border-bottom-color: var(--byrm-white); }
+.home-guide__name { font-weight: 700; color: var(--byrm-blue-dark); margin-bottom: 0.25rem; }
+/* Tablets: guide beside the greeting, tail pointing left */
+@media (max-width: 991.98px) {
+  .home-guide { flex-direction: row; align-items: center; }
+  .home-guide__art { width: 9rem; flex: 0 0 auto; border-width: 6px; }
+  .home-guide__bubble::before, .home-guide__bubble::after { left: auto; bottom: auto; top: 50%; transform: translateY(-50%); }
+  .home-guide__bubble::before { right: 100%; border-width: 12px 15px 12px 0; border-color: transparent var(--byrm-blue-soft) transparent transparent; }
+  .home-guide__bubble::after { right: calc(100% - 3px); border-width: 10px 12px 10px 0; border-color: transparent var(--byrm-white) transparent transparent; }
+}
+/* Phones: guide above the greeting, tail pointing up */
+@media (max-width: 575.98px) {
+  .home-guide { flex-direction: column; align-items: flex-start; }
+  .home-guide__art { width: 7.5rem; }
+  .home-guide__bubble::before, .home-guide__bubble::after { top: auto; right: auto; transform: none; }
+  .home-guide__bubble::before { left: 3rem; bottom: 100%; border-width: 0 12px 14px; border-color: transparent transparent var(--byrm-blue-soft); }
+  .home-guide__bubble::after { left: calc(3rem + 2px); bottom: calc(100% - 3px); border-width: 0 10px 12px; border-color: transparent transparent var(--byrm-white); }
+}
+
+/* --- Sections --- */
+.home-section { margin-top: clamp(3rem, 7vw, 5rem); }
+.home-section__title { font-size: clamp(1.6rem, 3vw, 2.1rem); font-weight: 800; margin-bottom: 0.5rem; }
+.home-section__intro { font-size: 1.15rem; max-width: 44rem; margin-bottom: 1.75rem; }
+
+/* --- Four-step journey: a row of connected steps on wide screens, a
+       column on narrow ones. Numbers are in circles; the current step is
+       filled teal AND labelled "You are here". --- */
+.journey-steps { list-style: none; padding: 0; margin: 0; display: grid; gap: 1.25rem; }
+@media (min-width: 992px) {
+  .journey-steps { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.75rem; }
+}
+.journey-step { position: relative; }
+.journey-step__card {
+  display: flex;
+  gap: 1rem;
+  height: 100%;
+  padding: 1.25rem;
+  background: var(--byrm-white);
+  border: 2px solid var(--byrm-blue-soft);
+  border-radius: 1rem;
+  color: var(--byrm-navy);
+  text-decoration: none;
+}
+@media (min-width: 992px) { .journey-step__card { flex-direction: column; } }
+a.journey-step__card:hover { border-color: var(--byrm-blue); color: var(--byrm-navy); }
+a.journey-step__card:hover .journey-step__title { text-decoration: underline; text-underline-offset: 0.2em; }
+.journey-step__marker {
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 50%;
+  border: 3px solid var(--byrm-blue);
+  background: var(--byrm-white);
+  color: var(--byrm-blue-dark);
+  font-weight: 800;
+  font-size: 1.2rem;
+}
+.journey-step__body { display: flex; flex-direction: column; gap: 0.35rem; }
+.journey-step__title { font-weight: 700; font-size: 1.15rem; }
+.journey-step__desc { font-size: 1rem; }
+.journey-step__badge {
+  align-self: flex-start;
+  margin-top: 0.25rem;
+  padding: 0.1rem 0.75rem;
+  border-radius: 999px;
+  background: var(--byrm-accent);
+  color: var(--byrm-brand-navy);   /* 6.4:1 on amber, in both themes */
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+.journey-step.is-current .journey-step__card { border: 3px solid var(--byrm-blue); background: var(--byrm-surface-alt); }
+.journey-step.is-current .journey-step__marker { background: var(--byrm-blue); color: var(--byrm-on-accent); }
+/* Connecting lines between the steps (decorative) */
+.journey-step:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  background: var(--byrm-blue-soft);
+  left: calc(1.25rem + 1.375rem - 2px);   /* under the centre of the number */
+  top: 100%;
+  width: 4px;
+  height: 1.25rem;
+}
+@media (min-width: 992px) {
+  .journey-step:not(:last-child)::after { left: 100%; top: calc(1.25rem + 1.375rem - 2px); width: 1.75rem; height: 4px; }
+}
+html.high-contrast .journey-step__badge { border: 2px solid var(--byrm-navy); }
+
+/* --- What you'll discover --- */
+.discover-card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 1.5rem;
+  background: var(--byrm-white);
+  border: 2px solid var(--byrm-blue-soft);
+  border-radius: 1rem;
+}
+.discover-card__icon {
+  display: inline-grid;
+  place-items: center;
+  width: 3.25rem;
+  height: 3.25rem;
+  margin-bottom: 1rem;
+  border-radius: 50%;
+  background: var(--byrm-accent);
+  color: var(--byrm-brand-navy);
+}
+.discover-card__icon .icon { width: 1.5rem; height: 1.5rem; }
+.discover-card__title { font-size: 1.25rem; margin-bottom: 0.5rem; }
+.discover-card p { flex: 1; }
+.discover-card__link { display: inline-block; font-weight: 700; margin-top: 0.5rem; }
+.discover-card__link .icon { display: inline-block; width: 0.85em; height: 0.85em; margin-left: 0.4em; vertical-align: -0.05em; }  /* kept with the last word (text-nowrap in home.html) */
+html.high-contrast .discover-card__icon { border: 2px solid var(--byrm-navy); }
+
+/* --- Meet the guide --- */
+.home-meet {
+  display: grid;
+  gap: 1.5rem;
+  align-items: center;
+  padding: clamp(1.5rem, 4vw, 3rem);
+  background: var(--byrm-white);
+  border: 2px solid var(--byrm-blue-soft);
+  border-left: 10px solid var(--byrm-accent);
+  border-radius: 2rem;
+}
+@media (min-width: 768px) { .home-meet { grid-template-columns: 11rem 1fr; gap: 2.5rem; } }
+.home-meet__art img {
+  display: block;
+  width: 11rem;
+  max-width: 100%;
+  height: auto;
+  border-radius: 50%;
+  background: var(--byrm-accent-soft);
+  padding: 0.5rem;
+}
+@media (max-width: 767.98px) { .home-meet__art img { width: 7rem; } }
+.home-meet__text p { max-width: 40rem; }
+.home-meet__text .btn { margin-top: 0.5rem; }
+
+@media (forced-colors: active) {
+  .home-hero, .home-meet, .discover-card, .journey-step__card, .home-guide__bubble { border-color: CanvasText; }
+  .home-hero::before { display: none; }
+  .journey-step.is-current .journey-step__marker { forced-color-adjust: none; background: Highlight; color: HighlightText; }
 }

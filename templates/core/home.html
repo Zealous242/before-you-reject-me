@@ -1,32 +1,158 @@
 {% extends "base.html" %}
-{% block title %}Welcome{% endblock %}
-{% block content %}
-<div class="welcome-hero">
-<div class="row align-items-center g-4 g-lg-5">
-  <div class="col-lg-7">
-    <p class="eyebrow">Takes about 3 minutes</p>
-    <h1>Welcome to Before You Reject Me</h1>
-    <p class="lead">Thank you for taking a few minutes to learn more about sight loss and inclusive recruitment.</p>
-    <p>We're here to answer some common questions, challenge assumptions and help you make fair recruitment decisions.</p>
-    <p>You can explore our resources or ask our AI assistant any questions you might have.</p>
-    <p class="fw-semibold">Let's get started!</p>
-    <div class="d-flex flex-wrap gap-3 mt-4">
-      <a class="btn btn-primary btn-lg" href="{% url 'core:concerns' %}">Start exploring</a>
-      <a class="btn btn-outline-primary btn-lg" href="{% url 'assistant:chat_page' %}" data-open-chat>Ask the guide a question</a>
-    </div>
-  </div>
-  <div class="col-lg-5">
-    {% include "partials/guide.html" %}
-  </div>
-</div>
-</div>
+{% load static %}
+{% comment %}
+  Homepage (step 1 of the employer journey).
 
-<section class="welcome-points mt-5" aria-labelledby="what-heading">
-  <h2 id="what-heading" class="h4">What you'll find here</h2>
-  <ul class="welcome-points__list">
-    <li><strong>Short answers</strong> to common questions employers have about sight loss.</li>
-    <li><strong>A friendly AI guide</strong> you can ask anything, by typing or by voice.</li>
-    <li><strong>Practical next steps</strong> to help you make a fair decision.</li>
+  The guide isn't always Olly: employers who arrive through a job seeker's
+  link get that person's chosen guide (Olly, Fern, Bolt or Hattie), so the
+  name and picture come from {{ guide }} (core/context_processors.py).
+
+  The "Ask" and "Chat" buttons are links to the chat page; with JavaScript,
+  data-open-chat opens the same chat in a dialog instead (chat.js).
+
+  Colours: body class "page-home" switches this page to the navy, teal and
+  amber palette (styles.css, "Homepage" section).
+{% endcomment %}
+{% block title %}Look beyond sight loss{% endblock %}
+{% block body_class %} class="page-home"{% endblock %}
+{# The journey overview further down replaces the small progress bar #}
+{% block progress %}{% endblock %}
+
+{% block content %}
+{% with guide_name=guide.name|default:"our guide" %}
+
+{# --- Hero ------------------------------------------------------------------ #}
+<section class="home-hero" aria-labelledby="home-title">
+  <div class="row align-items-center g-4 g-lg-5">
+    <div class="col-lg-7">
+      <p class="eyebrow">For employers · Takes about 3 minutes</p>
+      <h1 id="home-title" class="home-hero__title">Look beyond sight loss. <span class="home-hero__accent">See the potential.</span></h1>
+      <p class="lead home-hero__lead">A few minutes could change how you approach your next recruitment decision.</p>
+      <p>Before You Reject Me helps you understand sight loss, challenge common misconceptions and make fairer recruitment decisions.</p>
+
+      <ul class="home-points">
+        <li>{% include "icons/circle-check.svg" %}<span>Blind and partially sighted people bring valuable skills and experience.</span></li>
+        <li>{% include "icons/circle-check.svg" %}<span>Assumptions about sight loss are worth challenging when you recruit.</span></li>
+        <li>{% include "icons/circle-check.svg" %}<span>Small changes in your decisions can create fairer opportunities.</span></li>
+      </ul>
+
+      <div class="home-hero__actions">
+        <a class="btn btn-primary btn-lg" href="{% url 'core:concerns' %}">
+          Start exploring<span class="visually-hidden">: common questions</span>{% include "icons/arrow-right.svg" %}
+        </a>
+        <a class="btn btn-outline-primary btn-lg" href="{% url 'assistant:chat_page' %}" data-open-chat>
+          Ask {{ guide_name }}<span class="visually-hidden">, the AI guide</span>
+        </a>
+      </div>
+    </div>
+
+    {% if guide %}
+    <div class="col-lg-5">
+      <figure class="home-guide">
+        <div class="home-guide__art">
+          <img src="{% static guide.image %}" alt="{{ guide.alt_text }}" width="320" height="320">
+        </div>
+        {# The greeting is real text, read in order after the picture #}
+        <figcaption class="home-guide__bubble">
+          <p class="home-guide__name">{{ guide.name }} says:</p>
+          <p class="mb-0">{{ guide.greeting }}</p>
+        </figcaption>
+      </figure>
+    </div>
+    {% endif %}
+  </div>
+</section>
+
+{# --- Four-step journey -------------------------------------------------------- #}
+{% comment %}
+  The real journey from core/views.py (JOURNEY_STEPS): this page is step 1.
+  Each step says in words whether it's where you are, never colour alone.
+{% endcomment %}
+<nav class="home-section" aria-labelledby="journey-heading">
+  <h2 id="journey-heading" class="home-section__title">Your learning journey</h2>
+  <p class="home-section__intro">Four short steps. You're at the start: the next three take about a minute each.</p>
+  <ol class="journey-steps">
+    {% for url_name, label in journey_steps %}
+    <li class="journey-step{% if forloop.counter == current_step %} is-current{% endif %}">
+      {% if forloop.counter == current_step %}
+      <div class="journey-step__card" aria-current="step">
+      {% else %}
+      <a class="journey-step__card" href="{% url url_name %}">
+      {% endif %}
+        <span class="journey-step__marker" aria-hidden="true">{{ forloop.counter }}</span>
+        <span class="journey-step__body">
+          <span class="journey-step__title"><span class="visually-hidden">Step {{ forloop.counter }}: </span>{{ label }}</span>
+          <span class="journey-step__desc">
+            {% if forloop.counter == 1 %}What this short guide covers, and how {{ guide_name }} can help.
+            {% elif forloop.counter == 2 %}Straight answers to the questions employers most often ask about sight loss.
+            {% elif forloop.counter == 3 %}A quick check that your decision is based on skills, not sight.
+            {% else %}Practical actions, and examples of blind and partially sighted people at work.{% endif %}
+          </span>
+          {% if forloop.counter == current_step %}<span class="journey-step__badge">You are here</span>{% endif %}
+        </span>
+      {% if forloop.counter == current_step %}</div>{% else %}</a>{% endif %}
+    </li>
+    {% endfor %}
+  </ol>
+</nav>
+
+{# --- What you'll discover ---------------------------------------------------------- #}
+<section class="home-section" aria-labelledby="discover-heading">
+  <h2 id="discover-heading" class="home-section__title">What you'll discover</h2>
+  <p class="home-section__intro">Short, practical answers you can use straight away.</p>
+  <ul class="row row-cols-1 row-cols-md-2 row-cols-xl-4 g-3 g-lg-4 list-unstyled discover-grid">
+    <li class="col">
+      <article class="discover-card">
+        <span class="discover-card__icon" aria-hidden="true">{% include "icons/eye-open.svg" %}</span>
+        <h3 class="discover-card__title">Understand sight loss</h3>
+        <p>Learn how blind and partially sighted people do their jobs, and what sight loss does and doesn't mean for a role.</p>
+        <a class="discover-card__link" href="{% url 'core:concern_detail' 'how-would-they-do-this-job' %}">How people do their <span class="text-nowrap">jobs{% include "icons/arrow-right.svg" %}</span></a>
+      </article>
+    </li>
+    <li class="col">
+      <article class="discover-card">
+        <span class="discover-card__icon" aria-hidden="true">{% include "icons/lightbulb.svg" %}</span>
+        <h3 class="discover-card__title">Challenge assumptions</h3>
+        <p>Explore common misconceptions about blind and partially sighted employees, from cost to health and safety.</p>
+        <a class="discover-card__link" href="{% url 'core:concerns' %}">See the common <span class="text-nowrap">questions{% include "icons/arrow-right.svg" %}</span></a>
+      </article>
+    </li>
+    <li class="col">
+      <article class="discover-card">
+        <span class="discover-card__icon" aria-hidden="true">{% include "icons/scale-balanced.svg" %}</span>
+        <h3 class="discover-card__title">Fair recruitment</h3>
+        <p>Understand how to judge candidates on their skills and experience, and check your decision before you make it.</p>
+        <a class="discover-card__link" href="{% url 'core:fair_recruitment' %}">Check your decision is <span class="text-nowrap">fair{% include "icons/arrow-right.svg" %}</span></a>
+      </article>
+    </li>
+    <li class="col">
+      <article class="discover-card">
+        <span class="discover-card__icon" aria-hidden="true">{% include "icons/universal-access.svg" %}</span>
+        <h3 class="discover-card__title">Workplace adjustments</h3>
+        <p>Discover how reasonable adjustments and assistive technology, like screen readers, support people at work.</p>
+        <a class="discover-card__link" href="{% url 'core:concern_detail' 'jaws-nvda-zoomtext' %}">Assistive technology <span class="text-nowrap">explained{% include "icons/arrow-right.svg" %}</span></a>
+      </article>
+    </li>
   </ul>
 </section>
+
+{# --- Meet the guide ------------------------------------------------------------------ #}
+<section class="home-section home-meet" aria-labelledby="meet-heading">
+  {% if guide %}
+  <div class="home-meet__art">
+    {# Already described in the hero, so decorative here #}
+    <img src="{% static guide.image %}" alt="" width="160" height="160">
+  </div>
+  {% endif %}
+  <div class="home-meet__text">
+    <h2 id="meet-heading" class="home-section__title">Meet {{ guide_name }}, your inclusive recruitment guide.</h2>
+    <p>Have questions about sight loss, accessibility or workplace adjustments? {{ guide_name }} can help you explore the answers.</p>
+    <p>Type your question, or ask out loud in browsers that support it. There are no wrong questions.</p>
+    <a class="btn btn-primary btn-lg" href="{% url 'assistant:chat_page' %}" data-open-chat>
+      {% include "icons/comments.svg" %}Chat with {{ guide_name }}
+    </a>
+  </div>
+</section>
+
+{% endwith %}
 {% endblock %}
