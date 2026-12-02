@@ -1073,25 +1073,30 @@ html.high-contrast.theme-dark {
   --bs-link-hover-color-rgb: 255, 255, 255;
 }
 
-/* --- The toggle button (fixed, bottom left) ------------------------------ */
+/* --- The toggle button (fixed, bottom left) ------------------------------
+   A round navy button with a light-blue moon (or sun in dark mode) and a
+   small keycap "T" badge on its top-right corner. Contrast: icon 6.2:1 on
+   the navy (10.6:1 in dark mode); the light-blue ring keeps the button
+   visible on the dark page (9.8:1). */
 .theme-toggle {
+  --toggle-accent: #8ec2ff;
   position: fixed;
   left: 1rem;
   bottom: 1rem;
   z-index: 1030;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-  height: 3.25rem;
-  padding: 0 0.6rem 0 0.8rem;
-  border-radius: 999px;
-  border: 2px solid var(--byrm-on-chrome);
+  display: inline-grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  padding: 0;
+  border-radius: 50%;
+  border: 2px solid var(--toggle-accent);
   background: var(--byrm-chrome);
-  color: var(--byrm-on-chrome);
-  font-size: 1.6rem;
-  box-shadow: 0 4px 14px rgba(11, 37, 69, 0.35);
+  color: var(--toggle-accent);
+  font-size: 1.4rem;
+  box-shadow: 0 6px 18px rgba(7, 26, 69, 0.3);
 }
-.theme-toggle:hover { background: var(--byrm-blue-dark); color: var(--byrm-on-accent); }
+.theme-toggle:hover { border-color: var(--byrm-on-chrome); color: var(--byrm-on-chrome); }
 .theme-toggle .icon { width: 1em; height: 1em; }
 .theme-toggle__sun { display: none; }
 html.theme-dark .theme-toggle__moon { display: none; }
@@ -1100,7 +1105,7 @@ html.theme-dark .theme-toggle__sun { display: block; }
    hovered over and dismissed with Escape (WCAG 1.4.13). */
 .theme-toggle__tip {
   position: absolute;
-  left: calc(100% + 0.6rem);
+  left: calc(100% + 1rem);   /* clear of the T badge */
   top: 50%;
   transform: translateY(-50%);
   white-space: nowrap;
@@ -1117,34 +1122,40 @@ html.theme-dark .theme-toggle__sun { display: block; }
 .theme-toggle:focus-visible .theme-toggle__tip { visibility: visible; }
 .theme-toggle.tip-dismissed .theme-toggle__tip { visibility: hidden; }
 /* Keep the footer link clear of the button when the page ends */
-body:has(.theme-toggle) .site-footer .container { padding-left: 6.5rem; }
+body:has(.theme-toggle) .site-footer .container { padding-left: 5rem; }
 @media (max-width: 575.98px) {
   .theme-toggle { left: 0.75rem; bottom: 0.75rem; }
 }
 @media (forced-colors: active) {
   .theme-toggle, .theme-toggle__tip { border: 2px solid ButtonText; }
+  .theme-toggle { color: ButtonText; }
 }
 
-/* The visible "T" shortcut key next to the light/dark icon */
+/* The visible "T" shortcut key: a small white keycap on the top-right corner */
 .theme-toggle__key {
+  position: absolute;
+  top: -0.4rem;
+  right: -0.5rem;
   display: inline-grid;
   place-items: center;
-  min-width: 1.75rem;
-  height: 1.75rem;
-  padding: 0 0.35rem;
-  border-radius: 0.4rem;
-  border: 2px solid currentColor;
-  background: transparent;
-  color: inherit;
+  min-width: 1.3rem;
+  height: 1.45rem;
+  padding: 0 0.25rem;
+  border-radius: 0.375rem;
+  border: 1px solid #0b2a4a;
+  background: #ffffff;
+  color: #0b2a4a;            /* 14.6:1 on white */
   font-family: inherit;
-  font-size: 1rem;
+  font-size: 0.85rem;
   font-weight: 700;
   line-height: 1;
-  box-shadow: inset 0 -2px 0 currentColor; /* looks like a keyboard key */
+  box-shadow: 0 2px 0 #0b2a4a; /* looks like a keyboard key */
+}
+@media (forced-colors: active) {
+  .theme-toggle__key { border-color: ButtonText; box-shadow: none; }
 }
 /* Shortcut switched off in Display options: don't advertise it */
 html.shortcut-off .theme-toggle__key { display: none; }
-html.shortcut-off .theme-toggle { padding: 0; width: 3.25rem; justify-content: center; }
 
 /* --- Show/hide password: eye button inside the password box ---------------- */
 .password-field { position: relative; }
