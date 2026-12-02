@@ -14,6 +14,20 @@ document.addEventListener("DOMContentLoaded", () => {
   const errorSummary = document.getElementById("error-summary");
   if (errorSummary) errorSummary.focus();
 
+  // "Show password" toggles: <button data-toggle-password="input-id" aria-pressed="false" hidden>.
+  // Hidden without JavaScript; the label stays the same and aria-pressed
+  // tells screen readers whether the password is currently shown.
+  document.querySelectorAll("[data-toggle-password]").forEach((button) => {
+    const input = document.getElementById(button.dataset.togglePassword);
+    if (!input) return;
+    button.hidden = false;
+    button.addEventListener("click", () => {
+      const show = input.type === "password";
+      input.type = show ? "text" : "password";
+      button.setAttribute("aria-pressed", String(show));
+    });
+  });
+
   // "Copy link" buttons: <button data-copy-target="input-id">.
   // The result is announced through the nearby role="status" element.
   document.querySelectorAll("[data-copy-target]").forEach((button) => {

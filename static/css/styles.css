@@ -575,3 +575,66 @@ body:has(.chat-fab) .site-footer { padding-bottom: 4.5rem; }
 .chat-dialog .chat, .chat-page .chat { overflow-y: auto; }
 /* Keep the title and close button in view when the panel scrolls */
 .chat-dialog .chat__header, .chat-page .chat__header { position: sticky; top: 0; z-index: 2; }
+
+/* ==========================================================================
+   Accounts
+   ========================================================================== */
+
+/* Account area in the header, set apart from the employer navigation */
+@media (min-width: 768px) {
+  .nav-account { margin-left: 1rem; padding-left: 1rem; border-left: 2px solid rgba(255, 255, 255, 0.4); }
+}
+.nav-signout { margin: 0; }
+.nav-signout .nav-link { background: none; border: 0; text-align: left; width: 100%; }
+
+/* Confirmation messages ("You're signed in.") */
+.site-messages { margin-bottom: 1.5rem; max-width: 48rem; }
+.site-message {
+  background: var(--byrm-white);
+  border: 2px solid var(--byrm-blue);
+  border-left: 8px solid var(--byrm-blue);
+  border-radius: var(--byrm-radius);
+  padding: 0.75rem 1rem;
+  margin-bottom: 0.5rem;
+  font-weight: 600;
+}
+
+/* Forms */
+.account-form { max-width: 32rem; margin-top: 1.5rem; }
+.form-field { margin-bottom: 1.5rem; }
+.form-field .form-label { font-weight: 700; margin-bottom: 0.25rem; }
+.form-hint { font-size: 1rem; margin: 0 0 0.4rem; }
+.form-field .form-control { border: 2px solid var(--byrm-navy); }
+.form-field.has-error { border-left: 5px solid #b3261e; padding-left: 0.9rem; }
+.form-field.has-error .form-control { border-color: #b3261e; }
+.field-error { margin: 0 0 0.35rem; }
+.account-note {
+  background: var(--byrm-white);
+  border: 2px solid var(--byrm-blue-soft);
+  border-radius: var(--byrm-radius);
+  padding: 0.75rem 1rem;
+}
+
+/* Danger buttons: darker red so white text has strong contrast (6.5:1) */
+.btn-danger {
+  --bs-btn-bg: #b3261e;
+  --bs-btn-border-color: #b3261e;
+  --bs-btn-hover-bg: #8c1d18;
+  --bs-btn-hover-border-color: #8c1d18;
+  --bs-btn-active-bg: #6f1713;
+}
+
+/* Your links */
+.link-list { margin-top: 1rem; display: grid; gap: 1rem; }
+.link-card, .empty-state, .account-box {
+  background: var(--byrm-white);
+  border: 2px solid var(--byrm-blue-soft);
+  border-radius: var(--byrm-radius);
+  padding: 1.25rem;
+}
+.link-card__head { display: flex; align-items: center; gap: 0.75rem; margin-bottom: 0.75rem; }
+.link-card__head img { border-radius: 50%; background: var(--byrm-blue-pale); }
+.link-card__title { font-size: 1.2rem; margin: 0; }
+.link-card__meta { margin: 0; font-size: 1rem; }
+.link-card__actions { display: flex; gap: 1.5rem; margin-top: 0.75rem; font-weight: 600; }
+.link-address { font-family: ui-monospace, Consolas, monospace; word-break: break-all; }

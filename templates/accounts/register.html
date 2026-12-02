@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}{% if form.errors %}Error: {% endif %}Create an account{% endblock %}
+{% block content %}
+<div class="narrow">
+  <p class="eyebrow">For job seekers</p>
+  <h1>Create an account</h1>
+  <p class="lead">An account lets you keep track of the links you create, and delete them whenever you like.</p>
+  <p>We only ask for an email address and a password. You don't need an account to create a link, and employers never need one.</p>
+
+  {% include "partials/form_errors.html" with form=form %}
+
+  <form method="post" class="account-form" novalidate>
+    {% csrf_token %}
+    {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+    {% include "partials/form_field.html" with field=form.email %}
+    {% include "partials/form_field.html" with field=form.password1 password_toggle=True %}
+    {% include "partials/form_field.html" with field=form.password2 password_toggle=True %}
+    <button type="submit" class="btn btn-primary btn-lg">Create account</button>
+  </form>
+
+  <p class="mt-4">Already have an account? <a href="{% url 'accounts:login' %}{% if next %}?next={{ next|urlencode }}{% endif %}">Sign in</a></p>
+</div>
+{% endblock %}

@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}{% if form.errors %}Error: {% endif %}Delete your account{% endblock %}
+{% block content %}
+<div class="narrow">
+  <h1>Delete your account</h1>
+  <p class="lead">This permanently deletes your account and
+    {% if link_count == 1 %}your 1 link{% elif link_count %}all {{ link_count }} of your links{% else %}any links you create{% endif %}.
+    Deleted links stop working straight away.</p>
+  <p>This can't be undone.</p>
+
+  {% include "partials/form_errors.html" with form=form %}
+
+  <form method="post" class="account-form" novalidate>
+    {% csrf_token %}
+    {% include "partials/form_field.html" with field=form.password password_toggle=True %}
+    <div class="d-flex flex-wrap gap-3">
+      <button type="submit" class="btn btn-danger btn-lg">Delete my account</button>
+      <a class="btn btn-outline-primary btn-lg" href="{% url 'accounts:my_links' %}">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

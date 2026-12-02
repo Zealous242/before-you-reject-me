@@ -7,6 +7,11 @@
   <h1>Create your Before You Reject Me link</h1>
   <p class="lead">Choose a guide to welcome the employer. You'll get a link you can add to an application, an adjustments section or a message before an interview.</p>
   <p>We don't ask for your name or any other personal details.</p>
+  {% if user.is_authenticated %}
+  <p class="account-note">You're signed in, so this link will be saved in <a href="{% url 'accounts:my_links' %}">your links</a>.</p>
+  {% else %}
+  <p class="account-note">You don't need an account. If you'd like to keep track of your links, <a href="{% url 'accounts:register' %}?next={{ request.path|urlencode }}">create an account</a> or <a href="{% url 'accounts:login' %}?next={{ request.path|urlencode }}">sign in</a> first.</p>
+  {% endif %}
 
   {% if form.errors %}
   <div class="error-summary" tabindex="-1" id="error-summary" aria-labelledby="error-summary-title">

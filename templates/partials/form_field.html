@@ -1,0 +1,15 @@
+{% load form_a11y %}
+{% comment %}
+  One accessible form field: label, optional hint, error, input.
+  Usage: {% include "partials/form_field.html" with field=form.email %}
+         add password_toggle=True for a "Show password" button.
+{% endcomment %}
+<div class="form-field{% if field.errors %} has-error{% endif %}">
+  <label class="form-label" for="{{ field.auto_id }}">{{ field.label }}</label>
+  {% if field.help_text %}<p class="form-hint" id="{{ field.auto_id }}-hint">{{ field.help_text }}</p>{% endif %}
+  {% if field.errors %}<p class="field-error" id="{{ field.auto_id }}-error"><span class="visually-hidden">Error: </span>{{ field.errors.0 }}</p>{% endif %}
+  {{ field|accessible }}
+  {% if password_toggle %}
+  <button type="button" class="btn btn-sm btn-outline-primary mt-2" data-toggle-password="{{ field.auto_id }}" aria-pressed="false" hidden>Show password</button>
+  {% endif %}
+</div>

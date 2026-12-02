@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Delete this link?{% endblock %}
+{% block content %}
+<div class="narrow">
+  <h1>Delete this link?</h1>
+  <p class="lead">If you delete it, anyone who has it will see a "not found" page instead.</p>
+  <p>Link with {{ link.guide.name|default:"the default guide" }}, created {{ link.created_at|date:"j F Y" }}:<br>
+    <span class="link-address">{{ share_url }}</span></p>
+  <p>This can't be undone.</p>
+  <form method="post" class="d-flex flex-wrap gap-3 mt-4">
+    {% csrf_token %}
+    <button type="submit" class="btn btn-danger btn-lg">Yes, delete this link</button>
+    <a class="btn btn-outline-primary btn-lg" href="{% url 'accounts:my_links' %}">No, keep it</a>
+  </form>
+</div>
+{% endblock %}

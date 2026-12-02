@@ -25,6 +25,24 @@
             <a class="nav-link" href="{% url 'assistant:chat_page' %}" {% if url_name == 'chat_page' %}aria-current="page"{% endif %}>Ask the guide</a>
           </li>
         </ul>
+        {# Account area for job seekers; employers never need to sign in #}
+        <ul class="navbar-nav nav-account" aria-label="Your account">
+          {% if user.is_authenticated %}
+          <li class="nav-item">
+            <a class="nav-link" href="{% url 'accounts:my_links' %}" {% if url_name == 'my_links' %}aria-current="page"{% endif %}>Your links</a>
+          </li>
+          <li class="nav-item">
+            <form method="post" action="{% url 'accounts:logout' %}" class="nav-signout">
+              {% csrf_token %}
+              <button type="submit" class="nav-link">Sign out</button>
+            </form>
+          </li>
+          {% else %}
+          <li class="nav-item">
+            <a class="nav-link" href="{% url 'accounts:login' %}" {% if url_name == 'login' or url_name == 'register' %}aria-current="page"{% endif %}>Sign in</a>
+          </li>
+          {% endif %}
+        </ul>
       </div>
     </div>
   </nav>

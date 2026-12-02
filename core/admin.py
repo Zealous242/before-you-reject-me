@@ -32,5 +32,5 @@ class GuideCharacterAdmin(admin.ModelAdmin):
 
 @admin.register(CandidateLink)
 class CandidateLinkAdmin(admin.ModelAdmin):
-    list_display = ("slug", "guide", "open_count", "created_at")
+    list_display = ("slug", "guide", "owner", "open_count", "created_at")
     readonly_fields = ("open_count", "created_at")

@@ -67,6 +67,7 @@ INSTALLED_APPS = [
     # Project apps
     "core",
     "assistant",
+    "accounts",
 ]
 
 MIDDLEWARE = [
@@ -181,6 +182,18 @@ if not DEBUG:
     SECURE_HSTS_SECONDS = 3600  # short for a prototype; raise once the domain is settled
     SECURE_CONTENT_TYPE_NOSNIFF = True
     SECURE_REFERRER_POLICY = "same-origin"
+
+
+# --- Accounts (job seekers only; employers never need to sign in) ---------------
+
+LOGIN_URL = "accounts:login"
+LOGIN_REDIRECT_URL = "accounts:my_links"
+LOGOUT_REDIRECT_URL = "core:home"
+
+# Slow down password guessing: after this many failed sign-ins (per IP address
+# or per email address) further attempts are refused for the lockout period.
+LOGIN_MAX_FAILURES = 5
+LOGIN_LOCKOUT_SECONDS = 15 * 60
 
 
 # --- Logging --------------------------------------------------------------------

@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}{% if form.errors or locked_message %}Error: {% endif %}Sign in{% endblock %}
+{% block content %}
+<div class="narrow">
+  <p class="eyebrow">For job seekers</p>
+  <h1>Sign in</h1>
+  <p class="lead">Sign in to see and manage the links you've created.</p>
+
+  {% include "partials/form_errors.html" with form=form extra_message=locked_message %}
+
+  <form method="post" class="account-form" novalidate>
+    {% csrf_token %}
+    {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+    {% include "partials/form_field.html" with field=form.username %}
+    {% include "partials/form_field.html" with field=form.password password_toggle=True %}
+    <button type="submit" class="btn btn-primary btn-lg">Sign in</button>
+  </form>
+
+  <p class="mt-4">Don't have an account? <a href="{% url 'accounts:register' %}{% if next %}?next={{ next|urlencode }}{% endif %}">Create an account</a></p>
+</div>
+{% endblock %}

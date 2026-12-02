@@ -106,7 +106,8 @@ def create_link(request):
     if request.method == "POST":
         form = CreateLinkForm(request.POST)
         if form.is_valid():
-            link = CandidateLink.objects.create(guide=form.cleaned_data["guide"])
+            owner = request.user if request.user.is_authenticated else None
+            link = CandidateLink.objects.create(guide=form.cleaned_data["guide"], owner=owner)
             return redirect("core:link_created", slug=link.slug)
     else:
         default = GuideCharacter.objects.filter(is_default=True).first()

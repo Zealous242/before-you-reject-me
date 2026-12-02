@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Your links{% endblock %}
+{% block content %}
+<div class="narrow">
+  <h1>Your links</h1>
+  <p class="lead">Share a link with an employer in an application, an adjustments section or a message before an interview.</p>
+  <a class="btn btn-primary btn-lg" href="{% url 'core:create_link' %}">Create a new link</a>
+
+  <p class="copy-status mt-3" role="status" aria-live="polite"></p>
+
+  {% if items %}
+  <ul class="link-list list-unstyled">
+    {% for item in items %}
+    <li class="link-card">
+      <div class="link-card__head">
+        {% if item.link.guide %}<img src="{% static item.link.guide.image %}" alt="" width="56" height="56">{% endif %}
+        <div>
+          <h2 class="link-card__title">Link with {{ item.link.guide.name|default:"the default guide" }}</h2>
+          <p class="link-card__meta">Created {{ item.link.created_at|date:"j F Y" }}</p>
+        </div>
+      </div>
+      <label class="form-label fw-semibold" for="link-{{ item.link.slug }}">Link address</label>
+      <div class="copy-row">
+        <input id="link-{{ item.link.slug }}" class="form-control" type="text" value="{{ item.share_url }}" readonly>
+        <button type="button" class="btn btn-primary" data-copy-target="link-{{ item.link.slug }}">Copy<span class="visually-hidden"> link with {{ item.link.guide.name|default:"the default guide" }}</span></button>
+      </div>
+      <div class="link-card__actions">
+        <a href="{{ item.link.get_absolute_url }}">Preview<span class="visually-hidden"> link with {{ item.link.guide.name|default:"the default guide" }}</span></a>
+        <a href="{% url 'accounts:delete_link' item.link.slug %}">Delete<span class="visually-hidden"> link with {{ item.link.guide.name|default:"the default guide" }}, created {{ item.link.created_at|date:"j F Y" }}</span></a>
+      </div>
+    </li>
+    {% endfor %}
+  </ul>
+  <p class="form-hint">We don't show whether an employer has opened your link. Employers should be able to choose whether you find out.</p>
+  {% else %}
+  <div class="empty-state mt-4">
+    <h2 class="h4">You haven't created any links yet</h2>
+    <p class="mb-0">Choose a guide and get a link to share with employers.</p>
+  </div>
+  {% endif %}
+
+  <section class="account-box mt-5" aria-labelledby="account-heading">
+    <h2 id="account-heading" class="h4">Your account</h2>
+    <p>Signed in as <strong>{{ user.email }}</strong>.</p>
+    <a href="{% url 'accounts:delete_account' %}">Delete your account and links</a>
+  </section>
+</div>
+{% endblock %}

@@ -29,6 +29,12 @@
   </ul>
   <p>You decide whether, when and how to share it.</p>
 
+  {% if user.is_authenticated and link.owner_id == user.id %}
+  <p class="account-note">This link is saved in <a href="{% url 'accounts:my_links' %}">your links</a>.</p>
+  {% elif not user.is_authenticated %}
+  <p class="account-note">Copy your link now: without an account it isn't saved anywhere for you. Next time, <a href="{% url 'accounts:register' %}">create an account</a> to keep track of your links.</p>
+  {% endif %}
+
   <div class="d-flex flex-wrap gap-3 mt-4">
     <a class="btn btn-outline-primary btn-lg" href="{{ link.get_absolute_url }}">Preview what the employer sees</a>
     <a class="btn btn-outline-primary btn-lg" href="{% url 'core:create_link' %}">Choose a different guide</a>

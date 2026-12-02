@@ -86,6 +86,22 @@ extra keys or server code:
 
 Everything works without voice. Test with a real microphone in Chrome or Edge.
 
+## Accounts (job seekers only)
+
+Job seekers can create an account to keep track of their links (`/accounts/register/`,
+`/accounts/sign-in/`, `/accounts/my-links/`). **Employers never need an account.**
+
+- Only an email address (used to sign in) and a password are stored, using Django's built-in,
+  hashed password storage and password validators.
+- Links created while signed in are saved to the account; links can still be created without one.
+- Sign-out is a POST button; deleting a link or the account asks for confirmation, and deleting the
+  account (password required) also deletes its links.
+- After 5 failed sign-ins per IP address or email, sign-in is paused for 15 minutes
+  (`LOGIN_MAX_FAILURES`, `LOGIN_LOCKOUT_SECONDS`).
+- "Your links" deliberately doesn't show whether an employer opened a link: the brief says employers
+  should choose whether the candidate is told.
+- There's no "forgot password" yet: it needs an email service to be configured.
+
 ## Debug mode
 
 `DEBUG` is set automatically in `config/settings.py`:

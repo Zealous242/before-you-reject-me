@@ -8,6 +8,7 @@ by the AI assistant as its approved knowledge source.
 
 import secrets
 
+from django.conf import settings
 from django.db import models
 from django.urls import reverse
 
@@ -133,6 +134,15 @@ class CandidateLink(models.Model):
 
     slug = models.SlugField(unique=True, default=generate_link_slug)
     guide = models.ForeignKey(GuideCharacter, on_delete=models.SET_NULL, null=True, blank=True)
+    # Optional: set when a signed-in job seeker creates the link, so they can
+    # manage it later. Deleting the account deletes its links too.
+    owner = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        null=True,
+        blank=True,
+        related_name="candidate_links",
+    )
     created_at = models.DateTimeField(auto_now_add=True)
     open_count = models.PositiveIntegerField(default=0)
 
