@@ -8,6 +8,7 @@ Secrets and environment-specific values are read from a `.env` file
 import os
 from pathlib import Path
 
+import dj_database_url
 from dotenv import load_dotenv
 
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -84,14 +85,29 @@ TEMPLATES = [
 WSGI_APPLICATION = "config.wsgi.application"
 
 
-# --- Database (SQLite for the prototype) ------------------------------------
+# --- Database ---------------------------------------------------------------
+# If DATABASE_URL is set (e.g. the shared Neon PostgreSQL database), use it.
+# Otherwise fall back to a local SQLite file, so the app still runs offline
+# or for teammates who haven't been given the connection string.
 
-DATABASES = {
-    "default": {
-        "ENGINE": "django.db.backends.sqlite3",
-        "NAME": BASE_DIR / "db.sqlite3",
+DATABASE_URL = os.getenv("DATABASE_URL", "").strip()
+
+if DATABASE_URL:
+    DATABASES = {
+        "default": dj_database_url.parse(
+            DATABASE_URL,
+            conn_max_age=600,        # reuse connections instead of reconnecting every request
+            conn_health_checks=True,  # Neon may close idle connections; check before reuse
+            ssl_require=True,         # Neon only accepts encrypted connections
+        )
     }
-}
+else:
+    DATABASES = {
+        "default": {
+            "ENGINE": "django.db.backends.sqlite3",
+            "NAME": BASE_DIR / "db.sqlite3",
+        }
+    }
 
 
 AUTH_PASSWORD_VALIDATORS = [

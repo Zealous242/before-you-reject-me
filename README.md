@@ -48,6 +48,15 @@ Edit in Django admin, or edit `core/fixtures/content.json` and re-run
 `python manage.py loaddata content`. Only use facts from approved sources —
 no invented statistics, legal claims or funding amounts.
 
+## Database
+
+By default the app uses a local SQLite file. To use the shared Neon PostgreSQL
+database instead, set `DATABASE_URL` in `.env` to its connection string
+(ask the team for it — never commit it). The app connects over SSL.
+
+The driver is `psycopg2-binary`: on this Windows setup, Application Control
+blocks the newer `psycopg` binary, so don't swap it back.
+
 ## Secrets
 
 API keys live only in `.env` (git-ignored). They are never sent to the browser.
