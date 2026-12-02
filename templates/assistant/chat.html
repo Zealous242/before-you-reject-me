@@ -1,6 +1,12 @@
 {% extends "base.html" %}
 {% block title %}Ask the guide{% endblock %}
 {% block content %}
-<h1>Ask the guide</h1>
-<p class="lead">The AI assistant is coming soon. In the meantime, the <a href="{% url 'core:concerns' %}">common questions</a> cover the most frequent worries.</p>
+<div class="narrow">
+  <h1>Ask the guide</h1>
+  <p class="lead">Ask anything about sight loss, assistive technology, reasonable adjustments or inclusive recruitment.</p>
+  <p>You can also read the <a href="{% url 'core:concerns' %}">answers to common questions</a>.</p>
+  <div class="chat-page">
+    {% include "partials/chat.html" with in_dialog=False %}
+  </div>
+</div>
 {% endblock %}

@@ -1,0 +1,15 @@
+{% load static %}
+{% comment %}
+  Floating "Ask the guide" button and the chat dialog it opens.
+  Uses the native <dialog> element: it traps focus while open, closes with
+  Escape, and returns focus to the button when closed.
+  Without JavaScript the button is a normal link to the full chat page.
+{% endcomment %}
+<a class="chat-fab" href="{% url 'assistant:chat_page' %}" data-open-chat aria-haspopup="dialog">
+  {% if guide %}<img src="{% static guide.image %}" alt="" width="36" height="36">{% endif %}
+  <span>Ask {{ guide.name|default:"the guide" }}</span>
+</a>
+
+<dialog class="chat-dialog" id="chat-dialog" aria-labelledby="chat-title" aria-describedby="chat-notice">
+  {% include "partials/chat.html" with in_dialog=True %}
+</dialog>

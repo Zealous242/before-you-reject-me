@@ -1,0 +1,65 @@
+{% load static %}
+{% comment %}
+  The chat component. Used inside the floating dialog (in_dialog=True) and on
+  the full "Ask the guide" page. Only one instance is rendered per page.
+
+  Accessibility notes:
+  - Each message starts with a visible "You:" / "<Guide>:" label, so who said
+    what never depends on colour or position.
+  - New replies are announced once, in full, through the polite status region
+    (the message list itself is not a live region, to avoid double reading).
+  - Everything works by keyboard; voice is never required.
+{% endcomment %}
+{% with guide_name=guide.name|default:"the guide" %}
+<div class="chat" data-chat
+     data-endpoint="{% url 'assistant:chat_api' %}"
+     data-guide-name="{{ guide_name }}"
+     data-greeting="Hi! Ask me anything about sight loss, assistive technology or reasonable adjustments. There are no silly questions.">
+
+  <div class="chat__header">
+    {% if guide %}<img class="chat__avatar" src="{% static guide.image %}" alt="" width="48" height="48">{% endif %}
+    <h2 class="chat__title" id="chat-title">Ask {{ guide_name }}</h2>
+    {% if in_dialog %}
+    <button type="button" class="chat__close" data-chat-close aria-label="Close chat">
+      <span aria-hidden="true">×</span>
+    </button>
+    {% endif %}
+  </div>
+
+  <p class="chat__notice" id="chat-notice">
+    {% if ai_uses_claude %}
+      Answers are written by AI (Claude, made by Anthropic) using approved information, and may not always be perfect.
+    {% else %}
+      Demo mode: answers come from this site's approved information, not live AI.
+    {% endif %}
+    General information only, not legal advice. Please don't include personal details.
+  </p>
+
+  <div class="chat__messages" data-chat-messages tabindex="0" role="region" aria-label="Conversation"></div>
+
+  <div class="chat__suggestions" data-chat-suggestions>
+    <p class="chat__suggestions-label" id="chat-suggestions-label">Try asking:</p>
+    <ul class="chat__suggestion-list" aria-labelledby="chat-suggestions-label">
+      <li><button type="button" class="chat__suggestion" data-chat-suggestion>How does a blind person use a computer?</button></li>
+      <li><button type="button" class="chat__suggestion" data-chat-suggestion>What adjustments might help at an interview?</button></li>
+      <li><button type="button" class="chat__suggestion" data-chat-suggestion>What is Access to Work?</button></li>
+    </ul>
+  </div>
+
+  <p class="visually-hidden" role="status" aria-live="polite" data-chat-status></p>
+
+  <form class="chat__form" data-chat-form novalidate>
+    {% csrf_token %}
+    <label class="chat__label" for="chat-input">Your question</label>
+    <p class="chat__hint" id="chat-hint">Press Enter to send, or Shift and Enter for a new line.</p>
+    <textarea class="chat__input form-control" id="chat-input" name="message" rows="2"
+              maxlength="{{ ai_max_question_chars }}" aria-describedby="chat-hint chat-count"
+              data-chat-input></textarea>
+    <p class="chat__count" id="chat-count" data-chat-count>0 of {{ ai_max_question_chars }} characters</p>
+    <div class="chat__actions">
+      <button type="submit" class="btn btn-primary" data-chat-send>Send</button>
+      <button type="button" class="btn btn-outline-primary" data-chat-clear>Clear conversation</button>
+    </div>
+  </form>
+</div>
+{% endwith %}

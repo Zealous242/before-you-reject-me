@@ -57,6 +57,21 @@ database instead, set `DATABASE_URL` in `.env` to its connection string
 The driver is `psycopg2-binary`: on this Windows setup, Application Control
 blocks the newer `psycopg` binary, so don't swap it back.
 
+## AI assistant
+
+The "Ask the guide" chat (floating button on every page, or `/assistant/`) sends questions to
+`POST /assistant/chat/`. Answers are grounded in the same approved content the site shows
+(`assistant/prompts.py`), and the assistant won't make hiring decisions or give legal advice.
+
+| Setting (`.env` / Heroku config var) | Meaning |
+|---|---|
+| `AI_PROVIDER=mock` | Default. Answers straight from approved content, offline, no key needed ("Demo mode"). |
+| `AI_PROVIDER=anthropic` + `ANTHROPIC_API_KEY=...` | Uses Claude via the Anthropic API, from the server only. |
+| `AI_MODEL` | Claude model ID, default `claude-opus-5-5`. `claude-haiku-5-5` is much cheaper. |
+
+The conversation is kept in the browser's `sessionStorage` (cleared when the tab closes);
+nothing about the chat is stored on the server. Each visitor can ask 20 questions per 10 minutes.
+
 ## Debug mode
 
 `DEBUG` is set automatically in `config/settings.py`:

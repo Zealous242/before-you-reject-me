@@ -96,6 +96,8 @@ TEMPLATES = [
                 "django.contrib.messages.context_processors.messages",
                 # Makes the employer's guide character available on every page.
                 "core.context_processors.guide",
+                # Tells the chat whether answers come from Claude or demo mode.
+                "assistant.context_processors.assistant",
             ],
         },
     },
