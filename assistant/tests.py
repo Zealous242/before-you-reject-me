@@ -213,7 +213,7 @@ class ChatTemplateTests(TestCase):
     def test_chat_dialog_on_journey_pages(self):
         response = self.client.get(reverse("core:home"))
         self.assertContains(response, 'id="chat-dialog"')
-        self.assertContains(response, "Ask Olly the Otter")
+        self.assertContains(response, "Ask Olly")
 
     def test_full_chat_page_has_inline_chat_and_no_dialog(self):
         response = self.client.get(reverse("assistant:chat_page"))

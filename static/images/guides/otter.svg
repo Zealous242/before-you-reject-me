@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
-  <!-- Olly the Otter: decorative illustration; the <img> alt text describes it. -->
+  <!-- Olly: decorative illustration; the <img> alt text describes it. -->
   <circle cx="100" cy="100" r="96" fill="#cfe0f7"/>
   <!-- body -->
   <ellipse cx="100" cy="150" rx="52" ry="40" fill="#8a5a3c"/>
