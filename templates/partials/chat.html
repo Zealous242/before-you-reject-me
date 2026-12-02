@@ -58,8 +58,53 @@
     <p class="chat__count" id="chat-count" data-chat-count>0 of {{ ai_max_question_chars }} characters</p>
     <div class="chat__actions">
       <button type="submit" class="btn btn-primary" data-chat-send>Send</button>
+      {# Shown by voice.js only if the browser supports speech recognition #}
+      <button type="button" class="btn btn-outline-primary chat__mic" data-voice-mic hidden>
+        <span class="chat__mic-dot" aria-hidden="true"></span>
+        <span data-voice-mic-label>Start speaking</span>
+      </button>
       <button type="button" class="btn btn-outline-primary" data-chat-clear>Clear conversation</button>
     </div>
+    {# Voice status sits right under the buttons so "Listening…" is always visible #}
+    <p class="chat__voice-status" data-voice-status role="status" aria-live="polite"></p>
   </form>
+
+  {% comment %}
+    Voice features (Stage 5). Everything here is optional: the chat works
+    fully by typing. voice.js un-hides the parts the browser supports.
+  {% endcomment %}
+  <div class="chat__voice" data-voice hidden>
+    <div class="chat__consent" data-voice-consent hidden tabindex="-1" aria-labelledby="voice-consent-title">
+      <p class="chat__consent-title" id="voice-consent-title">Before you use your microphone</p>
+      <p>Your browser will ask for permission to use your microphone. It only listens after you choose
+        "Start speaking", and stops when you finish or choose "Stop listening".</p>
+      <p>Your browser turns your speech into text. In Chrome and Edge this uses an online speech service
+        (Google or Microsoft). The text is then sent to the guide like a typed question.</p>
+      <div class="chat__actions">
+        <button type="button" class="btn btn-primary" data-voice-consent-ok>Continue</button>
+        <button type="button" class="btn btn-outline-primary" data-voice-consent-cancel>Cancel</button>
+      </div>
+    </div>
+
+    <p class="chat__voice-note" data-voice-unsupported hidden>
+      Speaking your question isn't available in this browser. You can type it instead, or try Chrome, Edge or Safari.
+    </p>
+
+    {# Collapsed by default to keep the chat uncluttered; opens itself while an answer is being read #}
+    <details class="chat__tts" data-tts hidden>
+      <summary class="chat__tts-summary">Spoken answers: <span data-tts-summary-state>off</span></summary>
+      <div class="form-check form-switch">
+        <input class="form-check-input" type="checkbox" role="switch" id="tts-auto" data-tts-auto aria-describedby="tts-hint">
+        <label class="form-check-label" for="tts-auto">Read answers aloud</label>
+      </div>
+      <p class="chat__tts-hint" id="tts-hint">Off by default. If you use a screen reader, you may prefer to leave this off.</p>
+      <div class="chat__tts-buttons">
+        <button type="button" class="btn btn-sm btn-outline-primary" data-tts-play disabled>Play answer</button>
+        <button type="button" class="btn btn-sm btn-outline-primary" data-tts-pause disabled>Pause</button>
+        <button type="button" class="btn btn-sm btn-outline-primary" data-tts-replay disabled>Replay</button>
+        <button type="button" class="btn btn-sm btn-outline-primary" data-tts-stop disabled>Stop</button>
+      </div>
+    </details>
+  </div>
 </div>
 {% endwith %}

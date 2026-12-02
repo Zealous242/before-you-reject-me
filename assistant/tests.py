@@ -227,3 +227,34 @@ class ChatTemplateTests(TestCase):
     @override_settings(AI_PROVIDER="anthropic", ANTHROPIC_API_KEY="test-key-not-real")
     def test_external_ai_is_disclosed(self):
         self.assertContains(self.client.get(reverse("assistant:chat_page")), "Claude, made by Anthropic")
+
+
+class VoiceTemplateTests(TestCase):
+    fixtures = ["content"]
+
+    def setUp(self):
+        self.html = self.client.get(reverse("assistant:chat_page")).content.decode()
+
+    def test_voice_script_loaded(self):
+        self.assertIn("js/voice.js", self.html)
+
+    def test_voice_controls_hidden_until_javascript_enables_them(self):
+        # Without JavaScript (or without browser support) no voice controls show.
+        self.assertRegex(self.html, r'data-voice-mic hidden')
+        self.assertRegex(self.html, r'data-voice hidden')
+        self.assertRegex(self.html, r'data-tts hidden')
+
+    def test_all_required_voice_controls_present(self):
+        for label in ["Start speaking", "Read answers aloud", "Play answer", "Pause", "Replay", "Stop"]:
+            with self.subTest(label=label):
+                self.assertIn(label, self.html)
+
+    def test_microphone_use_is_explained_before_permission(self):
+        self.assertIn("Before you use your microphone", self.html)
+        self.assertIn("online speech service", self.html)
+
+    def test_spoken_answers_off_by_default(self):
+        self.assertRegex(self.html, r'<input[^>]*id="tts-auto"(?![^>]*checked)[^>]*>')
+
+    def test_voice_status_is_announced(self):
+        self.assertRegex(self.html, r'data-voice-status role="status" aria-live="polite"')

@@ -518,3 +518,60 @@ body:has(.chat-fab) .site-footer { padding-bottom: 4.5rem; }
 @media (forced-colors: active) {
   .chat-msg, .chat-fab { border: 2px solid CanvasText; }
 }
+
+/* ==========================================================================
+   Stage 5: voice
+   ========================================================================== */
+
+/* Microphone button: the text changes to "Stop listening" and a red
+   recording dot appears, so the state never depends on colour alone. */
+.chat__mic { display: inline-flex; align-items: center; gap: 0.45rem; }
+.chat__mic-dot { display: none; width: 0.75rem; height: 0.75rem; border-radius: 50%; background: #b3261e; }
+.chat__mic.is-listening {
+  --bs-btn-color: #8c1d18;
+  --bs-btn-border-color: #b3261e;
+  --bs-btn-bg: #fff0ef;
+  --bs-btn-hover-bg: #b3261e;
+  --bs-btn-hover-color: var(--byrm-white);
+  border-width: 3px;
+}
+.chat__mic.is-listening .chat__mic-dot { display: inline-block; animation: byrm-pulse 1.2s ease-in-out infinite; }
+@keyframes byrm-pulse { 50% { transform: scale(1.35); opacity: 0.6; } }
+
+.chat__voice { padding: 0 1rem 0.75rem; }
+.chat__voice-status { margin: 0 0 0.4rem; font-weight: 600; font-size: 0.95rem; }
+.chat__voice-status:empty { display: none; }
+.chat.is-listening .chat__voice-status { color: #8c1d18; }
+.chat__voice-note { font-size: 0.9rem; margin: 0 0 0.5rem; }
+
+.chat__consent {
+  border: 2px solid var(--byrm-blue);
+  background: var(--byrm-blue-pale);
+  border-radius: var(--byrm-radius);
+  padding: 0.75rem 1rem;
+  margin-bottom: 0.75rem;
+  font-size: 0.95rem;
+}
+.chat__consent p { margin-bottom: 0.5rem; }
+.chat__consent-title { font-weight: 700; font-size: 1rem; }
+
+.chat__tts { border: 1px solid var(--byrm-blue-soft); border-radius: 0.75rem; padding: 0.4rem 0.75rem; margin: 0; }
+.chat__tts[open] { padding-bottom: 0.6rem; }
+.chat__tts-summary { font-weight: 700; font-size: 0.95rem; cursor: pointer; color: var(--byrm-blue-dark); padding: 0.15rem 0; }
+.chat__tts[open] .chat__tts-summary { margin-bottom: 0.35rem; }
+.chat__tts .form-check { margin-bottom: 0.1rem; }
+.chat__tts .form-check-input { width: 2.5em; height: 1.3em; border: 2px solid var(--byrm-navy); }
+.chat__tts .form-check-input:checked { background-color: var(--byrm-blue); border-color: var(--byrm-blue); }
+.chat__tts .form-check-label { font-weight: 600; padding-left: 0.25rem; }
+.chat__tts-hint { font-size: 0.85rem; margin: 0 0 0.4rem; }
+.chat__tts-buttons { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+.chat__tts-buttons .btn { padding-inline: 0.8rem; font-size: 0.9rem; }
+.chat__tts-buttons .btn:disabled { opacity: 0.55; }
+
+/* In the dialog, let the controls area scroll rather than squash the conversation */
+.chat__messages { min-height: 11rem; }
+.chat__voice-status { margin: 0.5rem 0 0; }
+/* On short screens the whole panel scrolls instead of squashing the conversation */
+.chat-dialog .chat, .chat-page .chat { overflow-y: auto; }
+/* Keep the title and close button in view when the panel scrolls */
+.chat-dialog .chat__header, .chat-page .chat__header { position: sticky; top: 0; z-index: 2; }

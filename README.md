@@ -72,6 +72,20 @@ The "Ask the guide" chat (floating button on every page, or `/assistant/`) sends
 The conversation is kept in the browser's `sessionStorage` (cleared when the tab closes);
 nothing about the chat is stored on the server. Each visitor can ask 20 questions per 10 minutes.
 
+### Voice (optional)
+
+`static/js/voice.js` adds voice to the chat using the browser's built-in Web Speech API, with no
+extra keys or server code:
+
+- **Speech to text** (`SpeechRecognition`): "Start speaking" / "Stop listening". It explains what will
+  happen before the first use, listens for one question only (never in the background) and sends it
+  like a typed question. Works in Chrome, Edge and Safari; in Chrome and Edge the audio is processed by
+  the browser's online speech service. Hidden in browsers without support (e.g. Firefox).
+- **Text to speech** (`speechSynthesis`): "Read answers aloud" (off by default, as it would talk over
+  screen readers), plus Play / Pause / Replay / Stop.
+
+Everything works without voice. Test with a real microphone in Chrome or Edge.
+
 ## Debug mode
 
 `DEBUG` is set automatically in `config/settings.py`:
