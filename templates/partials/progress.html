@@ -1,0 +1,16 @@
+{% comment %} Journey progress. Text + underline, not colour alone. {% endcomment %}
+{% if current_step %}
+<nav class="journey-progress" aria-label="Your progress">
+  <p class="journey-progress__label">Step {{ current_step }} of {{ total_steps }}</p>
+  <ol class="journey-progress__list">
+    {% for url_name, label in journey_steps %}
+    <li class="journey-progress__item{% if forloop.counter == current_step %} is-current{% elif forloop.counter < current_step %} is-done{% endif %}">
+      <a href="{% url url_name %}" {% if forloop.counter == current_step %}aria-current="step"{% endif %}>
+        <span class="journey-progress__num" aria-hidden="true">{{ forloop.counter }}</span>
+        {{ label }}
+      </a>
+    </li>
+    {% endfor %}
+  </ol>
+</nav>
+{% endif %}

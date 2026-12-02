@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <!-- Fern the Fox: decorative; the <img> alt text describes it. -->
+  <circle cx="100" cy="100" r="96" fill="#cfe0f7"/>
+  <ellipse cx="100" cy="152" rx="48" ry="38" fill="#d9692b"/>
+  <ellipse cx="100" cy="160" rx="28" ry="24" fill="#fff4e8"/>
+  <path d="M150 170 q40 -10 30 -50 q-10 20 -36 26z" fill="#d9692b"/>
+  <path d="M176 122 q-6 10 -14 14 l8 -18z" fill="#fff4e8"/>
+  <rect x="70" y="112" width="60" height="14" rx="7" fill="#1558b0"/>
+  <path d="M56 36 l18 40 l-30 6z" fill="#d9692b"/>
+  <path d="M144 36 l-18 40 l30 6z" fill="#d9692b"/>
+  <path d="M58 46 l10 26 l-16 3z" fill="#0b2545"/>
+  <path d="M142 46 l-10 26 l16 3z" fill="#0b2545"/>
+  <path d="M50 76 q50 -40 100 0 q-10 40 -50 50 q-40 -10 -50 -50z" fill="#d9692b"/>
+  <path d="M70 92 q30 40 60 0 q-10 26 -30 32 q-20 -6 -30 -32z" fill="#fff4e8"/>
+  <circle cx="82" cy="82" r="6" fill="#0b2545"/>
+  <circle cx="118" cy="82" r="6" fill="#0b2545"/>
+  <circle cx="84" cy="80" r="2" fill="#fff"/>
+  <circle cx="120" cy="80" r="2" fill="#fff"/>
+  <ellipse cx="100" cy="106" rx="7" ry="5" fill="#0b2545"/>
+  <path d="M92 114 q8 6 16 0" stroke="#0b2545" stroke-width="3" fill="none" stroke-linecap="round"/>
+</svg>

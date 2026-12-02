@@ -4,10 +4,22 @@
 <section class="fair-banner" aria-labelledby="fair-heading">
   <h1 id="fair-heading">Before you decide</h1>
   <p class="fair-banner__lead">Before making a decision, consider the candidate's skills, qualifications, experience and suitability for the role.</p>
-  <p>Don't let assumptions about sight loss make the decision for you.</p>
+  <p class="fair-banner__strong">Don't let assumptions about sight loss make the decision for you.</p>
   <p class="mb-0">If the candidate meets the requirements of the role, give them the opportunity to demonstrate their abilities.</p>
 </section>
-<div class="d-flex flex-wrap gap-3 mt-4">
+
+<section class="reflect mt-5" aria-labelledby="reflect-heading">
+  <h2 id="reflect-heading" class="h4">A quick check before you decide</h2>
+  <ul class="reflect__list">
+    <li>Does the candidate meet the essential criteria for the role?</li>
+    <li>Is any doubt I have based on evidence, or on an assumption about sight loss?</li>
+    <li>Is there something I should ask the candidate, rather than guess?</li>
+  </ul>
+</section>
+
+{% include "partials/guide.html" with message="You don't need to have all the answers. The candidate is the expert on what works for them." %}
+
+<div class="d-flex flex-wrap gap-3">
   <a class="btn btn-outline-primary btn-lg" href="{% url 'core:concerns' %}">Back to questions</a>
   <a class="btn btn-primary btn-lg" href="{% url 'core:next_steps' %}">What happens next?</a>
 </div>

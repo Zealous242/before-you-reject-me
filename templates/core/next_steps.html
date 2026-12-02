@@ -3,11 +3,24 @@
 {% block content %}
 <h1>What happens next?</h1>
 {% include "partials/guide.html" with message="Thanks for taking the time. Here's what you can do now." %}
-<ol class="steps-list mt-4">
+<ol class="steps-list">
   <li><strong>Evaluate the candidate</strong> against the actual job requirements.</li>
-  <li><strong>Consider reasonable adjustments</strong> where they're needed.</li>
+  <li><strong>Consider reasonable adjustments</strong> where they're needed. Employers have a legal duty to consider them.</li>
   <li><strong>Ask the candidate</strong> about their individual access requirements, rather than making assumptions.</li>
   <li><strong>Offer an interview</strong> if the candidate meets the required standard.</li>
 </ol>
-<p class="mt-4">Still have a question? <a href="{% url 'assistant:chat_page' %}">Ask the guide</a>.</p>
+
+<section class="mt-5" aria-labelledby="more-heading">
+  <h2 id="more-heading" class="h4">Want to learn more?</h2>
+  <ul class="resource-list">
+    <li><a href="https://www.gov.uk/access-to-work">Access to Work on GOV.UK</a>: official information about practical and financial support.</li>
+    <li><a href="https://www.rnib.org.uk/">RNIB</a>: information about sight loss, and employment advice.</li>
+    <li><a href="https://www.guidedogs.org.uk/">Guide Dogs</a>: practical advice, including technology for people with sight loss.</li>
+  </ul>
+</section>
+
+<div class="thank-you mt-5">
+  <h2 class="h4">Thank you</h2>
+  <p class="mb-0">Taking a few minutes to learn helps make recruitment fairer. Still have a question? <a href="{% url 'assistant:chat_page' %}">Ask the guide</a>.</p>
+</div>
 {% endblock %}

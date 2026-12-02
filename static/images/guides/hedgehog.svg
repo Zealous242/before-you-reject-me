@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <!-- Hattie the Hedgehog: decorative; the <img> alt text describes it. -->
+  <circle cx="100" cy="100" r="96" fill="#cfe0f7"/>
+  <path d="M40 140 l-8 -20 l16 2 l-10 -22 l18 4 l-6 -24 l18 8 l2 -24 l16 14 l10 -22 l10 22 l16 -14 l2 24 l18 -8 l-6 24 l18 -4 l-10 22 l16 -2 l-8 20z" fill="#5e3b26"/>
+  <ellipse cx="100" cy="140" rx="56" ry="40" fill="#7a5238"/>
+  <ellipse cx="100" cy="120" rx="40" ry="36" fill="#f1d9bf"/>
+  <ellipse cx="100" cy="160" rx="30" ry="18" fill="#f1d9bf"/>
+  <circle cx="86" cy="112" r="6" fill="#0b2545"/>
+  <circle cx="114" cy="112" r="6" fill="#0b2545"/>
+  <circle cx="88" cy="110" r="2" fill="#fff"/>
+  <circle cx="116" cy="110" r="2" fill="#fff"/>
+  <circle cx="100" cy="126" r="6" fill="#0b2545"/>
+  <path d="M90 136 q10 8 20 0" stroke="#0b2545" stroke-width="3" fill="none" stroke-linecap="round"/>
+  <circle cx="76" cy="128" r="6" fill="#f4b6a6"/>
+  <circle cx="124" cy="128" r="6" fill="#f4b6a6"/>
+  <path d="M66 96 q-6 -14 6 -18" stroke="#1558b0" stroke-width="10" stroke-linecap="round" fill="none"/>
+  <path d="M60 92 l28 -10 l-4 14z" fill="#1558b0"/>
+</svg>

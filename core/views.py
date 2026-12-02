@@ -1,12 +1,35 @@
 from django.db.models import F
 from django.shortcuts import get_object_or_404, redirect, render
 
-from .models import CandidateLink, Concern
+from .forms import CreateLinkForm
+from .models import CandidateLink, Concern, GuideCharacter
+
+# The employer journey, in order. Used for the "Step X of 4" progress bar.
+JOURNEY_STEPS = [
+    ("core:home", "Welcome"),
+    ("core:concerns", "Common questions"),
+    ("core:fair_recruitment", "Fair recruitment"),
+    ("core:next_steps", "Next steps"),
+]
+
+VIEWED_SESSION_KEY = "viewed_concerns"
+
+
+def journey_context(step_number):
+    """Context for the progress indicator partial."""
+    return {
+        "journey_steps": JOURNEY_STEPS,
+        "current_step": step_number,
+        "total_steps": len(JOURNEY_STEPS),
+    }
+
+
+# --- Employer journey -----------------------------------------------------------
 
 
 def home(request):
     """Welcome screen with the guide character."""
-    return render(request, "core/home.html")
+    return render(request, "core/home.html", journey_context(1))
 
 
 def candidate_link(request, slug):
@@ -26,25 +49,73 @@ def candidate_link(request, slug):
 def concerns(request):
     """Grid of common employer concerns."""
     items = Concern.objects.filter(is_published=True)
-    return render(request, "core/concerns.html", {"concerns": items})
+    viewed = set(request.session.get(VIEWED_SESSION_KEY, []))
+    context = {
+        "concerns": items,
+        "viewed": viewed,
+        "viewed_count": sum(1 for c in items if c.slug in viewed),
+        **journey_context(2),
+    }
+    return render(request, "core/concerns.html", context)
 
 
 def concern_detail(request, slug):
     """One concern and its approved answer, with next/back navigation."""
     concern = get_object_or_404(Concern, slug=slug, is_published=True)
-    next_concern = (
-        Concern.objects.filter(is_published=True, order__gt=concern.order).order_by("order").first()
-    )
-    return render(
-        request,
-        "core/answer.html",
-        {"concern": concern, "next_concern": next_concern},
-    )
+
+    viewed = request.session.get(VIEWED_SESSION_KEY, [])
+    if concern.slug not in viewed:
+        request.session[VIEWED_SESSION_KEY] = viewed + [concern.slug]
+
+    published = Concern.objects.filter(is_published=True)
+    next_concern = published.filter(order__gt=concern.order).order_by("order").first()
+    position = published.filter(order__lte=concern.order).count()
+
+    context = {
+        "concern": concern,
+        "next_concern": next_concern,
+        "position": position,
+        "total": published.count(),
+        **journey_context(2),
+    }
+    return render(request, "core/answer.html", context)
 
 
 def fair_recruitment(request):
-    return render(request, "core/fair_recruitment.html")
+    return render(request, "core/fair_recruitment.html", journey_context(3))
 
 
 def next_steps(request):
-    return render(request, "core/next_steps.html")
+    return render(request, "core/next_steps.html", journey_context(4))
+
+
+# --- Candidate tools -----------------------------------------------------------
+
+
+def create_link(request):
+    """
+    Candidate chooses a guide and gets a shareable link.
+
+    Uses Post/Redirect/Get so refreshing the result page doesn't create
+    duplicate links. Stores no personal information.
+    """
+    if request.method == "POST":
+        form = CreateLinkForm(request.POST)
+        if form.is_valid():
+            link = CandidateLink.objects.create(guide=form.cleaned_data["guide"])
+            return redirect("core:link_created", slug=link.slug)
+    else:
+        default = GuideCharacter.objects.filter(is_default=True).first()
+        form = CreateLinkForm(initial={"guide": default.pk if default else None})
+
+    return render(
+        request,
+        "core/create_link.html",
+        {"form": form, "guides": GuideCharacter.objects.all()},
+    )
+
+
+def link_created(request, slug):
+    link = get_object_or_404(CandidateLink, slug=slug)
+    share_url = request.build_absolute_uri(link.get_absolute_url())
+    return render(request, "core/link_created.html", {"link": link, "share_url": share_url})

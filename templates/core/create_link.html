@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}{% if form.errors %}Error: {% endif %}Create your link{% endblock %}
+{% block content %}
+<div class="narrow">
+  <p class="eyebrow">For candidates</p>
+  <h1>Create your Before You Reject Me link</h1>
+  <p class="lead">Choose a guide to welcome the employer. You'll get a link you can add to an application, an adjustments section or a message before an interview.</p>
+  <p>We don't ask for your name or any other personal details.</p>
+
+  {% if form.errors %}
+  <div class="error-summary" tabindex="-1" id="error-summary" aria-labelledby="error-summary-title">
+    <h2 class="h5" id="error-summary-title">There is a problem</h2>
+    <ul class="mb-0">
+      {% for error in form.guide.errors %}<li><a href="#guide-{{ guides.0.pk }}">{{ error }}</a></li>{% endfor %}
+    </ul>
+  </div>
+  {% endif %}
+
+  <form method="post" novalidate>
+    {% csrf_token %}
+    <fieldset class="guide-picker" {% if form.guide.errors %}aria-describedby="guide-error"{% endif %}>
+      <legend class="h4">{{ form.guide.label }}</legend>
+      {% if form.guide.errors %}<p class="field-error" id="guide-error">{{ form.guide.errors.0 }}</p>{% endif %}
+      <div class="guide-picker__grid">
+        {% for g in guides %}
+        <div class="guide-option">
+          <input class="guide-option__input" type="radio" name="guide" id="guide-{{ g.pk }}" value="{{ g.pk }}"
+                 {% if form.guide.value|stringformat:"s" == g.pk|stringformat:"s" %}checked{% endif %}>
+          <label class="guide-option__label" for="guide-{{ g.pk }}">
+            <img src="{% static g.image %}" alt="" width="96" height="96">
+            <span class="guide-option__name">{{ g.name }}</span>
+            <span class="guide-option__greeting">“{{ g.greeting }}”</span>
+          </label>
+        </div>
+        {% endfor %}
+      </div>
+    </fieldset>
+    <button type="submit" class="btn btn-primary btn-lg mt-4">Create my link</button>
+  </form>
+</div>
+{% endblock %}

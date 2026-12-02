@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Your link is ready{% endblock %}
+{% block content %}
+<div class="narrow">
+  <h1>Your link is ready</h1>
+  {% if link.guide %}
+  <div class="guide">
+    <img class="guide__image" src="{% static link.guide.image %}" alt="{{ link.guide.alt_text }}" width="120" height="120">
+    <div class="guide__bubble">
+      <p class="guide__name">{{ link.guide.name }} says:</p>
+      <p class="mb-0">I'll be there to welcome the employer when they open your link.</p>
+    </div>
+  </div>
+  {% endif %}
+
+  <label for="share-url" class="form-label fw-semibold">Your link</label>
+  <div class="copy-row">
+    <input id="share-url" class="form-control form-control-lg" type="text" value="{{ share_url }}" readonly>
+    <button type="button" class="btn btn-primary btn-lg" data-copy-target="share-url">Copy link</button>
+  </div>
+  <p class="copy-status" role="status" aria-live="polite"></p>
+
+  <h2 class="h4 mt-5">Ways you could use it</h2>
+  <ul class="example-list">
+    <li><strong>In a supporting statement:</strong> “If you like my application but have questions about my vision impairment, please open Before You Reject Me: {{ share_url }}”</li>
+    <li><strong>In a reasonable adjustment section:</strong> “Yes, I need adjustments. Please open this link to see how accessible recruitment can work: {{ share_url }}”</li>
+    <li><strong>Before an interview:</strong> “Please look at this short resource before we meet, so we can focus on my skills and experience: {{ share_url }}”</li>
+  </ul>
+  <p>You decide whether, when and how to share it.</p>
+
+  <div class="d-flex flex-wrap gap-3 mt-4">
+    <a class="btn btn-outline-primary btn-lg" href="{{ link.get_absolute_url }}">Preview what the employer sees</a>
+    <a class="btn btn-outline-primary btn-lg" href="{% url 'core:create_link' %}">Choose a different guide</a>
+  </div>
+</div>
+{% endblock %}

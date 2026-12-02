@@ -4,7 +4,7 @@
 <nav aria-label="Breadcrumb">
   <ol class="breadcrumb">
     <li class="breadcrumb-item"><a href="{% url 'core:concerns' %}">Common questions</a></li>
-    <li class="breadcrumb-item active" aria-current="page">{{ concern.question }}</li>
+    <li class="breadcrumb-item active" aria-current="page">Question {{ position }} of {{ total }}</li>
   </ol>
 </nav>
 <article class="answer-card">
@@ -17,12 +17,16 @@
   </details>
   {% endif %}
 </article>
-<div class="d-flex flex-wrap gap-3 mt-4">
+
+{% include "partials/guide.html" with message="Want to know more? You can ask me a follow-up question at any time." %}
+
+<div class="d-flex flex-wrap gap-3">
   <a class="btn btn-outline-primary btn-lg" href="{% url 'core:concerns' %}">Back to all questions</a>
   {% if next_concern %}
-  <a class="btn btn-primary btn-lg" href="{{ next_concern.get_absolute_url }}">Next question: {{ next_concern.question }}</a>
+  <a class="btn btn-primary btn-lg" href="{{ next_concern.get_absolute_url }}">Next question<span class="visually-hidden">: {{ next_concern.question }}</span></a>
   {% else %}
-  <a class="btn btn-primary btn-lg" href="{% url 'core:fair_recruitment' %}">Continue</a>
+  <a class="btn btn-primary btn-lg" href="{% url 'core:fair_recruitment' %}">Continue to fair recruitment</a>
   {% endif %}
+  <a class="btn btn-outline-primary btn-lg" href="{% url 'assistant:chat_page' %}">Ask the guide</a>
 </div>
 {% endblock %}
