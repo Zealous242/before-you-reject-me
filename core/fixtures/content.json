@@ -1,0 +1,181 @@
+[
+  {
+    "model": "core.guidecharacter",
+    "pk": 1,
+    "fields": {
+      "slug": "olly-otter",
+      "name": "Olly the Otter",
+      "image": "images/guides/otter.svg",
+      "alt_text": "Olly, a cheerful cartoon otter in a blue scarf, waving hello.",
+      "greeting": "Hi, I'm Olly. Thanks for taking a few minutes to look around. I'll show you the way.",
+      "is_default": true,
+      "order": 1
+    }
+  },
+  {
+    "model": "core.concern",
+    "pk": 1,
+    "fields": {
+      "slug": "how-would-they-do-this-job",
+      "question": "How would a blind or partially sighted person do this job?",
+      "summary": "What's possible across many kinds of work.",
+      "answer": "We can't answer this for one particular job or one particular person, and nobody should try to guess. What we can say is that blind and partially sighted people work across many sectors and roles, and have careers like anyone else.\n\nPeople do their work using their skills and experience, supported by assistive technology and reasonable adjustments where they need them.\n\nThe best way to find out is simple: if the candidate meets the job criteria, invite them to interview and ask them how they would approach the role.",
+      "detail": "Sight loss is a spectrum. Some people see nothing at all. Many people described as blind can still see some light, shapes or colour. Others are partially sighted and see blurry, patchy or narrow areas. Every person is different, so it's always better to ask than to assume.",
+      "order": 1,
+      "is_published": true
+    }
+  },
+  {
+    "model": "core.concern",
+    "pk": 2,
+    "fields": {
+      "slug": "specialist-equipment-cost",
+      "question": "Will specialist equipment be expensive?",
+      "summary": "Help with equipment and support may be available.",
+      "answer": "Not necessarily. Many adjustments are simple, and the candidate will often already know what works for them.\n\nAccess to Work may provide practical and financial support where the person is eligible. This can include support with specialist equipment, assistive software, support workers and travel.\n\nThe candidate is usually the best person to talk to about what they need.",
+      "detail": "We don't give funding amounts or eligibility decisions here. For accurate, up-to-date information, look at the official Access to Work guidance.",
+      "order": 2,
+      "is_published": true
+    }
+  },
+  {
+    "model": "core.concern",
+    "pk": 3,
+    "fields": {
+      "slug": "health-and-safety",
+      "question": "What about health and safety?",
+      "summary": "Ordinary good practice covers most of it.",
+      "answer": "Most risks can be managed through ordinary workplace safety practice, clear orientation, accessible information and reasonable adjustments.\n\nFor example, a short walk-through of the building, clear routes and accessible safety information go a long way.\n\nAs with any new starter, talk it through together rather than assuming there's a problem.",
+      "detail": "",
+      "order": 3,
+      "is_published": true
+    }
+  },
+  {
+    "model": "core.concern",
+    "pk": 4,
+    "fields": {
+      "slug": "look-after-the-employee",
+      "question": "Will I have to look after the employee?",
+      "summary": "Independence, with the right adjustments.",
+      "answer": "No. Blind and partially sighted people are independent adults. They work, study, travel and have careers like anyone else.\n\nThey may need clear information, orientation or specific adjustments, but they do not need colleagues to look after them or take away their independence.\n\nIf you're unsure what would help, ask the person.",
+      "detail": "",
+      "order": 4,
+      "is_published": true
+    }
+  },
+  {
+    "model": "core.concern",
+    "pk": 5,
+    "fields": {
+      "slug": "say-the-wrong-thing",
+      "question": "What if I say the wrong thing?",
+      "summary": "Plain, respectful language is enough.",
+      "answer": "Respectful, plain language and open questions are usually all you need.\n\nIt's fine to say \"blind\", \"partially sighted\" or \"vision impaired\". Everyday phrases like \"see you later\" or \"have you seen this?\" are fine too.\n\nDon't guess what someone can or cannot do. Ask them. And remember that blind and partially sighted people don't want pity, they want a fair chance.",
+      "detail": "A good open question at interview is: \"Is there anything you need from us to take part in this interview, or to do this role well?\"",
+      "order": 5,
+      "is_published": true
+    }
+  },
+  {
+    "model": "core.concern",
+    "pk": 6,
+    "fields": {
+      "slug": "jaws-nvda-zoomtext",
+      "question": "What are JAWS, NVDA and ZoomText?",
+      "summary": "A quick guide to assistive technology.",
+      "answer": "These are examples of assistive technology that help people use computers, documents and digital systems.\n\nJAWS, NVDA and Narrator are screen readers. A screen reader reads out what is on the screen. ZoomText and SuperNova are magnification software, which makes the screen bigger and clearer.\n\nYou don't need to become an expert before offering an interview. The candidate will know what they use.",
+      "detail": "Some people also use high contrast colours, large text or voice control. Making your documents and systems accessible helps everyone use them.",
+      "order": 6,
+      "is_published": true
+    }
+  },
+  {
+    "model": "core.knowledgesnippet",
+    "pk": 1,
+    "fields": {
+      "topic": "Sight loss",
+      "title": "Sight loss is a spectrum",
+      "body": "Some people see nothing at all. Many people who are described as blind can still see some light, shapes or colour. Others are partially sighted and see blurry, patchy or narrow areas. Every person is different.",
+      "source": "Before You Reject Me hackathon brief",
+      "is_published": true
+    }
+  },
+  {
+    "model": "core.knowledgesnippet",
+    "pk": 2,
+    "fields": {
+      "topic": "Employment",
+      "title": "Employment rate",
+      "body": "Fight for Sight reports that only one in four vision impaired people of working age are employed. This is not because of a lack of talent. It is often because of inaccessible recruitment processes and employers who are unsure or afraid of getting things wrong.",
+      "source": "Fight for Sight, as quoted in the Before You Reject Me hackathon brief",
+      "is_published": true
+    }
+  },
+  {
+    "model": "core.knowledgesnippet",
+    "pk": 3,
+    "fields": {
+      "topic": "Adjustments",
+      "title": "What a reasonable adjustment is",
+      "body": "A reasonable adjustment is a change an employer makes so that a disabled person can take part fairly, such as accessible documents or extra time. Employers have a legal duty to consider them.",
+      "source": "Before You Reject Me hackathon brief",
+      "is_published": true
+    }
+  },
+  {
+    "model": "core.knowledgesnippet",
+    "pk": 4,
+    "fields": {
+      "topic": "Assistive technology",
+      "title": "Screen readers and magnifiers",
+      "body": "A screen reader reads out what is on the screen; examples are JAWS, NVDA and Narrator. Magnification software makes the screen bigger and clearer; examples are ZoomText and SuperNova. Some people also use high contrast colours, large text or voice control. Blind and partially sighted people use computers and phones every day.",
+      "source": "Before You Reject Me hackathon brief",
+      "is_published": true
+    }
+  },
+  {
+    "model": "core.knowledgesnippet",
+    "pk": 5,
+    "fields": {
+      "topic": "Language",
+      "title": "Talking about sight loss",
+      "body": "Use plain, respectful language. Say blind, partially sighted or vision impaired. Do not guess what someone can or cannot do; ask them. Avoid pity and stereotypes. It is fine to use everyday words like 'see you later' or 'have you seen this?'.",
+      "source": "Before You Reject Me hackathon brief",
+      "is_published": true
+    }
+  },
+  {
+    "model": "core.knowledgesnippet",
+    "pk": 6,
+    "fields": {
+      "topic": "Recruitment",
+      "title": "Where rejection is most likely",
+      "body": "Two moments carry the most risk: the application stage, when an employer sees a disability or adjustment request and makes assumptions before shortlisting; and the interview stage, when sight loss becomes the thing nobody knows how to talk about. Judge the candidate against the job criteria and invite them to interview if they meet the standard.",
+      "source": "Before You Reject Me hackathon brief",
+      "is_published": true
+    }
+  },
+  {
+    "model": "core.knowledgesnippet",
+    "pk": 7,
+    "fields": {
+      "topic": "Funding",
+      "title": "Access to Work",
+      "body": "Access to Work may provide practical and financial support, including support with specialist equipment, assistive software, support workers and travel, where the person is eligible. Do not state amounts or decide eligibility; point to official guidance.",
+      "source": "Before You Reject Me hackathon brief",
+      "is_published": true
+    }
+  },
+  {
+    "model": "core.knowledgesnippet",
+    "pk": 8,
+    "fields": {
+      "topic": "Resources",
+      "title": "Where to learn more",
+      "body": "RNIB (Royal National Institute of Blind People) has information on eye conditions, everyday life with sight loss and employment advice. Guide Dogs has practical advice on living with sight loss, including technology. Thomas Pocklington Trust's 'We Work' videos show blind and partially sighted people working in many roles and sectors.",
+      "source": "Before You Reject Me hackathon brief",
+      "is_published": true
+    }
+  }
+]

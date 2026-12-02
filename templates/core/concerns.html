@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Common questions{% endblock %}
+{% block content %}
+<h1>Common questions</h1>
+<p class="lead">Choose a question to see a short answer. You can come back and explore as many as you like.</p>
+{% include "partials/guide.html" with message="Pick whichever question is on your mind. There are no wrong questions here." %}
+<ul class="concern-grid list-unstyled mt-4">
+  {% for concern in concerns %}
+  <li>
+    <a class="concern-card" href="{{ concern.get_absolute_url }}">
+      <h2 class="concern-card__title">{{ concern.question }}</h2>
+      <p class="concern-card__summary">{{ concern.summary }}</p>
+    </a>
+  </li>
+  {% empty %}
+  <li>No questions have been added yet.</li>
+  {% endfor %}
+</ul>
+<div class="mt-4">
+  <a class="btn btn-primary btn-lg" href="{% url 'core:fair_recruitment' %}">I'm ready to continue</a>
+</div>
+{% endblock %}

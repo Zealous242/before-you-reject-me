@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}What happens next?{% endblock %}
+{% block content %}
+<h1>What happens next?</h1>
+{% include "partials/guide.html" with message="Thanks for taking the time. Here's what you can do now." %}
+<ol class="steps-list mt-4">
+  <li><strong>Evaluate the candidate</strong> against the actual job requirements.</li>
+  <li><strong>Consider reasonable adjustments</strong> where they're needed.</li>
+  <li><strong>Ask the candidate</strong> about their individual access requirements, rather than making assumptions.</li>
+  <li><strong>Offer an interview</strong> if the candidate meets the required standard.</li>
+</ol>
+<p class="mt-4">Still have a question? <a href="{% url 'assistant:chat_page' %}">Ask the guide</a>.</p>
+{% endblock %}

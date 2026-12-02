@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Welcome{% endblock %}
+{% block content %}
+<div class="row align-items-center g-4 g-lg-5">
+  <div class="col-lg-7">
+    <p class="eyebrow">Takes about 3 minutes</p>
+    <h1>Welcome to Before You Reject Me</h1>
+    <p class="lead">Thank you for taking a few minutes to learn more about sight loss and inclusive recruitment.</p>
+    <p>We're here to answer some common questions, challenge assumptions and help you make fair recruitment decisions.</p>
+    <p>You can explore our resources or ask our AI assistant any questions you might have.</p>
+    <p class="fw-semibold">Let's get started!</p>
+    <div class="d-flex flex-wrap gap-3 mt-4">
+      <a class="btn btn-primary btn-lg" href="{% url 'core:concerns' %}">Start exploring</a>
+      <a class="btn btn-outline-primary btn-lg" href="{% url 'assistant:chat_page' %}">Ask the guide a question</a>
+    </div>
+  </div>
+  <div class="col-lg-5">
+    {% include "partials/guide.html" %}
+  </div>
+</div>
+{% endblock %}

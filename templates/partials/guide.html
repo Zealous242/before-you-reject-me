@@ -1,0 +1,15 @@
+{% load static %}
+{% comment %}
+  The guide character and their speech bubble.
+  Usage: {% include "partials/guide.html" with message="Some text" %}
+  The speech bubble is real text, so screen readers read it in order.
+{% endcomment %}
+{% if guide %}
+<div class="guide">
+  <img class="guide__image" src="{% static guide.image %}" alt="{{ guide.alt_text }}" width="140" height="140">
+  <div class="guide__bubble">
+    <p class="guide__name">{{ guide.name }} says:</p>
+    <p class="mb-0">{{ message|default:guide.greeting }}</p>
+  </div>
+</div>
+{% endif %}

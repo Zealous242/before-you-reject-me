@@ -1,0 +1,53 @@
+# Before You Reject Me
+
+A short, accessible web experience that helps employers pause, learn and challenge
+their assumptions before rejecting a blind or partially sighted job applicant.
+
+Hackathon prototype built with Django, Bootstrap 5 and vanilla JavaScript.
+
+## Setup (Windows / PowerShell)
+
+```powershell
+python -m venv .venv
+.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+Copy-Item .env.example .env      # then set DJANGO_SECRET_KEY
+python manage.py migrate
+python manage.py loaddata content
+python manage.py runserver 8001
+```
+
+Open http://localhost:8001. Admin: `python manage.py createsuperuser`, then http://localhost:8001/admin/.
+
+## Project layout
+
+| Path | Purpose |
+|---|---|
+| `config/` | Django settings (reads `.env`) and root URLs |
+| `core/` | Employer journey: models for concerns, knowledge snippets, guide characters and candidate links |
+| `core/fixtures/content.json` | Approved educational content (single source of truth, also used by the AI) |
+| `assistant/` | AI chat assistant (Stage 4) |
+| `templates/` | `base.html`, shared `partials/`, page templates |
+| `static/` | `css/styles.css` (blue theme), `js/`, `images/guides/` |
+
+## Pages
+
+| URL | Page |
+|---|---|
+| `/` | Welcome screen with the guide |
+| `/r/<slug>/` | Candidate's shareable link (sets their chosen guide) |
+| `/concerns/` | Common employer questions |
+| `/concerns/<slug>/` | One answer |
+| `/fair-recruitment/` | Fair recruitment reminder |
+| `/next-steps/` | What happens next |
+| `/assistant/` | Ask the guide (AI) |
+
+## Editing content
+
+Edit in Django admin, or edit `core/fixtures/content.json` and re-run
+`python manage.py loaddata content`. Only use facts from approved sources —
+no invented statistics, legal claims or funding amounts.
+
+## Secrets
+
+API keys live only in `.env` (git-ignored). They are never sent to the browser.

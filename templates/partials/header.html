@@ -1,0 +1,32 @@
+{% with url_name=request.resolver_match.url_name %}
+<header class="site-header">
+  <nav class="navbar navbar-expand-md" aria-label="Main">
+    <div class="container">
+      <a class="navbar-brand" href="{% url 'core:home' %}">Before You Reject Me</a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#main-nav"
+              aria-controls="main-nav" aria-expanded="false" aria-label="Show menu">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="main-nav">
+        <ul class="navbar-nav ms-auto">
+          <li class="nav-item">
+            <a class="nav-link" href="{% url 'core:home' %}" {% if url_name == 'home' %}aria-current="page"{% endif %}>Welcome</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="{% url 'core:concerns' %}" {% if url_name == 'concerns' or url_name == 'concern_detail' %}aria-current="page"{% endif %}>Common questions</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="{% url 'core:fair_recruitment' %}" {% if url_name == 'fair_recruitment' %}aria-current="page"{% endif %}>Fair recruitment</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="{% url 'core:next_steps' %}" {% if url_name == 'next_steps' %}aria-current="page"{% endif %}>Next steps</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="{% url 'assistant:chat_page' %}" {% if url_name == 'chat_page' %}aria-current="page"{% endif %}>Ask the guide</a>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+</header>
+{% endwith %}

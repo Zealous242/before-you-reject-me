@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}{{ concern.question }}{% endblock %}
+{% block content %}
+<nav aria-label="Breadcrumb">
+  <ol class="breadcrumb">
+    <li class="breadcrumb-item"><a href="{% url 'core:concerns' %}">Common questions</a></li>
+    <li class="breadcrumb-item active" aria-current="page">{{ concern.question }}</li>
+  </ol>
+</nav>
+<article class="answer-card">
+  <h1>{{ concern.question }}</h1>
+  {% for para in concern.answer_paragraphs %}<p>{{ para }}</p>{% endfor %}
+  {% if concern.detail %}
+  <details class="mt-3">
+    <summary>Read more</summary>
+    {% for para in concern.detail_paragraphs %}<p class="mt-2">{{ para }}</p>{% endfor %}
+  </details>
+  {% endif %}
+</article>
+<div class="d-flex flex-wrap gap-3 mt-4">
+  <a class="btn btn-outline-primary btn-lg" href="{% url 'core:concerns' %}">Back to all questions</a>
+  {% if next_concern %}
+  <a class="btn btn-primary btn-lg" href="{{ next_concern.get_absolute_url }}">Next question: {{ next_concern.question }}</a>
+  {% else %}
+  <a class="btn btn-primary btn-lg" href="{% url 'core:fair_recruitment' %}">Continue</a>
+  {% endif %}
+</div>
+{% endblock %}

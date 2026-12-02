@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Fair recruitment{% endblock %}
+{% block content %}
+<section class="fair-banner" aria-labelledby="fair-heading">
+  <h1 id="fair-heading">Before you decide</h1>
+  <p class="fair-banner__lead">Before making a decision, consider the candidate's skills, qualifications, experience and suitability for the role.</p>
+  <p>Don't let assumptions about sight loss make the decision for you.</p>
+  <p class="mb-0">If the candidate meets the requirements of the role, give them the opportunity to demonstrate their abilities.</p>
+</section>
+<div class="d-flex flex-wrap gap-3 mt-4">
+  <a class="btn btn-outline-primary btn-lg" href="{% url 'core:concerns' %}">Back to questions</a>
+  <a class="btn btn-primary btn-lg" href="{% url 'core:next_steps' %}">What happens next?</a>
+</div>
+{% endblock %}

@@ -1,0 +1,29 @@
+from django.contrib import admin
+
+from .models import CandidateLink, Concern, GuideCharacter, KnowledgeSnippet
+
+
+@admin.register(Concern)
+class ConcernAdmin(admin.ModelAdmin):
+    list_display = ("question", "order", "is_published")
+    list_editable = ("order", "is_published")
+    prepopulated_fields = {"slug": ("question",)}
+
+
+@admin.register(KnowledgeSnippet)
+class KnowledgeSnippetAdmin(admin.ModelAdmin):
+    list_display = ("title", "topic", "is_published")
+    list_filter = ("topic", "is_published")
+    search_fields = ("title", "body")
+
+
+@admin.register(GuideCharacter)
+class GuideCharacterAdmin(admin.ModelAdmin):
+    list_display = ("name", "slug", "is_default", "order")
+    prepopulated_fields = {"slug": ("name",)}
+
+
+@admin.register(CandidateLink)
+class CandidateLinkAdmin(admin.ModelAdmin):
+    list_display = ("slug", "guide", "open_count", "created_at")
+    readonly_fields = ("open_count", "created_at")

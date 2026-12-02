@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-hidden="true">
+  <!-- Olly the Otter: decorative illustration; the <img> alt text describes it. -->
+  <circle cx="100" cy="100" r="96" fill="#cfe0f7"/>
+  <!-- body -->
+  <ellipse cx="100" cy="150" rx="52" ry="40" fill="#8a5a3c"/>
+  <ellipse cx="100" cy="158" rx="32" ry="26" fill="#e9cfb3"/>
+  <!-- waving arm -->
+  <path d="M146 132 q22 -18 18 -44" stroke="#8a5a3c" stroke-width="16" stroke-linecap="round" fill="none"/>
+  <circle cx="164" cy="86" r="10" fill="#8a5a3c"/>
+  <!-- scarf -->
+  <path d="M58 118 q42 20 84 0 l0 14 q-42 20 -84 0z" fill="#1558b0"/>
+  <rect x="120" y="126" width="14" height="30" rx="5" fill="#1558b0"/>
+  <!-- head -->
+  <circle cx="100" cy="80" r="44" fill="#8a5a3c"/>
+  <circle cx="64" cy="48" r="11" fill="#8a5a3c"/>
+  <circle cx="136" cy="48" r="11" fill="#8a5a3c"/>
+  <circle cx="64" cy="48" r="5" fill="#5e3b26"/>
+  <circle cx="136" cy="48" r="5" fill="#5e3b26"/>
+  <ellipse cx="100" cy="96" rx="28" ry="20" fill="#e9cfb3"/>
+  <!-- eyes -->
+  <circle cx="84" cy="74" r="6" fill="#0b2545"/>
+  <circle cx="116" cy="74" r="6" fill="#0b2545"/>
+  <circle cx="86" cy="72" r="2" fill="#fff"/>
+  <circle cx="118" cy="72" r="2" fill="#fff"/>
+  <!-- nose & smile -->
+  <ellipse cx="100" cy="88" rx="8" ry="5.5" fill="#0b2545"/>
+  <path d="M90 100 q10 9 20 0" stroke="#0b2545" stroke-width="3" fill="none" stroke-linecap="round"/>
+  <!-- whiskers -->
+  <path d="M74 94 h-16 M74 100 h-14 M126 94 h16 M126 100 h14" stroke="#5e3b26" stroke-width="2" stroke-linecap="round"/>
+</svg>
