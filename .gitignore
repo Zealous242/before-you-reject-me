@@ -14,3 +14,6 @@ staticfiles/
 .vscode/
 .DS_Store
 Thumbs.db
+
+# Presentation decks (kept out of git)
+presentation/
