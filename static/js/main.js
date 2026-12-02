@@ -12,23 +12,41 @@ document.addEventListener("DOMContentLoaded", () => {
 
   initDisplayOptions();
   initThemeToggle();
+  initAvatarEditor();
+
+  // The account menu toggle is a link styled as a button (so it still works
+  // without JavaScript). Buttons open with Space as well as Enter, so make
+  // Space work here too.
+  document.querySelectorAll('a[role="button"][data-bs-toggle="dropdown"]').forEach((toggle) => {
+    toggle.addEventListener("keydown", (event) => {
+      if (event.key === " ") {
+        event.preventDefault();
+        toggle.click();
+      }
+    });
+  });
 
   // Move focus to a form's error summary so screen readers announce it.
   const errorSummary = document.getElementById("error-summary");
   if (errorSummary) errorSummary.focus();
 
-  // "Show password" toggles: <button data-toggle-password="input-id" aria-pressed="false" hidden>.
-  // Hidden without JavaScript; the label stays the same and aria-pressed
-  // tells screen readers whether the password is currently shown.
+  // Show/hide password eye buttons inside password fields:
+  // <button data-toggle-password="input-id" aria-pressed="false" aria-label="Show password" hidden>.
+  // Hidden without JavaScript. The accessible name stays "Show password" and
+  // aria-pressed tells screen readers whether the password is shown; the CSS
+  // swaps the eye / eye-slash icon from aria-pressed.
   document.querySelectorAll("[data-toggle-password]").forEach((button) => {
     const input = document.getElementById(button.dataset.togglePassword);
     if (!input) return;
+    const setShown = (shown) => {
+      input.type = shown ? "text" : "password";
+      button.setAttribute("aria-pressed", String(shown));
+      button.title = shown ? "Hide password" : "Show password";
+    };
     button.hidden = false;
-    button.addEventListener("click", () => {
-      const show = input.type === "password";
-      input.type = show ? "text" : "password";
-      button.setAttribute("aria-pressed", String(show));
-    });
+    button.addEventListener("click", () => setShown(input.type === "password"));
+    // Always submit as a password field, so browsers don't treat it as plain text
+    input.form?.addEventListener("submit", () => setShown(false));
   });
 
   // "Copy link" buttons: <button data-copy-target="input-id">.
@@ -200,4 +218,64 @@ function initThemeToggle() {
   systemDark.addEventListener?.("change", (event) => {
     if (!saved()) setTheme(event.matches, { save: false, announce: false });
   });
+}
+
+// Profile picture editor (Account settings): a live preview of the chosen
+// picture and colour before saving. Without JavaScript the form still works;
+// the preview just updates after saving.
+function initAvatarEditor() {
+  const editor = document.querySelector("[data-avatar-editor]");
+  if (!editor) return;
+  const preview = editor.querySelector("[data-avatar-preview]");
+  const custom = editor.querySelector("[data-avatar-custom]");
+  const customRadio = editor.querySelector('[data-avatar-colour][value="custom"]');
+
+  // Same rule as the server (accounts/models.py): white or near-black text,
+  // whichever contrasts more with the background.
+  const luminance = (hex) => {
+    const [r, g, b] = [1, 3, 5].map((i) => {
+      const c = parseInt(hex.slice(i, i + 2), 16) / 255;
+      return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+    });
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  };
+  const contrast = (a, b) => {
+    const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+    return (hi + 0.05) / (lo + 0.05);
+  };
+  const textFor = (bg) => (contrast(bg, "#ffffff") >= contrast(bg, "#0b1626") ? "#ffffff" : "#0b1626");
+
+  function chosenColour() {
+    const radio = editor.querySelector("[data-avatar-colour]:checked");
+    if (!radio) return null;
+    const value = radio.value === "custom" ? custom.value : radio.value;
+    return /^#[0-9a-f]{6}$/i.test(value) ? value.toLowerCase() : null;
+  }
+
+  function paintColour() {
+    const bg = chosenColour();
+    if (!bg) return;
+    editor.querySelectorAll(".avatar").forEach((avatar) => {
+      avatar.style.setProperty("--avatar-bg", bg);
+      avatar.style.setProperty("--avatar-fg", textFor(bg));
+    });
+  }
+
+  function paintPicture() {
+    const radio = editor.querySelector("[data-avatar-choice]:checked");
+    if (!radio) return;
+    const option = editor.querySelector(`label[for="${radio.id}"] .avatar`);
+    if (option) preview.replaceChildren(option.cloneNode(true));
+    preview.querySelector(".avatar").classList.replace("avatar--md", "avatar--xl");
+  }
+
+  editor.querySelectorAll("[data-avatar-choice]").forEach((r) => r.addEventListener("change", paintPicture));
+  editor.querySelectorAll("[data-avatar-colour]").forEach((r) => r.addEventListener("change", paintColour));
+  // Picking a custom colour selects "Custom colour" for you
+  custom?.addEventListener("input", () => {
+    if (customRadio) customRadio.checked = true;
+    paintColour();
+  });
+  paintPicture();
+  paintColour();
 }

@@ -2,14 +2,25 @@
 {% comment %}
   One accessible form field: label, optional hint, error, input.
   Usage: {% include "partials/form_field.html" with field=form.email %}
-         add password_toggle=True for a "Show password" button.
+         add password_toggle=True for a show/hide password eye button.
+
+  The eye button sits inside the box. Screen readers hear "Show password,
+  toggle button, not pressed / pressed"; the eye icons themselves are hidden
+  from them. It needs JavaScript, so it stays hidden without it (main.js).
 {% endcomment %}
 <div class="form-field{% if field.errors %} has-error{% endif %}">
   <label class="form-label" for="{{ field.auto_id }}">{{ field.label }}</label>
   {% if field.help_text %}<p class="form-hint" id="{{ field.auto_id }}-hint">{{ field.help_text }}</p>{% endif %}
   {% if field.errors %}<p class="field-error" id="{{ field.auto_id }}-error"><span class="visually-hidden">Error: </span>{{ field.errors.0 }}</p>{% endif %}
-  {{ field|accessible }}
   {% if password_toggle %}
-  <button type="button" class="btn btn-sm btn-outline-primary mt-2" data-toggle-password="{{ field.auto_id }}" aria-pressed="false" hidden>Show password</button>
+  <div class="password-field">
+    {{ field|accessible }}
+    <button type="button" class="password-toggle" data-toggle-password="{{ field.auto_id }}" aria-pressed="false" aria-label="Show password" title="Show password" hidden>
+      <span class="password-toggle__show">{% include "icons/eye.svg" %}</span>
+      <span class="password-toggle__hide">{% include "icons/eye-slash.svg" %}</span>
+    </button>
+  </div>
+  {% else %}
+  {{ field|accessible }}
   {% endif %}
 </div>

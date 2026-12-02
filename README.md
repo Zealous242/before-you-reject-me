@@ -11,7 +11,7 @@ Hackathon prototype built with Django, Bootstrap 5 and vanilla JavaScript.
 |---|---|---|---|---|---|
 | **Employer / recruiter** | The person a job seeker sends their link to. Often busy, nervous or unfamiliar with sight loss. | **No**, never | Follow the guided journey, read answers to common concerns, watch the "people at work" films, ask the AI guide by typing or voice (20 questions per 10 minutes), see next steps | See any job seeker's details or account; change any content | `/r/<slug>/`, `/`, `/concerns/`, `/fair-recruitment/`, `/next-steps/`, `/assistant/` |
 | **Job seeker (no account)** | A blind or partially sighted candidate who wants a link to share, without signing up | No | Choose a guide and create a shareable link; preview what the employer sees; use everything an employer can | Find their links again later (they aren't saved anywhere for them); delete a link | `/create-link/` |
-| **Job seeker (with account)** | A candidate who has registered with an email address and password | Yes (email + password only) | Everything above, plus: links they create are saved to "Your links", where they can copy, preview and delete them; delete their account and all its links | See whether an employer opened a link (employers should choose whether the candidate is told); see other people's links; use the admin | `/accounts/register/`, `/accounts/sign-in/`, `/accounts/my-links/`, `/accounts/delete/` |
+| **Job seeker (with account)** | A candidate who has registered with an email address and password | Yes (email + password only) | Everything above, plus: links they create are saved to "Your links", where they can copy, preview and delete them; choose a profile picture (a letter, an icon or their own photo) and its background colour; change their email address and password; delete their account and all its links | See whether an employer opened a link (employers should choose whether the candidate is told); see other people's links; use the admin | `/accounts/register/`, `/accounts/sign-in/`, `/accounts/my-links/`, `/accounts/settings/`, `/accounts/delete/` |
 | **Administrator** | A team member managing the prototype, created with `python manage.py createsuperuser` | Yes (superuser) | Use the Django admin to edit concerns, knowledge snippets, resources and guides (which also changes what the AI guide knows), and view or remove candidate links and user accounts | — | `/admin/` |
 
 ## Getting started
@@ -171,6 +171,8 @@ The steps are the same, except:
 | `/accounts/sign-out/` | Sign out (POST only, from the header button) | Required |
 | `/accounts/my-links/` | Your links: copy, preview, delete | Required |
 | `/accounts/my-links/<slug>/delete/` | Confirm deleting one of your links | Required (owner only) |
+| `/accounts/settings/` | Account settings: profile picture (letter, icon or photo, with a background colour), email address, password, sign out | Required |
+| `/accounts/settings/photo.webp` | Your uploaded profile photo (stored in the database, only ever shown to you) | Required (own photo only) |
 | `/accounts/delete/` | Delete your account and links (password confirmation) | Required |
 
 ### Behind the scenes

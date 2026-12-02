@@ -1,3 +1,4 @@
+{% load account_tags %}
 {% with url_name=request.resolver_match.url_name %}
 <header class="site-header">
   <nav class="navbar navbar-expand-xl" aria-label="Main">
@@ -32,14 +33,39 @@
             <button type="button" class="nav-link nav-button" data-display-toggle aria-haspopup="dialog" aria-controls="display-panel" hidden>Display</button>
           </li>
           {% if user.is_authenticated %}
-          <li class="nav-item">
-            <a class="nav-link" href="{% url 'accounts:my_links' %}" {% if url_name == 'my_links' %}aria-current="page"{% endif %}>Your links</a>
-          </li>
-          <li class="nav-item">
-            <form method="post" action="{% url 'accounts:logout' %}" class="nav-signout">
-              {% csrf_token %}
-              <button type="submit" class="nav-link">Sign out</button>
-            </form>
+          {% comment %}
+            Account menu (Bootstrap dropdown). The toggle is a link to Account
+            settings, so without JavaScript it still leads somewhere useful
+            (that page has Sign out too). Its accessible name starts with the
+            visible username: "jobseeker1, account menu".
+          {% endcomment %}
+          {% avatar_profile user as profile %}
+          <li class="nav-item dropdown account-menu">
+            <a class="nav-link dropdown-toggle account-menu__toggle" href="{% url 'accounts:settings' %}" role="button"
+               id="account-menu-button" data-bs-toggle="dropdown" aria-expanded="false">
+              {% user_avatar user "sm" profile=profile %}
+              <span class="account-menu__name">{{ user.email|email_name }}</span><span class="visually-hidden">, account menu</span>
+            </a>
+            <ul class="dropdown-menu dropdown-menu-end account-menu__list" aria-labelledby="account-menu-button">
+              <li class="account-menu__who">
+                {% user_avatar user "md" profile=profile %}
+                <span class="account-menu__who-text">
+                  <span class="account-menu__who-label">Signed in as</span>
+                  <span class="account-menu__who-email">{{ user.email }}</span>
+                </span>
+              </li>
+              <li><hr class="dropdown-divider"></li>
+              <li><a class="dropdown-item" href="{% url 'accounts:my_links' %}" {% if url_name == 'my_links' %}aria-current="page"{% endif %}>{% include "icons/link.svg" %}Your links</a></li>
+              <li><a class="dropdown-item" href="{% url 'accounts:settings' %}" {% if url_name == 'settings' %}aria-current="page"{% endif %}>{% include "icons/gear.svg" %}Account settings</a></li>
+              <li><a class="dropdown-item" href="{% url 'accounts:settings' %}#avatar-heading">{% include "icons/camera.svg" %}Change profile picture</a></li>
+              <li><hr class="dropdown-divider"></li>
+              <li>
+                <form method="post" action="{% url 'accounts:logout' %}">
+                  {% csrf_token %}
+                  <button type="submit" class="dropdown-item">{% include "icons/sign-out.svg" %}Sign out</button>
+                </form>
+              </li>
+            </ul>
           </li>
           {% else %}
           <li class="nav-item">

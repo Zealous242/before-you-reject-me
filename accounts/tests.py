@@ -1,3 +1,4 @@
+import re
 from django.contrib.auth import get_user_model
 from django.core.cache import cache
 from django.test import TestCase
@@ -250,3 +251,272 @@ class CreateTestUsersCommandTests(TestCase):
                 with self.assertRaisesMessage(CommandError, message):
                     self.run_command()
         self.assertFalse(User.objects.exists())
+
+
+class PasswordEyeToggleTests(AccountTestCase):
+    """Show/hide password eye button inside password fields."""
+
+    def eye_buttons(self, html):
+        return re.findall(r'<button type="button" class="password-toggle"[^>]*>', html)
+
+    def test_sign_in_and_register_have_eye_button_per_password_field(self):
+        cases = [(reverse("accounts:login"), ["id_password"]), (reverse("accounts:register"), ["id_password1", "id_password2"])]
+        for url, field_ids in cases:
+            with self.subTest(url=url):
+                html = self.client.get(url).content.decode()
+                buttons = self.eye_buttons(html)
+                self.assertEqual(len(buttons), len(field_ids))
+                for button, field_id in zip(buttons, field_ids):
+                    self.assertIn(f'data-toggle-password="{field_id}"', button)
+                    self.assertIn('aria-pressed="false"', button)
+                    self.assertIn('aria-label="Show password"', button)
+                    self.assertIn(" hidden", button)  # shown by JavaScript only
+
+    def test_eye_icons_are_font_awesome_and_hidden_from_screen_readers(self):
+        html = self.client.get(reverse("accounts:login")).content.decode()
+        start = html.index('class="password-toggle"')
+        button = html[start:html.index("</button>", start)]
+        self.assertEqual(button.count('aria-hidden="true" focusable="false"'), 2)  # eye and eye-slash
+        self.assertIn('class="password-toggle__show"', button)
+        self.assertIn('class="password-toggle__hide"', button)
+
+    def test_password_field_wrapped_with_button_inside(self):
+        html = self.client.get(reverse("accounts:login")).content.decode()
+        self.assertRegex(html, r'<div class="password-field">\s*<input type="password"[^>]*id="id_password"')
+
+    def test_email_field_has_no_eye_button(self):
+        html = self.client.get(reverse("accounts:login")).content.decode()
+        self.assertNotIn('data-toggle-password="id_username"', html)
+
+
+class AccountMenuTests(AccountTestCase):
+    def test_signed_out_shows_sign_in_not_menu(self):
+        html = self.client.get(reverse("core:home")).content.decode()
+        self.assertIn(">Sign in</a>", html)
+        self.assertNotIn("account-menu__toggle", html)
+
+    def test_signed_in_shows_username_menu(self):
+        self.client.force_login(self.make_user("jobseeker9@example.com"))
+        html = self.client.get(reverse("core:home")).content.decode()
+        self.assertIn('<span class="account-menu__name">jobseeker9</span><span class="visually-hidden">, account menu</span>', html)
+        self.assertIn('data-bs-toggle="dropdown" aria-expanded="false"', html)
+        self.assertIn('<span class="account-menu__who-email">jobseeker9@example.com</span>', html)
+        for text in ["Your links", "Account settings", "Sign out"]:
+            self.assertIn(text, html)
+        # Without JavaScript the toggle still goes to the settings page
+        self.assertRegex(html, r'class="nav-link dropdown-toggle account-menu__toggle" href="/accounts/settings/"')
+        # Sign out stays a POST form
+        self.assertRegex(html, r'<form method="post" action="/accounts/sign-out/">')
+
+    def test_email_name_filter(self):
+        from accounts.templatetags.account_tags import email_name
+
+        self.assertEqual(email_name("sam.jones@example.com"), "sam.jones")
+        self.assertEqual(email_name(""), "")
+        self.assertEqual(email_name(None), "")
+
+
+class AccountSettingsTests(AccountTestCase):
+    def setUp(self):
+        super().setUp()
+        self.user = self.make_user()
+        self.client.force_login(self.user)
+        self.url = reverse("accounts:settings")
+
+    def test_requires_sign_in(self):
+        self.client.logout()
+        self.assertRedirects(self.client.get(self.url), f"{reverse('accounts:login')}?next={self.url}")
+
+    def test_page_shows_all_sections(self):
+        html = self.client.get(self.url).content.decode()
+        for text in ["Account settings", "Email address", "Password", "Delete your account", "Sign out"]:
+            self.assertIn(text, html)
+        self.assertEqual(html.count('class="password-toggle"'), 4)  # every password box has the eye
+
+    def test_change_email(self):
+        response = self.client.post(self.url, {"action": "email", "new_email": "New.Address@Example.com", "current_password": PASSWORD})
+        self.assertRedirects(response, self.url, fetch_redirect_response=False)
+        self.user.refresh_from_db()
+        self.assertEqual((self.user.username, self.user.email), ("new.address@example.com", "new.address@example.com"))
+        self.client.logout()
+        signed_in = self.client.post(reverse("accounts:login"), {"username": "new.address@example.com", "password": PASSWORD})
+        self.assertRedirects(signed_in, reverse("accounts:my_links"))
+
+    def test_change_email_errors(self):
+        self.make_user("taken@example.com")
+        cases = [
+            ({"new_email": "fresh@example.com", "current_password": "wrong"}, "That password is incorrect"),
+            ({"new_email": "TAKEN@example.com", "current_password": PASSWORD}, "already exists"),
+            ({"new_email": "sam@example.com", "current_password": PASSWORD}, "already your email address"),
+            ({"new_email": "not-an-email", "current_password": PASSWORD}, "right format"),
+        ]
+        for data, message in cases:
+            with self.subTest(message=message):
+                response = self.client.post(self.url, {"action": "email", **data})
+                self.assertContains(response, message)
+        self.user.refresh_from_db()
+        self.assertEqual(self.user.email, "sam@example.com")
+
+    def test_change_password_keeps_you_signed_in(self):
+        response = self.client.post(self.url, {"action": "password", "old_password": PASSWORD,
+                                                "new_password1": "green-hedgehog-guide-77", "new_password2": "green-hedgehog-guide-77"})
+        self.assertRedirects(response, self.url, fetch_redirect_response=False)
+        self.assertEqual(self.client.get(self.url).status_code, 200)  # still signed in
+        self.user.refresh_from_db()
+        self.assertTrue(self.user.check_password("green-hedgehog-guide-77"))
+
+    def test_change_password_errors(self):
+        cases = [
+            ({"old_password": "wrong", "new_password1": "green-hedgehog-guide-77", "new_password2": "green-hedgehog-guide-77"}, "That password is incorrect"),
+            ({"old_password": PASSWORD, "new_password1": "green-hedgehog-guide-77", "new_password2": "different-one-99"}, "There is a problem"),
+            ({"old_password": PASSWORD, "new_password1": "short", "new_password2": "short"}, "There is a problem"),
+        ]
+        for data, message in cases:
+            with self.subTest(data=data["new_password1"]):
+                self.assertContains(self.client.post(self.url, {"action": "password", **data}), message)
+        self.user.refresh_from_db()
+        self.assertTrue(self.user.check_password(PASSWORD))
+
+
+def make_image(fmt="PNG", size=(400, 300), colour=(200, 30, 30)):
+    import io
+
+    from django.core.files.uploadedfile import SimpleUploadedFile
+    from PIL import Image
+
+    buffer = io.BytesIO()
+    Image.new("RGB", size, colour).save(buffer, fmt)
+    return SimpleUploadedFile(f"me.{fmt.lower()}", buffer.getvalue(), content_type=f"image/{fmt.lower()}")
+
+
+class ProfilePictureTests(AccountTestCase):
+    def setUp(self):
+        super().setUp()
+        self.user = self.make_user("jobseeker9@example.com")
+        self.client.force_login(self.user)
+        self.url = reverse("accounts:settings")
+
+    def profile(self):
+        from accounts.models import Profile
+
+        return Profile.objects.get(user=self.user)
+
+    def save_avatar(self, **data):
+        return self.client.post(self.url, {"action": "avatar", **data})
+
+    def test_default_is_first_letter_on_blue_without_saving(self):
+        from accounts.models import Profile
+
+        html = self.client.get(reverse("core:home")).content.decode()
+        self.assertIn('<span class="avatar__initial">J</span>', html)
+        self.assertIn("--avatar-bg: #1558b0; --avatar-fg: #ffffff", html)
+        self.assertRegex(html, r'<span class="avatar avatar--sm"[^>]*aria-hidden="true"')  # decorative
+        self.assertFalse(Profile.objects.exists())  # viewing pages never writes
+
+    def test_menu_links_to_profile_picture(self):
+        html = self.client.get(reverse("core:home")).content.decode()
+        self.assertIn('href="/accounts/settings/#avatar-heading"', html)
+        self.assertIn("Change profile picture", html)
+
+    def test_settings_shows_choices_and_preview(self):
+        html = self.client.get(self.url).content.decode()
+        self.assertIn('id="avatar-heading"', html)
+        self.assertIn("Letter J", html)
+        for name in ["Cat", "Dog", "Rocket", "Blue", "Yellow", "Custom colour", "Preview", "Upload a photo"]:
+            self.assertIn(name, html)
+        self.assertNotRegex(html, r'name="avatar" value="photo"')  # no photo uploaded yet
+        self.assertNotIn("Remove your photo", html)
+
+    def test_choose_icon_and_preset_colour(self):
+        response = self.save_avatar(avatar="cat", colour="#0f766e")
+        self.assertRedirects(response, self.url, fetch_redirect_response=False)
+        self.assertEqual((self.profile().avatar, self.profile().avatar_colour), ("cat", "#0f766e"))
+        html = self.client.get(reverse("core:home")).content.decode()
+        self.assertIn('data-avatar-style="cat"', html)
+        self.assertIn("--avatar-bg: #0f766e; --avatar-fg: #ffffff", html)
+
+    def test_light_colours_get_dark_text(self):
+        self.save_avatar(avatar="initial", colour="#fde68a")
+        html = self.client.get(reverse("core:home")).content.decode()
+        self.assertIn("--avatar-bg: #fde68a; --avatar-fg: #0b1626", html)
+
+    def test_custom_colour(self):
+        self.save_avatar(avatar="star", colour="custom", custom_colour="#FF00AA")
+        self.assertEqual(self.profile().avatar_colour, "#ff00aa")
+        html = self.client.get(self.url).content.decode()
+        self.assertRegex(html, r'value="custom"\s+id="[^"]+"\s+checked')
+
+    def test_invalid_choices_are_rejected(self):
+        cases = [
+            ({"avatar": "photo", "colour": "#1558b0"}, "Choose one of the pictures shown"),  # no photo yet
+            ({"avatar": "cat", "colour": "#123456"}, "Choose one of the colours shown"),
+            ({"avatar": "cat", "colour": "custom", "custom_colour": "red; background:url(x)"}, "Choose your custom colour"),
+            ({"colour": "#1558b0"}, "Choose a picture"),
+        ]
+        for data, message in cases:
+            with self.subTest(message=message):
+                response = self.save_avatar(**data)
+                self.assertContains(response, message)
+                self.assertContains(response, "There is a problem")
+
+    def test_every_preset_colour_is_readable(self):
+        from accounts.models import AVATAR_COLOURS, contrast_ratio, text_colour_for
+
+        for colour, name in AVATAR_COLOURS:
+            with self.subTest(name=name):
+                self.assertGreaterEqual(contrast_ratio(colour, text_colour_for(colour)), 5)
+
+    def test_upload_photo_is_cropped_and_only_shown_to_owner(self):
+        from PIL import Image
+        import io
+
+        response = self.client.post(self.url, {"action": "photo", "photo": make_image("JPEG")})
+        self.assertRedirects(response, self.url, fetch_redirect_response=False)
+        profile = self.profile()
+        self.assertEqual(profile.avatar, "photo")
+        with Image.open(io.BytesIO(bytes(profile.photo))) as image:
+            self.assertEqual((image.format, image.size), ("WEBP", (256, 256)))
+
+        html = self.client.get(reverse("core:home")).content.decode()
+        self.assertRegex(html, r'<img class="avatar__photo" src="/accounts/settings/photo\.webp\?v=\d+" alt=""')
+        photo = self.client.get(reverse("accounts:avatar_photo"))
+        self.assertEqual((photo.status_code, photo["Content-Type"]), (200, "image/webp"))
+        self.assertIn("private", photo["Cache-Control"])
+
+        # Someone else signed in gets their own (none), never this one
+        self.client.force_login(self.make_user("other@example.com"))
+        self.assertEqual(self.client.get(reverse("accounts:avatar_photo")).status_code, 404)
+        self.client.logout()
+        self.assertEqual(self.client.get(reverse("accounts:avatar_photo")).status_code, 302)
+
+    def test_bad_uploads(self):
+        from django.core.files.uploadedfile import SimpleUploadedFile
+
+        from accounts import forms as account_forms
+
+        not_image = SimpleUploadedFile("me.png", b"definitely not a picture", content_type="image/png")
+        self.assertContains(self.client.post(self.url, {"action": "photo", "photo": not_image}), "isn&#x27;t a photo we can use")
+        self.assertContains(self.client.post(self.url, {"action": "photo"}), "Choose a photo to upload")
+        original = account_forms.PHOTO_MAX_BYTES
+        account_forms.PHOTO_MAX_BYTES = 100
+        try:
+            self.assertContains(self.client.post(self.url, {"action": "photo", "photo": make_image()}), "too big")
+        finally:
+            account_forms.PHOTO_MAX_BYTES = original
+
+    def test_remove_photo_goes_back_to_letter(self):
+        self.client.post(self.url, {"action": "photo", "photo": make_image()})
+        html = self.client.get(self.url).content.decode()
+        self.assertRegex(html, r'name="avatar" value="photo"')
+        self.assertIn("Remove your photo", html)
+        self.client.post(self.url, {"action": "remove_photo"})
+        profile = self.profile()
+        self.assertEqual((profile.avatar, profile.has_photo), ("initial", False))
+        self.assertEqual(self.client.get(reverse("accounts:avatar_photo")).status_code, 404)
+
+    def test_deleting_account_deletes_profile(self):
+        from accounts.models import Profile
+
+        self.save_avatar(avatar="dog", colour="#b91c1c")
+        self.client.post(reverse("accounts:delete_account"), {"password": PASSWORD})
+        self.assertFalse(Profile.objects.exists())

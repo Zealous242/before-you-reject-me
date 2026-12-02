@@ -1,0 +1,9 @@
+{% comment %}
+  A profile picture (see the user_avatar tag in account_tags.py). Decorative:
+  hidden from screen readers because the name or a label is always beside it.
+  Colours come from the --avatar-bg and --avatar-fg custom properties so the
+  settings page can preview changes live.
+{% endcomment %}
+<span class="avatar avatar--{{ size }}{% if photo_url %} avatar--photo{% endif %}" style="--avatar-bg: {{ background }}; --avatar-fg: {{ text_colour }}" aria-hidden="true" data-avatar-style="{{ style }}">
+  {% if photo_url %}<img class="avatar__photo" src="{{ photo_url }}" alt="" width="256" height="256">{% elif style == "initial" %}<span class="avatar__initial">{{ initial }}</span>{% else %}{% include icon %}{% endif %}
+</span>

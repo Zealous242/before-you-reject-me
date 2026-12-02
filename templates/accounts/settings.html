@@ -1,0 +1,143 @@
+{% extends "base.html" %}
+{% load account_tags %}
+{% block title %}{% if avatar_form.errors or photo_form.errors or email_form.errors or password_form.errors %}Error: {% endif %}Account settings{% endblock %}
+{% block content %}
+<div class="narrow">
+  <h1>Account settings</h1>
+  <p class="lead">Signed in as <strong>{{ user.email }}</strong>.</p>
+
+  <section class="settings-section" aria-labelledby="avatar-heading">
+    <h2 id="avatar-heading" class="h4">Profile picture</h2>
+    <p>Your profile picture appears next to your username at the top of each page while you're signed in. Only you can see it: employers never do.</p>
+
+    <div class="avatar-editor" data-avatar-editor>
+      <div class="avatar-editor__preview">
+        <span data-avatar-preview>{% user_avatar user "xl" profile=profile %}</span>
+        <p class="avatar-editor__preview-label">Preview</p>
+      </div>
+
+      <div class="avatar-editor__controls">
+        {% include "partials/form_errors.html" with form=avatar_form %}
+        <form method="post" novalidate>
+          {% csrf_token %}
+          <input type="hidden" name="action" value="avatar">
+
+          {% with field=avatar_form.avatar %}
+          <fieldset class="avatar-choices{% if field.errors %} has-error{% endif %}" {% if field.errors %}aria-describedby="{{ field.auto_id }}-error"{% endif %}>
+            <legend class="h5">{{ field.label }}</legend>
+            {% if field.errors %}<p class="field-error" id="{{ field.auto_id }}-error"><span class="visually-hidden">Error: </span>{{ field.errors.0 }}</p>{% endif %}
+            <div class="avatar-choices__grid avatar-choices__grid--pictures">
+              {% for value, label in field.field.choices %}
+              <div class="avatar-option">
+                <input class="avatar-option__input" type="radio" name="{{ field.html_name }}" value="{{ value }}"
+                       id="{% if forloop.first %}{{ field.auto_id }}{% else %}{{ field.auto_id }}_{{ forloop.counter0 }}{% endif %}"
+                       {% if field.value == value %}checked{% endif %} data-avatar-choice>
+                <label class="avatar-option__label" for="{% if forloop.first %}{{ field.auto_id }}{% else %}{{ field.auto_id }}_{{ forloop.counter0 }}{% endif %}">
+                  {% user_avatar user "md" profile=profile style=value %}
+                  <span class="avatar-option__name">{% if value == "initial" %}Letter {{ user|avatar_initial }}{% else %}{{ label }}{% endif %}</span>
+                </label>
+              </div>
+              {% endfor %}
+            </div>
+          </fieldset>
+          {% endwith %}
+
+          {% with field=avatar_form.colour %}
+          <fieldset class="avatar-choices{% if field.errors %} has-error{% endif %}" aria-describedby="colour-hint{% if field.errors %} {{ field.auto_id }}-error{% endif %}">
+            <legend class="h5">{{ field.label }}</legend>
+            <p class="form-hint" id="colour-hint">Used behind your letter or picture. The letter or picture turns white or dark, whichever is easier to see.</p>
+            {% if field.errors %}<p class="field-error" id="{{ field.auto_id }}-error"><span class="visually-hidden">Error: </span>{{ field.errors.0 }}</p>{% endif %}
+            <div class="avatar-choices__grid">
+              {% for value, label in field.field.choices %}
+              <div class="avatar-option">
+                <input class="avatar-option__input" type="radio" name="{{ field.html_name }}" value="{{ value }}"
+                       id="{% if forloop.first %}{{ field.auto_id }}{% else %}{{ field.auto_id }}_{{ forloop.counter0 }}{% endif %}"
+                       {% if field.value == value %}checked{% endif %} data-avatar-colour>
+                <label class="avatar-option__label avatar-option__label--colour" for="{% if forloop.first %}{{ field.auto_id }}{% else %}{{ field.auto_id }}_{{ forloop.counter0 }}{% endif %}">
+                  <span class="avatar-swatch{% if value == 'custom' %} avatar-swatch--custom{% endif %}" {% if value != "custom" %}style="background: {{ value }}"{% endif %} aria-hidden="true"></span>
+                  <span class="avatar-option__name">{{ label }}</span>
+                </label>
+              </div>
+              {% endfor %}
+            </div>
+            {% with custom=avatar_form.custom_colour %}
+            <div class="form-field avatar-custom{% if custom.errors %} has-error{% endif %}">
+              <label class="form-label" for="{{ custom.auto_id }}">{{ custom.label }}</label>
+              <p class="form-hint" id="{{ custom.auto_id }}-hint">Choose “Custom colour” above, then pick any colour here.</p>
+              {% if custom.errors %}<p class="field-error" id="{{ custom.auto_id }}-error"><span class="visually-hidden">Error: </span>{{ custom.errors.0 }}</p>{% endif %}
+              <input type="color" class="avatar-custom__input" name="{{ custom.html_name }}" id="{{ custom.auto_id }}"
+                     value="{{ custom.value|default:profile.colour }}" aria-describedby="{{ custom.auto_id }}-hint{% if custom.errors %} {{ custom.auto_id }}-error{% endif %}"
+                     {% if custom.errors %}aria-invalid="true"{% endif %} data-avatar-custom>
+            </div>
+            {% endwith %}
+          </fieldset>
+          {% endwith %}
+
+          <button type="submit" class="btn btn-primary">Save profile picture</button>
+        </form>
+
+        <h3 class="h5 mt-4">Use a photo instead</h3>
+        {% include "partials/form_errors.html" with form=photo_form %}
+        <form method="post" enctype="multipart/form-data" class="account-form" novalidate>
+          {% csrf_token %}
+          <input type="hidden" name="action" value="photo">
+          {% include "partials/form_field.html" with field=photo_form.photo %}
+          <button type="submit" class="btn btn-primary">Upload photo</button>
+        </form>
+        {% if profile.has_photo %}
+        <form method="post" class="mt-3">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="remove_photo">
+          <button type="submit" class="btn btn-outline-primary">Remove your photo</button>
+        </form>
+        {% endif %}
+      </div>
+    </div>
+  </section>
+
+  <section class="settings-section" aria-labelledby="email-heading">
+    <h2 id="email-heading" class="h4">Email address</h2>
+    <p>You use your email address to sign in. To change it, enter the new address and your current password.</p>
+    {% include "partials/form_errors.html" with form=email_form %}
+    <form method="post" class="account-form" novalidate>
+      {% csrf_token %}
+      <input type="hidden" name="action" value="email">
+      {% include "partials/form_field.html" with field=email_form.new_email %}
+      {% include "partials/form_field.html" with field=email_form.current_password password_toggle=True %}
+      <button type="submit" class="btn btn-primary">Update email address</button>
+    </form>
+  </section>
+
+  <section class="settings-section" aria-labelledby="password-heading">
+    <h2 id="password-heading" class="h4">Password</h2>
+    {% include "partials/form_errors.html" with form=password_form %}
+    <form method="post" class="account-form" novalidate>
+      {% csrf_token %}
+      <input type="hidden" name="action" value="password">
+      {% include "partials/form_field.html" with field=password_form.old_password password_toggle=True %}
+      {% include "partials/form_field.html" with field=password_form.new_password1 password_toggle=True %}
+      {% include "partials/form_field.html" with field=password_form.new_password2 password_toggle=True %}
+      <button type="submit" class="btn btn-primary">Change password</button>
+    </form>
+  </section>
+
+  <section class="settings-section" aria-labelledby="links-heading">
+    <h2 id="links-heading" class="h4">Your links</h2>
+    <p class="mb-0"><a href="{% url 'accounts:my_links' %}">See and manage your links</a></p>
+  </section>
+
+  <section class="settings-section" aria-labelledby="signout-heading">
+    <h2 id="signout-heading" class="h4">Sign out</h2>
+    <form method="post" action="{% url 'accounts:logout' %}">
+      {% csrf_token %}
+      <button type="submit" class="btn btn-outline-primary">Sign out</button>
+    </form>
+  </section>
+
+  <section class="settings-section settings-section--danger" aria-labelledby="delete-heading">
+    <h2 id="delete-heading" class="h4">Delete your account</h2>
+    <p>This permanently deletes your account and all your links.</p>
+    <a class="btn btn-danger" href="{% url 'accounts:delete_account' %}">Delete account</a>
+  </section>
+</div>
+{% endblock %}

@@ -1112,3 +1112,199 @@ body:has(.theme-toggle) .site-footer .container { padding-left: 6.5rem; }
 /* Shortcut switched off in Display options: don't advertise it */
 html.shortcut-off .theme-toggle__key { display: none; }
 html.shortcut-off .theme-toggle { padding: 0; width: 3.25rem; justify-content: center; }
+
+/* --- Show/hide password: eye button inside the password box ---------------- */
+.password-field { position: relative; }
+/* Room on the right so typed characters never sit under the eye */
+.password-field .form-control { padding-right: 3.5rem; }
+/* Edge adds its own reveal eye; hide it so there's only one */
+.password-field input::-ms-reveal,
+.password-field input::-ms-clear { display: none; }
+.password-toggle {
+  position: absolute;
+  top: 50%;
+  right: 0.25rem;
+  transform: translateY(-50%);
+  display: grid;
+  place-items: center;
+  width: 2.75rem;   /* 44px: comfortable touch target */
+  height: 2.75rem;
+  padding: 0;
+  border: 0;
+  border-radius: 0.5rem;
+  background: transparent;
+  color: var(--byrm-navy);
+  font-size: 1.25rem;
+}
+.password-toggle:hover { background: var(--byrm-blue-pale); color: var(--byrm-blue-dark); }
+.password-toggle .icon { width: 1em; height: 1em; }
+.password-toggle__hide { display: none; }
+.password-toggle[aria-pressed="true"] .password-toggle__show { display: none; }
+.password-toggle[aria-pressed="true"] .password-toggle__hide { display: block; }
+@media (forced-colors: active) {
+  .password-toggle { color: ButtonText; }
+}
+
+/* ==========================================================================
+   Account menu (username + icon, right of the navbar)
+   ========================================================================== */
+.account-menu__toggle { display: inline-flex; align-items: center; gap: 0.45rem; }
+.account-menu__name {
+  max-width: 12rem;           /* long usernames end with "…"; the menu shows the full email */
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 600;
+}
+.account-menu__list {
+  --bs-dropdown-bg: var(--byrm-white);
+  --bs-dropdown-color: var(--byrm-navy);
+  --bs-dropdown-border-color: var(--byrm-blue-soft);
+  --bs-dropdown-border-width: 2px;
+  --bs-dropdown-border-radius: 0.75rem;
+  --bs-dropdown-link-color: var(--byrm-navy);
+  --bs-dropdown-link-hover-color: var(--byrm-navy);
+  --bs-dropdown-link-hover-bg: var(--byrm-blue-pale);
+  --bs-dropdown-link-active-color: var(--byrm-on-accent);
+  --bs-dropdown-link-active-bg: var(--byrm-blue);
+  --bs-dropdown-divider-bg: var(--byrm-blue-soft);
+  --bs-dropdown-item-padding-y: 0.6rem;
+  --bs-dropdown-item-padding-x: 1rem;
+  --bs-dropdown-font-size: 1rem;
+  min-width: 15rem;
+  box-shadow: 0 10px 30px rgba(11, 37, 69, 0.2);
+}
+.account-menu__list .dropdown-item { display: flex; align-items: center; gap: 0.65rem; font-weight: 500; }
+.account-menu__list .dropdown-item .icon { width: 1.1em; height: 1.1em; flex: 0 0 auto; }
+.account-menu__list .dropdown-item[aria-current="page"] { font-weight: 700; text-decoration: underline; text-underline-offset: 0.2em; }
+.account-menu__list form { margin: 0; }
+.account-menu__who { display: flex; align-items: center; gap: 0.75rem; padding: 0.5rem 1rem 0.25rem; }
+.account-menu__who-text { min-width: 0; }
+.account-menu__who-label { display: block; font-size: 0.9rem; }
+.account-menu__who-email { display: block; font-weight: 700; word-break: break-all; }
+/* Inside the collapsed (phone/large text) menu the list sits in the page flow */
+@media (max-width: 1199.98px) {
+  .account-menu__list { margin: 0.25rem 0 0.75rem; }
+}
+html:is(.text-large, .text-largest) .account-menu__list { margin: 0.25rem 0 0.75rem; }
+@media (forced-colors: active) {
+  .account-menu__list { border: 2px solid CanvasText; }
+}
+
+/* --- Account settings page ------------------------------------------------- */
+.settings-section {
+  background: var(--byrm-white);
+  border: 2px solid var(--byrm-blue-soft);
+  border-radius: var(--byrm-radius);
+  padding: 1.5rem;
+  margin-top: 1.5rem;
+}
+.settings-section .account-form { margin-top: 1rem; }
+.settings-section--danger { border-color: var(--byrm-error); }
+html.high-contrast .settings-section { border-color: var(--byrm-navy); }
+
+/* --- Profile pictures (avatars) ------------------------------------------------
+   A circle in the user's colour with a letter, icon or photo. The letter or
+   icon colour (--avatar-fg) is worked out on the server: white or near-black,
+   whichever contrasts more with --avatar-bg (at least 5:1 for the presets).
+   The ring keeps the circle visible on any background, e.g. navy on navy. */
+.avatar {
+  --avatar-size: 2rem;
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: var(--avatar-size);
+  height: var(--avatar-size);
+  border-radius: 50%;
+  overflow: hidden;
+  background: var(--avatar-bg, #1558b0);
+  color: var(--avatar-fg, #ffffff);
+  outline: 2px solid var(--avatar-ring, var(--byrm-navy));
+  outline-offset: 1px;
+  font-size: calc(var(--avatar-size) * 0.5);
+  font-weight: 700;
+  line-height: 1;
+  text-decoration: none;
+}
+.avatar--sm { --avatar-size: 1.6rem; }  /* navbar: sized so the links still fit on one line at 1200px */
+.avatar--md { --avatar-size: 2.75rem; }
+.avatar--xl { --avatar-size: 7rem; outline-width: 3px; outline-offset: 2px; }
+.avatar .icon { width: 50%; height: 50%; }
+.avatar__photo { width: 100%; height: 100%; object-fit: cover; display: block; }
+.site-header .avatar { --avatar-ring: var(--byrm-on-chrome); }
+.account-menu__list .avatar { --avatar-ring: var(--byrm-navy); }
+
+/* Settings page: preview beside the choices (stacked on narrow screens) */
+.avatar-editor { display: grid; gap: 1.5rem; margin-top: 1rem; }
+@media (min-width: 768px) {
+  .avatar-editor { grid-template-columns: 9rem 1fr; align-items: start; }
+  .avatar-editor__preview { position: sticky; top: 1rem; }
+}
+html:is(.text-large, .text-largest) .avatar-editor { grid-template-columns: 1fr; }
+.avatar-editor__preview { display: flex; flex-direction: column; align-items: center; gap: 0.5rem; }
+.avatar-editor__preview-label { margin: 0; font-weight: 700; }
+.avatar-editor__controls .error-summary { margin-top: 0; }
+
+.avatar-choices { border: 0; padding: 0; margin: 0 0 1.5rem; }
+.avatar-choices legend { float: none; width: auto; margin-bottom: 0.75rem; }
+.avatar-choices__grid {
+  display: grid;
+  gap: 0.75rem;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 7.5rem), 1fr));
+}
+.avatar-option { position: relative; }
+.avatar-option__input {
+  position: absolute;
+  top: 0.6rem;
+  left: 0.6rem;
+  width: 1.2rem;
+  height: 1.2rem;
+  accent-color: var(--byrm-blue);
+}
+.avatar-option__label {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  height: 100%;
+  padding: 1.75rem 0.5rem 0.75rem;
+  text-align: center;
+  background: var(--byrm-white);
+  border: 3px solid var(--byrm-blue-soft);
+  border-radius: 0.75rem;
+  cursor: pointer;
+}
+.avatar-option__name { font-weight: 600; color: var(--byrm-navy); }
+.avatar-option__input:checked + .avatar-option__label {
+  border-color: var(--byrm-blue);
+  background: var(--byrm-surface-alt);
+  box-shadow: inset 0 0 0 2px var(--byrm-blue);
+}
+.avatar-option__input:checked + .avatar-option__label .avatar-option__name { font-weight: 700; }
+.avatar-option__input:checked + .avatar-option__label .avatar-option__name::after { content: " (selected)"; font-weight: 600; display: block; font-size: 0.9rem; }
+.avatar-option__input:focus-visible + .avatar-option__label { outline: 3px solid var(--byrm-focus); outline-offset: 2px; }
+.avatar-swatch {
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 50%;
+  border: 2px solid var(--byrm-navy);  /* keeps light colours visible on white */
+}
+.avatar-swatch--custom {
+  background: conic-gradient(#b91c1c, #c2410c, #fde68a, #15803d, #0f766e, #1558b0, #6d28d9, #be185d, #b91c1c);
+}
+.avatar-custom { margin-top: 1rem; }
+.avatar-custom__input {
+  display: block;
+  width: 5rem;
+  height: 3rem;
+  padding: 0.2rem;
+  border: 2px solid var(--byrm-navy);
+  border-radius: 0.5rem;
+  background: var(--byrm-white);
+  cursor: pointer;
+}
+.avatar-custom.has-error .avatar-custom__input { border-color: var(--byrm-error); }
+@media (forced-colors: active) {
+  .avatar, .avatar-swatch { forced-color-adjust: none; outline-color: CanvasText; }
+  .avatar-option__input:checked + .avatar-option__label { border-color: Highlight; }
+}

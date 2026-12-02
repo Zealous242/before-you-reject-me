@@ -8,16 +8,19 @@ import hashlib
 from django import forms
 from django.conf import settings
 from django.contrib import messages
-from django.contrib.auth import login, logout
+from django.contrib.auth import login, logout, update_session_auth_hash
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.views import LoginView, LogoutView
 from django.core.cache import cache
+from django.http import Http404, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils.http import url_has_allowed_host_and_scheme
+from django.views.decorators.http import require_GET
 
 from core.models import CandidateLink
 
-from .forms import LoginForm, RegisterForm
+from .forms import AccessiblePasswordChangeForm, AvatarForm, ChangeEmailForm, LoginForm, PhotoForm, RegisterForm
+from .models import Profile, profile_for
 
 LOCKED_MESSAGE = (
     "There have been too many unsuccessful attempts to sign in. "
@@ -170,3 +173,72 @@ def delete_account(request):
         form = ConfirmPasswordForm(request.user)
     link_count = request.user.candidate_links.count()
     return render(request, "accounts/delete_account.html", {"form": form, "link_count": link_count})
+
+
+@login_required
+def account_settings(request):
+    """Profile picture, email address, password, and a route to deleting the
+    account. The page has several forms; a hidden "action" field says which
+    was submitted."""
+    profile = profile_for(request.user)
+    avatar_form = AvatarForm(profile)
+    photo_form = PhotoForm()
+    email_form = ChangeEmailForm(request.user)
+    password_form = AccessiblePasswordChangeForm(request.user)
+
+    if request.method == "POST":
+        action = request.POST.get("action")
+        if action == "avatar":
+            avatar_form = AvatarForm(profile, request.POST)
+            if avatar_form.is_valid():
+                avatar_form.save()
+                messages.success(request, "Your profile picture has been updated.")
+                return redirect("accounts:settings")
+        elif action == "photo":
+            photo_form = PhotoForm(request.POST, request.FILES)
+            if photo_form.is_valid():
+                photo_form.save(profile)
+                messages.success(request, "Your photo has been uploaded and is now your profile picture.")
+                return redirect("accounts:settings")
+        elif action == "remove_photo":
+            if profile.pk and profile.has_photo:
+                Profile.objects.filter(pk=profile.pk).update(
+                    photo=None, photo_updated=None,
+                    avatar="initial" if profile.avatar == "photo" else profile.avatar,
+                )
+                messages.success(request, "Your photo has been removed.")
+            return redirect("accounts:settings")
+        elif action == "email":
+            email_form = ChangeEmailForm(request.user, request.POST)
+            if email_form.is_valid():
+                email_form.save()
+                messages.success(request, "Your email address has been updated. Use it to sign in from now on.")
+                return redirect("accounts:settings")
+        elif action == "password":
+            password_form = AccessiblePasswordChangeForm(request.user, request.POST)
+            if password_form.is_valid():
+                user = password_form.save()
+                update_session_auth_hash(request, user)  # stay signed in on this device
+                messages.success(request, "Your password has been changed.")
+                return redirect("accounts:settings")
+
+    return render(request, "accounts/settings.html", {
+        "profile": profile,
+        "avatar_form": avatar_form,
+        "photo_form": photo_form,
+        "email_form": email_form,
+        "password_form": password_form,
+    })
+
+
+@login_required
+@require_GET
+def avatar_photo(request):
+    """The signed-in user's own uploaded photo. Only they ever see it."""
+    profile = profile_for(request.user, with_photo=True)
+    if not profile.has_photo or not profile.photo:
+        raise Http404
+    response = HttpResponse(bytes(profile.photo), content_type="image/webp")
+    # The URL changes (?v=...) whenever the photo does, so it can be cached
+    response["Cache-Control"] = "private, max-age=31536000, immutable"
+    return response
