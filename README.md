@@ -137,15 +137,37 @@ The steps are the same, except:
 
 ## Pages
 
-| URL | Page |
-|---|---|
-| `/` | Welcome screen with the guide |
-| `/r/<slug>/` | Candidate's shareable link (sets their chosen guide) |
-| `/concerns/` | Common employer questions |
-| `/concerns/<slug>/` | One answer |
-| `/fair-recruitment/` | Fair recruitment reminder |
-| `/next-steps/` | What happens next |
-| `/assistant/` | Ask the guide (AI) |
+### Employer journey (no sign-in)
+
+| URL | Page | Notes |
+|---|---|---|
+| `/r/<slug>/` | A job seeker's shareable link | Remembers their chosen guide for the visit, then opens the welcome screen |
+| `/` | Welcome screen (step 1 of 4) | Introduces the guide |
+| `/concerns/` | Common questions (step 2) | Six employer concerns as cards, marked "Viewed" once read |
+| `/concerns/<slug>/` | One answer | "Read more", people-at-work films where relevant, next/back navigation |
+| `/fair-recruitment/` | Fair recruitment (step 3) | Key message, employers' responsibilities, a quick check before deciding |
+| `/next-steps/` | What happens next (step 4) | Next steps, people-at-work films, learn-more links |
+| `/assistant/` | Ask the guide | Full-page AI chat with optional voice (also a floating panel on every other page) |
+
+### Job seekers
+
+| URL | Page | Sign-in |
+|---|---|---|
+| `/create-link/` | Choose a guide and create a shareable link | Optional (signed-in links are saved to "Your links") |
+| `/create-link/<slug>/` | Your link is ready: copy it, example wording, preview | Optional |
+| `/accounts/register/` | Create an account (email + password) | — |
+| `/accounts/sign-in/` | Sign in | — |
+| `/accounts/sign-out/` | Sign out (POST only, from the header button) | Required |
+| `/accounts/my-links/` | Your links: copy, preview, delete | Required |
+| `/accounts/my-links/<slug>/delete/` | Confirm deleting one of your links | Required (owner only) |
+| `/accounts/delete/` | Delete your account and links (password confirmation) | Required |
+
+### Behind the scenes
+
+| URL | What it is | Access |
+|---|---|---|
+| `/assistant/chat/` | JSON endpoint the chat calls (POST only, CSRF-protected, rate-limited) | Anyone, via the chat |
+| `/admin/` | Django admin: content, guides, resources, links and accounts | Administrators (superuser) |
 
 ## Editing content
 
