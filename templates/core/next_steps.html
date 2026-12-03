@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% load static %}
 {% comment %}
-  Next steps (step 4, the last stage of the employer journey).
+  Next steps (step 4 of the employer journey; Final reflection follows).
 
   Sections, top to bottom:
   1. Introduction with the guide.
@@ -14,7 +14,7 @@
      compliance assessment.
   5. Ask the guide, with a starter question already typed in.
   6. Keep learning: films of people at work and trusted links.
-  7. A closing reflection with an optional note that isn't saved or sent.
+  7. A closing message leading on to the Final reflection page.
 
   Nothing here is compulsory, and nothing is stored in the database.
 {% endcomment %}
@@ -188,12 +188,6 @@
   <h2 id="closing-heading" class="closing__title">A fairer opportunity starts with you.</h2>
   <p>Blind and partially sighted candidates should have the opportunity to demonstrate their skills, experience and potential without being disadvantaged by assumptions about sight loss. By making small, thoughtful changes to recruitment practices, employers can help create a fairer experience for everyone.</p>
 
-  <div class="closing__note">
-    <label class="closing__label" for="one-change">What is one change you could make to your recruitment process today? <span class="closing__optional">(optional)</span></label>
-    <p class="closing__hint" id="one-change-hint">Just for you: this isn't saved or sent anywhere, so copy it somewhere if you'd like to keep it. Please don't include anyone's personal details.</p>
-    <textarea class="form-control closing__textarea" id="one-change" rows="3" aria-describedby="one-change-hint"></textarea>
-  </div>
-
   <div class="thank-you-line">
     <h3 class="h5">Thank you</h3>
     <p class="mb-0">Taking a few minutes to learn helps make recruitment fairer. Still have a question? <a href="{% url 'assistant:chat_page' %}" data-open-chat>Ask the guide</a>.</p>
@@ -201,7 +195,7 @@
 
   <div class="closing__actions">
     <a class="btn btn-outline-primary btn-lg" href="{% url 'core:fair_recruitment' %}">Back to fair recruitment</a>
-    <a class="btn btn-primary btn-lg" href="{% url 'core:home' %}">Return to the start</a>
+    <a class="btn btn-primary btn-lg" href="{% url 'core:final_reflection' %}">Continue to Final reflection{% include "icons/arrow-right.svg" %}</a>
   </div>
 </section>
 

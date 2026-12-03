@@ -1,0 +1,180 @@
+{% extends "base.html" %}
+{% load static %}
+{% comment %}
+  Final reflection (step 5, the end of the employer journey).
+
+  Sections: introduction; three reflection questions; a personal action
+  plan (print it, or download it as a text file); a summary of the journey;
+  continue with the guide; a closing thank-you.
+
+  Every text box is optional. What people write is kept in this browser tab
+  only (sessionStorage), so it survives moving around the page and is
+  cleared when the tab closes or with "Clear what I've written". Nothing is
+  sent to the server. See initFinalReflection in static/js/main.js and the
+  text in core/final_reflection.py.
+{% endcomment %}
+{% block title %}Final reflection{% endblock %}
+{% block body_class %} class="page-final"{% endblock %}
+
+{% block content %}
+{% with guide_name=guide.name|default:"our guide" %}
+<div data-final-reflection data-storage-key="byrm-final-reflection">
+
+{# --- Introduction ----------------------------------------------------------------- #}
+<header class="page-intro" aria-labelledby="final-heading">
+  <div class="page-intro__text">
+    <p class="eyebrow">Final reflection</p>
+    <h1 id="final-heading" class="page-intro__title">What will you do differently?</h1>
+    <p class="page-intro__lead">You've explored sight loss, challenged common assumptions and considered how recruitment can be made fairer. Now it's time to reflect on what you've learned and think about the changes you can make.</p>
+    <p class="mb-0 mt-3">Making recruitment accessible is an ongoing process. You don't need to have every answer straight away, but being willing to listen, learn and keep improving makes a real difference.</p>
+  </div>
+  {% if guide %}
+  <figure class="page-intro__guide">
+    <img src="{% static guide.image %}" alt="{{ guide.alt_text }}" width="120" height="120">
+    <figcaption class="page-intro__bubble">
+      <span class="page-intro__name">{{ guide.name }} says:</span>
+      There are no right or wrong answers here. Write as much or as little as you like.
+    </figcaption>
+  </figure>
+  {% endif %}
+</header>
+
+<p class="privacy-note" id="privacy-note">
+  <span class="privacy-note__icon">{% include "icons/eye-slash.svg" %}</span>
+  <span>Everything on this page is optional. What you write stays in this browser tab only: it isn't sent or saved anywhere, and it's cleared when you close the tab. Please don't include anyone's personal details.</span>
+</p>
+
+{# --- Reflection questions ------------------------------------------------------------ #}
+<section class="next-section" aria-labelledby="reflect-heading">
+  <h2 id="reflect-heading" class="next-section__title">Take a moment to reflect</h2>
+  <p class="next-section__intro">Three questions to think about. You can answer any, all or none of them.</p>
+
+  <ol class="final-questions list-unstyled">
+    {% for q in questions %}
+    <li>
+      <article class="final-question" id="final-q-{{ forloop.counter }}" tabindex="-1" aria-labelledby="fq-{{ q.slug }}-title">
+        <div class="final-question__head">
+          <span class="reflect-card__num" aria-hidden="true">{{ forloop.counter }}</span>
+          <span class="reflect-card__icon">{% include "icons/"|add:q.icon|add:".svg" %}</span>
+          <p class="final-question__theme">{{ q.theme }}</p>
+        </div>
+        <h3 class="final-question__title" id="fq-{{ q.slug }}-title"><span class="visually-hidden">Question {{ forloop.counter }}: </span>{{ q.question }}</h3>
+        <p class="final-question__guidance" id="fq-{{ q.slug }}-guidance">{{ q.guidance }}</p>
+        <label class="final-field__label" id="fq-{{ q.slug }}-label" for="fq-{{ q.slug }}">Your thoughts <span class="final-field__optional">(optional)</span></label>
+        <textarea class="form-control final-field__input" id="fq-{{ q.slug }}" rows="3" maxlength="1000"
+                  aria-labelledby="fq-{{ q.slug }}-title fq-{{ q.slug }}-label" aria-describedby="fq-{{ q.slug }}-guidance privacy-note"
+                  placeholder="{{ q.placeholder }}" data-final-field="{{ q.slug }}" data-final-label="{{ q.question }}"></textarea>
+        {% if not forloop.last %}
+        <a class="final-question__next" href="#final-q-{{ forloop.counter|add:1 }}">Next question<span class="visually-hidden">: {{ forloop.counter|add:1 }} of {{ questions|length }}</span></a>
+        {% else %}
+        <a class="final-question__next" href="#plan-heading">Go to your action plan</a>
+        {% endif %}
+      </article>
+    </li>
+    {% endfor %}
+  </ol>
+</section>
+
+{# --- Personal action plan --------------------------------------------------------------- #}
+<section class="next-section" aria-labelledby="plan-heading">
+  <div class="action-plan">
+    <div class="checklist__head">
+      <span class="checklist__icon">{% include "icons/list-check.svg" %}</span>
+      <div>
+        <h2 id="plan-heading" class="next-section__title mb-1" tabindex="-1">Make a commitment to change</h2>
+        <p class="mb-0">Understanding the barriers is an important first step. Taking action is what helps create meaningful change.</p>
+      </div>
+    </div>
+
+    <div class="action-plan__fields">
+      {% for field in plan_fields %}
+      <div class="final-field">
+        <label class="final-field__label" for="plan-{{ field.slug }}">{{ field.label }} <span class="final-field__optional">(optional)</span></label>
+        <p class="final-field__hint" id="plan-{{ field.slug }}-hint">{{ field.hint }}</p>
+        <textarea class="form-control final-field__input" id="plan-{{ field.slug }}" rows="3" maxlength="1000"
+                  aria-describedby="plan-{{ field.slug }}-hint" placeholder="{{ field.placeholder }}"
+                  data-final-field="plan-{{ field.slug }}" data-final-label="{{ field.label }}" data-plan-field></textarea>
+      </div>
+      {% endfor %}
+    </div>
+
+    {# Shown by JavaScript, since printing and downloading need it #}
+    <div class="action-plan__tools" data-plan-tools hidden>
+      <button type="button" class="btn btn-primary" data-plan-print>Print or save as PDF</button>
+      <button type="button" class="btn btn-outline-primary" data-plan-download>Download as a text file</button>
+      <button type="button" class="btn btn-outline-primary" data-final-clear>Clear what I've written</button>
+    </div>
+    <p class="visually-hidden" role="status" aria-live="polite" data-final-status></p>
+  </div>
+</section>
+
+{# A plain copy of the plan for printing (filled in by the script, shown only when printing) #}
+<div class="print-plan" id="print-plan" aria-hidden="true"></div>
+
+{# --- What you've explored ----------------------------------------------------------------- #}
+<section class="next-section" aria-labelledby="explored-heading">
+  <h2 id="explored-heading" class="next-section__title">What you've explored</h2>
+  <ol class="row row-cols-1 row-cols-md-2 row-cols-xl-4 g-3 list-unstyled stage-cards">
+    <li class="col">
+      <a class="stage-card" href="{% url 'core:concerns' %}">
+        <span class="stage-card__icon">{% include "icons/comments.svg" %}</span>
+        <span class="stage-card__title">Common questions</span>
+        <span class="stage-card__text">Understand sight loss, explore common misconceptions and learn more about the experiences of blind and partially sighted people.</span>
+        <span class="stage-card__link">Revisit<span class="visually-hidden"> common questions</span></span>
+      </a>
+    </li>
+    <li class="col">
+      <a class="stage-card" href="{% url 'core:fair_recruitment' %}">
+        <span class="stage-card__icon">{% include "icons/scale-balanced.svg" %}</span>
+        <span class="stage-card__title">Fair recruitment</span>
+        <span class="stage-card__text">Challenge assumptions and consider how to make fair, evidence-based recruitment decisions.</span>
+        <span class="stage-card__link">Revisit<span class="visually-hidden"> fair recruitment</span></span>
+      </a>
+    </li>
+    <li class="col">
+      <a class="stage-card" href="{% url 'core:next_steps' %}">
+        <span class="stage-card__icon">{% include "icons/handshake.svg" %}</span>
+        <span class="stage-card__title">Next steps</span>
+        <span class="stage-card__text">Explore practical ways to make job adverts, interviews and workplaces more accessible.</span>
+        <span class="stage-card__link">Revisit<span class="visually-hidden"> next steps</span></span>
+      </a>
+    </li>
+    <li class="col">
+      <div class="stage-card is-current" aria-current="step">
+        <span class="stage-card__icon">{% include "icons/lightbulb.svg" %}</span>
+        <span class="stage-card__title">Final reflection</span>
+        <span class="stage-card__text">Reflect on what you have learned and identify changes you can make to improve your recruitment practices.</span>
+        <span class="stage-card__here">You are here</span>
+      </div>
+    </li>
+  </ol>
+</section>
+
+{# --- Continue with the guide ------------------------------------------------------------------ #}
+<section class="ask-guide" aria-labelledby="ask-heading">
+  {% if guide %}<img class="ask-guide__image" src="{% static guide.image %}" alt="" width="96" height="96">{% endif %}
+  <div class="ask-guide__text">
+    <h2 id="ask-heading" class="next-section__title">Your learning doesn't have to stop here.</h2>
+    <p class="mb-0">Have more questions about inclusive recruitment? {{ guide_name }} is here to help you explore ideas, understand accessibility and find practical ways to make a difference.</p>
+  </div>
+  <a class="btn btn-primary btn-lg ask-guide__button" href="{% url 'assistant:chat_page' %}?q={{ "I've completed the inclusive recruitment learning journey and would like to explore how I can put what I've learned into practice. Can you help me identify some practical next steps?"|urlencode }}"
+     data-open-chat data-chat-prefill="I've completed the inclusive recruitment learning journey and would like to explore how I can put what I've learned into practice. Can you help me identify some practical next steps?">
+    Continue the conversation with {{ guide_name }}
+  </a>
+</section>
+
+{# --- Closing ------------------------------------------------------------------------------------ #}
+<section class="closing" aria-labelledby="closing-heading">
+  <h2 id="closing-heading" class="closing__title">Thank you for taking the time to learn.</h2>
+  <p>Creating fairer opportunities starts with understanding, listening and taking action. By challenging assumptions and making thoughtful changes, you can help ensure blind and partially sighted candidates have a fair opportunity to demonstrate their skills, experience and potential.</p>
+  <p class="closing__cta">Take what you've learned into your next recruitment decision.</p>
+  <div class="closing__actions">
+    <a class="btn btn-primary btn-lg" href="{% url 'core:home' %}">Return to the homepage</a>
+    <a class="btn btn-outline-primary btn-lg" href="{% url 'core:concerns' %}">Revisit the learning journey</a>
+    <a class="btn btn-outline-primary btn-lg" href="{% url 'assistant:chat_page' %}" data-open-chat>Continue exploring with {{ guide_name }}</a>
+  </div>
+</section>
+
+</div>
+{% endwith %}
+{% endblock %}

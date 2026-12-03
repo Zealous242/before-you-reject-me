@@ -10,7 +10,7 @@ class JourneyTests(TestCase):
     fixtures = ["content"]
 
     def test_all_journey_pages_load(self):
-        for name in ["home", "concerns", "fair_recruitment", "next_steps", "create_link"]:
+        for name in ["home", "concerns", "fair_recruitment", "next_steps", "final_reflection", "create_link"]:
             with self.subTest(page=name):
                 self.assertEqual(self.client.get(reverse(f"core:{name}")).status_code, 200)
 
@@ -48,7 +48,7 @@ class JourneyTests(TestCase):
 
     def test_progress_marks_current_step(self):
         response = self.client.get(reverse("core:fair_recruitment"))
-        self.assertContains(response, "Step 3 of 4")
+        self.assertContains(response, "Step 3 of 5")
         self.assertContains(response, 'aria-current="step"', count=1)
 
     def test_fair_recruitment_key_message(self):
@@ -161,8 +161,8 @@ class QuickUIFixTests(TestCase):
 
     def test_progress_has_one_line_label_for_phones(self):
         response = self.client.get(reverse("core:concerns"))
-        # Phones show "Step 2 of 4: Common questions" above the numbered circles
-        self.assertContains(response, 'Step 2 of 4<span class="journey-progress__summary-label">: Common questions</span>')
+        # Phones show "Step 2 of 5: Common questions" above the numbered circles
+        self.assertContains(response, 'Step 2 of 5<span class="journey-progress__summary-label">: Common questions</span>')
 
     def test_favicon_and_wording(self):
         self.assertContains(self.client.get(reverse("core:home")), 'rel="icon"')
@@ -374,7 +374,7 @@ class HomepageTests(TestCase):
 
 
 class NavigationAndProgressTests(TestCase):
-    """The navigation bar and the four-step progress indicator (core/journey.py)."""
+    """The navigation bar and the five-step progress indicator (core/journey.py)."""
 
     fixtures = ["content"]
     STEPS = [
@@ -382,6 +382,7 @@ class NavigationAndProgressTests(TestCase):
         ("core:concerns", "Common questions"),
         ("core:fair_recruitment", "Fair recruitment"),
         ("core:next_steps", "Next steps"),
+        ("core:final_reflection", "Final reflection"),
     ]
 
     def progress(self, html):
@@ -408,26 +409,27 @@ class NavigationAndProgressTests(TestCase):
         concern = Concern.objects.first()
         html = self.client.get(concern.get_absolute_url()).content.decode()
         self.assertIn('href="/concerns/" aria-current="true">Common questions</a>', html)
-        self.assertIn("Step 2 of 4", html)
+        self.assertIn("Step 2 of 5", html)
 
     def test_progress_states_on_each_step(self):
         expected = {
-            1: ["current", "upcoming", "upcoming", "upcoming"],
-            2: ["previous", "current", "upcoming", "upcoming"],
-            3: ["previous", "previous", "current", "upcoming"],
-            4: ["previous", "previous", "previous", "current"],
+            1: ["current", "upcoming", "upcoming", "upcoming", "upcoming"],
+            2: ["previous", "current", "upcoming", "upcoming", "upcoming"],
+            3: ["previous", "previous", "current", "upcoming", "upcoming"],
+            4: ["previous", "previous", "previous", "current", "upcoming"],
+            5: ["previous", "previous", "previous", "previous", "current"],
         }
         for number, (url_name, label) in enumerate(self.STEPS, start=1):
             with self.subTest(page=label):
                 progress = self.progress(self.client.get(reverse(url_name)).content.decode())
-                self.assertIn(f"Step {number} of 4", progress)
+                self.assertIn(f"Step {number} of 5", progress)
                 self.assertEqual(re.findall(r'journey-progress__item is-(\w+)', progress), expected[number])
                 self.assertEqual(progress.count('aria-current="step"'), 1)
                 # Not colour alone: screen readers hear the state too
                 self.assertEqual(progress.count("(earlier step)"), number - 1)
-                self.assertEqual(progress.count("(coming up)"), 4 - number)
+                self.assertEqual(progress.count("(coming up)"), 5 - number)
                 # Every step stays a link, so earlier (and later) steps can be revisited
-                self.assertEqual(progress.count('class="journey-progress__link"'), 4)
+                self.assertEqual(progress.count('class="journey-progress__link"'), 5)
                 # No completion claims: the app doesn't track completion
                 self.assertNotIn("complete", progress.lower())
 
@@ -617,13 +619,77 @@ class NextStepsPageTests(TestCase):
         )
         self.assertContains(self.response, "Ask Olly a question")
 
-    def test_closing_reflection_is_optional_and_not_submitted(self):
+    def test_closing_leads_on_to_final_reflection(self):
         self.assertContains(self.response, "A fairer opportunity starts with you.")
-        self.assertIn('<textarea class="form-control closing__textarea" id="one-change"', self.html)
-        self.assertNotIn('name="one-change"', self.html)
-        self.assertNotIn("<form", self.html.split('class="closing"')[1].split("</section>")[0])
+        # The "one change" note moved to the Final reflection page
+        self.assertNotIn("<textarea", self.html.split("<main")[1].split("</main>")[0])
 
     def test_final_navigation(self):
         closing = self.html.split('class="closing__actions"')[1]
         self.assertIn('href="/fair-recruitment/"', closing)
+        self.assertIn('href="/final-reflection/"', closing)
+        self.assertIn("Continue to Final reflection", closing)
+
+
+class FinalReflectionPageTests(TestCase):
+    """Step 5: optional reflections and action plan, kept in the browser only."""
+
+    fixtures = ["content"]
+
+    def setUp(self):
+        from .final_reflection import ACTION_PLAN_FIELDS, FINAL_QUESTIONS
+
+        self.questions = FINAL_QUESTIONS
+        self.plan_fields = ACTION_PLAN_FIELDS
+        self.response = self.client.get(reverse("core:final_reflection"))
+        self.html = self.response.content.decode()
+
+    def test_page_loads_as_step_five(self):
+        self.assertEqual(self.response.status_code, 200)
+        self.assertContains(self.response, 'class="page-final"')
+        self.assertContains(self.response, "What will you do differently?")
+        self.assertIn("Step 5 of 5", self.html)
+
+    def test_three_questions_with_labelled_optional_text_boxes(self):
+        self.assertEqual(len(self.questions), 3)
+        for q in self.questions:
+            with self.subTest(slug=q["slug"]):
+                self.assertIn(escape(q["question"]), self.html)
+                self.assertIn(escape(q["guidance"]), self.html)
+                self.assertIn(f'<label class="final-field__label" id="fq-{q["slug"]}-label" for="fq-{q["slug"]}">', self.html)
+                self.assertIn(f'id="fq-{q["slug"]}"', self.html)
+                self.assertIn(f'aria-describedby="fq-{q["slug"]}-guidance privacy-note"', self.html)
+        self.assertEqual(self.html.count("(optional)"), 6)
+        self.assertNotIn(" required", self.html.split("data-final-reflection")[1].split("</main>")[0])
+
+    def test_action_plan_fields(self):
+        self.assertContains(self.response, "Make a commitment to change")
+        for field in self.plan_fields:
+            with self.subTest(slug=field["slug"]):
+                self.assertIn(f'<label class="final-field__label" for="plan-{field["slug"]}">{escape(field["label"])}', self.html)
+                self.assertIn(f'aria-describedby="plan-{field["slug"]}-hint"', self.html)
+        # Print and download need JavaScript, so they start hidden
+        self.assertIn('data-plan-tools hidden', self.html)
+
+    def test_nothing_is_submitted_to_the_server(self):
+        page = self.html.split("data-final-reflection")[1].split("</main>")[0]
+        self.assertNotIn("<form", page)
+        self.assertEqual(page.count("<textarea"), 6)
+        self.assertNotRegex(page, r"<textarea[^>]*\sname=")
+        self.assertContains(self.response, "it isn't sent or saved anywhere")
+
+    def test_journey_summary_links_and_current_stage(self):
+        explored = self.html.split('id="explored-heading"')[1].split("</section>")[0]
+        for url in ["/concerns/", "/fair-recruitment/", "/next-steps/"]:
+            self.assertIn(f'href="{url}"', explored)
+        self.assertIn('class="stage-card is-current" aria-current="step"', explored)
+
+    def test_continue_with_the_guide_and_closing(self):
+        self.assertContains(self.response, "Your learning doesn't have to stop here.")
+        self.assertContains(self.response, "Continue the conversation with Olly")
+        self.assertIn("data-chat-prefill=\"I've completed the inclusive recruitment learning journey", self.html)
+        closing = self.html.split('class="closing__actions"')[1]
         self.assertIn('href="/"', closing)
+        self.assertIn('href="/concerns/"', closing)
+        self.assertIn("Continue exploring with Olly", closing)
+        self.assertContains(self.response, "Thank you for taking the time to learn.")

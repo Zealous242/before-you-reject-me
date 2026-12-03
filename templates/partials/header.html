@@ -1,7 +1,7 @@
 {% load account_tags %}
 {% with url_name=request.resolver_match.url_name %}
 <header class="site-header">
-  <nav class="navbar navbar-expand-xl" aria-label="Main">
+  <nav class="navbar navbar-expand-xxl" aria-label="Main">
     <div class="container">
       <a class="navbar-brand" href="{% url 'core:home' %}">Before You Reject Me</a>
       <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#main-nav"
@@ -11,7 +11,7 @@
       <div class="collapse navbar-collapse" id="main-nav">
         <ul class="navbar-nav ms-auto">
           {% comment %}
-            The four journey steps, from core/journey.py. The active step is
+            The five journey steps, from core/journey.py. The active step is
             marked with aria-current: "page" on the step's own page, "true"
             on a page inside it (an answer is inside Common questions).
           {% endcomment %}

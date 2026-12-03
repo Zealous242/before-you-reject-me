@@ -1,5 +1,5 @@
 """
-The employer journey: four steps, in order. This is the one place to change
+The employer journey: five steps, in order. This is the one place to change
 their names or order; the navigation bar and the progress indicator both
 read from here (see the `journey` context processor below).
 
@@ -16,11 +16,12 @@ JOURNEY_STEPS = [
     ("core:concerns", "Common questions", ("core:concern_detail",)),
     ("core:fair_recruitment", "Fair recruitment", ()),
     ("core:next_steps", "Next steps", ()),
+    ("core:final_reflection", "Final reflection", ()),
 ]
 
 
 def current_step_number(view_name):
-    """The step (1-4) a page belongs to, or None for pages outside the journey."""
+    """The step (1-5) a page belongs to, or None for pages outside the journey."""
     for number, (url_name, _label, also) in enumerate(JOURNEY_STEPS, start=1):
         if view_name == url_name or view_name in also:
             return number

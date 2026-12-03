@@ -645,7 +645,7 @@ summary:focus-visible,
    ========================================================================== */
 
 /* Account area in the header, set apart from the employer navigation */
-@media (min-width: 1200px) {
+@media (min-width: 1400px) {
   .nav-account { margin-left: 1rem; padding-left: 1rem; border-left: 2px solid var(--nav-border); }
 }
 .nav-signout { margin: 0; }
@@ -954,10 +954,10 @@ html.high-contrast .welcome-hero::before, html.high-contrast .welcome-hero::afte
   html.high-contrast .guide__bubble::before { border-color: transparent transparent var(--byrm-navy); }
 }
 
-/* The header row needs ~1090px at standard size, so it only spreads out from
-   1200px (navbar-expand-xl). With larger text it never fits, so keep the
+/* The header row needs ~1190px at standard size (five journey steps), so it only spreads out from
+   1400px (navbar-expand-xxl). With larger text it never fits, so keep the
    menu button at every width. */
-@media (min-width: 1200px) {
+@media (min-width: 1400px) {
   html:is(.text-large, .text-largest) .site-header .navbar { flex-wrap: wrap; }
   html:is(.text-large, .text-largest) .site-header .navbar > .container { flex-wrap: wrap; }
   html:is(.text-large, .text-largest) .site-header .navbar-toggler { display: block; }
@@ -1174,7 +1174,7 @@ html.shortcut-off .theme-toggle__key { display: none; }
 .account-menu__who-label { display: block; font-size: 0.9rem; }
 .account-menu__who-email { display: block; font-weight: 700; word-break: break-all; }
 /* Inside the collapsed (phone/large text) menu the list sits in the page flow */
-@media (max-width: 1199.98px) {
+@media (max-width: 1399.98px) {
   .account-menu__list { margin: 0.25rem 0 0.75rem; }
 }
 html:is(.text-large, .text-largest) .account-menu__list { margin: 0.25rem 0 0.75rem; }
@@ -1217,7 +1217,7 @@ html.high-contrast .settings-section { border-color: var(--byrm-navy); }
   line-height: 1;
   text-decoration: none;
 }
-.avatar--sm { --avatar-size: 1.6rem; }  /* navbar: sized so the links still fit on one line at 1200px */
+.avatar--sm { --avatar-size: 1.6rem; }  /* navbar: sized so the links still fit on one line at 1400px */
 .avatar--md { --avatar-size: 2.75rem; }
 .avatar--xl { --avatar-size: 7rem; outline-width: 3px; outline-offset: 2px; }
 .avatar .icon { width: 50%; height: 50%; }
@@ -1405,12 +1405,12 @@ html.high-contrast .page-home .eyebrow { border: 2px solid var(--byrm-navy); }
 .home-section__title { font-size: clamp(1.6rem, 3vw, 2.1rem); font-weight: 800; margin-bottom: 0.5rem; }
 .home-section__intro { font-size: 1.15rem; max-width: 44rem; margin-bottom: 1.75rem; }
 
-/* --- Four-step journey: a row of connected steps on wide screens, a
+/* --- Five-step journey: a row of connected steps on wide screens, a
        column on narrow ones. Numbers are in circles; the current step is
        filled teal AND labelled "You are here". --- */
 .journey-steps { list-style: none; padding: 0; margin: 0; display: grid; gap: 1.25rem; }
-@media (min-width: 992px) {
-  .journey-steps { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.75rem; }
+@media (min-width: 1200px) {
+  .journey-steps { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 1.75rem; }
 }
 .journey-step { position: relative; }
 .journey-step__card {
@@ -1424,7 +1424,7 @@ html.high-contrast .page-home .eyebrow { border: 2px solid var(--byrm-navy); }
   color: var(--byrm-navy);
   text-decoration: none;
 }
-@media (min-width: 992px) { .journey-step__card { flex-direction: column; } }
+@media (min-width: 1200px) { .journey-step__card { flex-direction: column; } }
 a.journey-step__card:hover { border-color: var(--byrm-blue); color: var(--byrm-navy); }
 a.journey-step__card:hover .journey-step__title { text-decoration: underline; text-underline-offset: 0.2em; }
 .journey-step__marker {
@@ -1465,7 +1465,7 @@ a.journey-step__card:hover .journey-step__title { text-decoration: underline; te
   width: 4px;
   height: 1.25rem;
 }
-@media (min-width: 992px) {
+@media (min-width: 1200px) {
   .journey-step:not(:last-child)::after { left: 100%; top: calc(1.25rem + 1.375rem - 2px); width: 1.75rem; height: 4px; }
 }
 html.high-contrast .journey-step__badge { border: 2px solid var(--byrm-navy); }
@@ -1604,12 +1604,13 @@ html.high-contrast.theme-dark {
   text-decoration-thickness: 3px;
   text-underline-offset: 0.45em;
 }
+.site-header .nav-link { white-space: nowrap; }   /* never split a label over two lines */
 .site-header .navbar-toggler { border: 2px solid var(--nav-text); min-height: 2.75rem; }
 .site-header .navbar-toggler-icon { filter: none; }
 html.theme-dark .site-header .navbar-toggler-icon { filter: invert(1); }
 .site-header .avatar { --avatar-ring: var(--nav-text); }
 /* Collapsed menu (phones, tablets, larger text): a little space between rows */
-@media (max-width: 1199.98px) {
+@media (max-width: 1399.98px) {
   .site-header .navbar-collapse { padding-bottom: 0.75rem; }
 }
 
@@ -1728,9 +1729,9 @@ html.theme-dark .site-header .navbar-toggler-icon { filter: invert(1); }
    is marked by a teal border, "Hide answer" and an upturned chevron, so it
    never relies on colour alone.
    ========================================================================== */
-:is(.page-concerns, .page-fair, .page-next) main :is(h1, h2, h3) { font-family: var(--byrm-font-heading); letter-spacing: -0.01em; }
-:is(.page-concerns, .page-fair, .page-next) .eyebrow { background: var(--byrm-accent-soft); color: var(--byrm-navy); }
-html.high-contrast :is(.page-concerns, .page-fair, .page-next) .eyebrow { border: 2px solid var(--byrm-navy); }
+:is(.page-concerns, .page-fair, .page-next, .page-final) main :is(h1, h2, h3) { font-family: var(--byrm-font-heading); letter-spacing: -0.01em; }
+:is(.page-concerns, .page-fair, .page-next, .page-final) .eyebrow { background: var(--byrm-accent-soft); color: var(--byrm-navy); }
+html.high-contrast :is(.page-concerns, .page-fair, .page-next, .page-final) .eyebrow { border: 2px solid var(--byrm-navy); }
 
 /* --- Amber button (on navy or white) --- */
 .btn-accent {
@@ -2365,4 +2366,131 @@ html.high-contrast .closing .btn-primary { --bs-btn-bg: #ffffff; --bs-btn-border
 @media (forced-colors: active) {
   .action-card, .checklist, .checklist__label, .ask-guide, .learn-more, .closing { border: 2px solid CanvasText; }
   .checklist__input:checked + .checklist__label { border-width: 4px; }
+}
+
+/* ==========================================================================
+   Final reflection page (templates/core/final_reflection.html, body.page-final)
+   Reuses .page-intro, .next-section, .reflect-card__num/__icon, .checklist__head,
+   .ask-guide and .closing. Behaviour: initFinalReflection() in main.js.
+   ========================================================================== */
+.privacy-note {
+  display: flex;
+  gap: 0.75rem;
+  align-items: flex-start;
+  max-width: 52rem;
+  margin: 0;
+  padding: 0.9rem 1.25rem;
+  background: var(--byrm-white);
+  border: 2px solid var(--byrm-blue-soft);
+  border-left: 6px solid var(--byrm-navy);
+  border-radius: var(--byrm-radius);
+  font-weight: 600;
+}
+.privacy-note__icon { flex: 0 0 auto; font-size: 1.3rem; margin-top: 0.1rem; color: var(--byrm-navy); }
+
+/* --- Reflection questions --- */
+.final-questions { display: grid; gap: 1.25rem; margin: 0; }
+.final-question {
+  background: var(--byrm-white);
+  border: 2px solid var(--byrm-blue-soft);
+  border-left: 8px solid var(--byrm-blue);
+  border-radius: var(--byrm-radius);
+  padding: 1.25rem 1.5rem 1.5rem;
+  box-shadow: 0 2px 6px rgba(23, 61, 85, 0.06);
+  scroll-margin-top: 1rem;
+}
+.final-question:focus-within { border-color: var(--byrm-blue); }
+.final-question:focus-visible { outline: 3px solid var(--byrm-focus); outline-offset: 2px; }
+.final-question__head { display: flex; align-items: center; gap: 0.75rem; margin-bottom: 0.75rem; }
+.final-question__theme { margin: 0; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; font-size: 0.95rem; }
+.final-question__title { font-size: clamp(1.25rem, 2.4vw, 1.5rem); font-weight: 800; line-height: 1.3; max-width: 48rem; }
+.final-question__guidance { max-width: 48rem; }
+.final-question__next { display: inline-flex; align-items: center; min-height: 2.75rem; margin-top: 0.5rem; font-weight: 700; }
+
+.final-field__label { display: block; font-weight: 800; font-size: 1.1rem; margin-bottom: 0.25rem; }
+.final-field__optional { font-weight: 400; font-size: 1rem; }
+.final-field__hint { margin-bottom: 0.4rem; }
+.final-field__input { max-width: 48rem; border: 2px solid var(--byrm-navy); font-size: 1.05rem; }
+.final-field__input::placeholder { color: #4f6470; opacity: 1; }      /* 6.2:1 on white */
+html.theme-dark .final-field__input::placeholder { color: #9fb3bf; }
+html.high-contrast .final-field__input::placeholder { color: var(--byrm-navy); }
+
+/* --- Action plan --- */
+.action-plan {
+  background: var(--byrm-white);
+  border: 2px solid var(--byrm-blue-soft);
+  border-left: 8px solid var(--byrm-brand-amber);
+  border-radius: 1.25rem;
+  padding: clamp(1.25rem, 3vw, 2rem);
+}
+.action-plan__fields { display: grid; gap: 1.25rem; margin-bottom: 1.5rem; }
+.action-plan__tools { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+.action-plan__tools .btn { min-height: 2.75rem; display: inline-flex; align-items: center; }
+
+/* --- What you've explored --- */
+.stage-cards { margin: 0; }
+.stage-card {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 1.25rem;
+  background: var(--byrm-white);
+  border: 2px solid var(--byrm-blue-soft);
+  border-top: 6px solid var(--byrm-blue);
+  border-radius: var(--byrm-radius);
+  color: var(--byrm-navy);
+  text-decoration: none;
+}
+a.stage-card:hover { border-color: var(--byrm-blue); color: var(--byrm-navy); }
+a.stage-card:hover .stage-card__title { text-decoration: underline; text-underline-offset: 0.2em; }
+.stage-card.is-current { border-top-color: var(--byrm-brand-amber); background: var(--byrm-surface-alt); }
+.stage-card__icon {
+  display: inline-grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 50%;
+  background: var(--byrm-accent-soft);
+  font-size: 1.3rem;
+}
+.stage-card__title { font-family: var(--byrm-font-heading); font-size: 1.25rem; font-weight: 800; }
+.stage-card__text { flex: 1 1 auto; }
+.stage-card__link { font-weight: 700; color: var(--byrm-blue-dark); text-decoration: underline; text-underline-offset: 0.2em; }
+.stage-card__here {
+  align-self: flex-start;
+  padding: 0.1rem 0.65rem;
+  border-radius: 999px;
+  background: var(--byrm-chrome);
+  color: var(--byrm-on-chrome);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+.closing__cta { font-weight: 800; font-size: 1.25rem; }
+
+@media (max-width: 575.98px) {
+  .action-plan__tools .btn { width: 100%; justify-content: center; }
+}
+html.high-contrast :is(.privacy-note, .final-question, .action-plan, .stage-card) { border-color: var(--byrm-navy); box-shadow: none; }
+html.high-contrast .stage-card__icon { background: var(--byrm-white); border: 2px solid var(--byrm-navy); }
+html.high-contrast .stage-card.is-current { border-top-width: 10px; }
+html.high-contrast .stage-card__here { border: 2px solid var(--byrm-on-chrome); }
+@media (forced-colors: active) {
+  .privacy-note, .final-question, .action-plan, .stage-card { border: 2px solid CanvasText; }
+}
+
+/* --- Printing the action plan ---
+   "Print or save as PDF" moves #print-plan to the top of the page and adds
+   body.is-printing-plan, so only the plan prints: black on white, large and
+   plain. Printing the page any other way prints it as normal. */
+.print-plan { display: none; }
+@media print {
+  body.is-printing-plan > *:not(#print-plan) { display: none !important; }
+  body.is-printing-plan { background: #ffffff !important; }
+  body.is-printing-plan #print-plan { display: block; color: #000000; font-size: 13pt; line-height: 1.5; }
+  #print-plan :is(h1, h2, h3) { color: #000000; font-family: Arial, sans-serif; }
+  #print-plan h1 { font-size: 20pt; margin-bottom: 0.25rem; }
+  #print-plan h2 { font-size: 16pt; margin-top: 1.5rem; border-bottom: 1pt solid #000000; }
+  #print-plan h3 { font-size: 13pt; margin: 1rem 0 0.25rem; }
+  #print-plan p { white-space: pre-wrap; }
 }

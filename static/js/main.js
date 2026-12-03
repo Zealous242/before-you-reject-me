@@ -15,6 +15,7 @@ document.addEventListener("DOMContentLoaded", () => {
   initAvatarEditor();
   initExploreCards();
   initChecklist();
+  initFinalReflection();
   initReflection();
 
   // The account menu toggle is a link styled as a button (so it still works
@@ -515,4 +516,118 @@ function initChecklist() {
     boxes[0].focus();
   });
   update(false);
+}
+
+// Final reflection page: optional text boxes and the personal action plan.
+// - Keeps what's typed in this browser tab only (sessionStorage), so it
+//   survives moving around the page or reloading, and is cleared when the
+//   tab closes or with "Clear what I've written". Nothing is sent anywhere.
+// - "Print or save as PDF" prints just the reflections and action plan
+//   (a plain copy is built in #print-plan and the print styles show only it).
+// - "Download as a text file" saves the same text with no server involved.
+function initFinalReflection() {
+  const root = document.querySelector("[data-final-reflection]");
+  if (!root) return;
+
+  const KEY = root.dataset.storageKey || "byrm-final-reflection";
+  const fields = [...root.querySelectorAll("[data-final-field]")];
+  const status = root.querySelector("[data-final-status]");
+  const printArea = document.getElementById("print-plan");
+  const announce = (text) => {
+    status.textContent = "";
+    window.setTimeout(() => { status.textContent = text; }, 50);
+  };
+
+  let saved = {};
+  try {
+    saved = JSON.parse(sessionStorage.getItem(KEY) || "{}");
+  } catch { /* ignore */ }
+  fields.forEach((field) => {
+    if (saved[field.dataset.finalField]) field.value = saved[field.dataset.finalField];
+  });
+
+  function save() {
+    const values = {};
+    fields.forEach((field) => {
+      if (field.value.trim()) values[field.dataset.finalField] = field.value;
+    });
+    try { sessionStorage.setItem(KEY, JSON.stringify(values)); } catch { /* private mode */ }
+  }
+  fields.forEach((field) => field.addEventListener("input", save));
+
+  // The reflections and plan as plain sections: [{ heading, entries: [[label, text]] }]
+  function collect() {
+    const entries = (selector) => fields
+      .filter((field) => field.matches(selector))
+      .map((field) => [field.dataset.finalLabel, field.value.trim()]);
+    return [
+      { heading: "My reflections", entries: entries(":not([data-plan-field])") },
+      { heading: "My action plan", entries: entries("[data-plan-field]") },
+    ];
+  }
+  const hasText = () => fields.some((field) => field.value.trim());
+  const today = () => new Date().toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
+
+  root.querySelector("[data-plan-tools]").hidden = false;
+
+  root.querySelector("[data-plan-print]").addEventListener("click", () => {
+    printArea.replaceChildren();
+    const title = document.createElement("h1");
+    title.textContent = "My inclusive recruitment action plan";
+    const date = document.createElement("p");
+    date.textContent = `Before You Reject Me · ${today()}`;
+    printArea.append(title, date);
+    for (const section of collect()) {
+      const h = document.createElement("h2");
+      h.textContent = section.heading;
+      printArea.append(h);
+      for (const [label, text] of section.entries) {
+        const h3 = document.createElement("h3");
+        h3.textContent = label;
+        const p = document.createElement("p");
+        p.textContent = text || "(Not filled in)";
+        printArea.append(h3, p);
+      }
+    }
+    // Printed on its own: the print styles hide every other part of the page
+    document.body.append(printArea);
+    document.body.classList.add("is-printing-plan");
+    window.print();
+  });
+  window.addEventListener("afterprint", () => document.body.classList.remove("is-printing-plan"));
+
+  root.querySelector("[data-plan-download]").addEventListener("click", () => {
+    if (!hasText()) {
+      announce("There's nothing to download yet. Write something in any of the boxes first.");
+      return;
+    }
+    const lines = ["My inclusive recruitment action plan", `Before You Reject Me, ${today()}`, ""];
+    for (const section of collect()) {
+      lines.push(section.heading.toUpperCase(), "");
+      for (const [label, text] of section.entries) {
+        lines.push(label, text || "(Not filled in)", "");
+      }
+    }
+    const blob = new Blob([lines.join("\r\n")], { type: "text/plain;charset=utf-8" });
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(blob);
+    link.download = "my-action-plan.txt";
+    document.body.append(link);
+    link.click();
+    link.remove();
+    window.setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+    announce("Your action plan has been downloaded as my-action-plan.txt.");
+  });
+
+  root.querySelector("[data-final-clear]").addEventListener("click", () => {
+    if (!hasText()) {
+      announce("There's nothing to clear.");
+      return;
+    }
+    if (!window.confirm("Clear everything you've written on this page? This can't be undone.")) return;
+    fields.forEach((field) => { field.value = ""; });
+    try { sessionStorage.removeItem(KEY); } catch { /* ignore */ }
+    announce("Everything you wrote has been cleared.");
+    fields[0].focus();
+  });
 }

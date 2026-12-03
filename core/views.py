@@ -2,6 +2,7 @@ from django.db.models import F
 from django.shortcuts import get_object_or_404, redirect, render
 
 from .actions import INCLUSIVE_ACTIONS, RECRUITMENT_CHECKLIST
+from .final_reflection import ACTION_PLAN_FIELDS, FINAL_QUESTIONS
 from .forms import CreateLinkForm
 from .models import CandidateLink, Concern, GuideCharacter, Resource
 from .reflection import REFLECTIONS
@@ -80,6 +81,16 @@ def next_steps(request):
         "checklist": RECRUITMENT_CHECKLIST,
     }
     return render(request, "core/next_steps.html", context)
+
+
+def final_reflection(request):
+    """
+    The last step: reflection questions, a personal action plan and a summary
+    of the journey (content in core/final_reflection.py). What people write
+    stays in their browser tab; nothing is submitted or stored here.
+    """
+    context = {"questions": FINAL_QUESTIONS, "plan_fields": ACTION_PLAN_FIELDS}
+    return render(request, "core/final_reflection.html", context)
 
 
 # --- Candidate tools -----------------------------------------------------------

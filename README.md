@@ -9,7 +9,7 @@ Hackathon prototype built with Django, Bootstrap 5 and vanilla JavaScript.
 
 | Role | Who they are | Account needed? | What they can do | What they can't do | Main pages |
 |---|---|---|---|---|---|
-| **Employer / recruiter** | The person a job seeker sends their link to. Often busy, nervous or unfamiliar with sight loss. | **No**, never | Follow the guided journey, read answers to common concerns, watch the "people at work" films, ask the AI guide by typing or voice (20 questions per 10 minutes), see next steps | See any job seeker's details or account; change any content | `/r/<slug>/`, `/`, `/concerns/`, `/fair-recruitment/`, `/next-steps/`, `/assistant/` |
+| **Employer / recruiter** | The person a job seeker sends their link to. Often busy, nervous or unfamiliar with sight loss. | **No**, never | Follow the guided journey, read answers to common concerns, watch the "people at work" films, ask the AI guide by typing or voice (20 questions per 10 minutes), see next steps, write a private action plan | See any job seeker's details or account; change any content | `/r/<slug>/`, `/`, `/concerns/`, `/fair-recruitment/`, `/next-steps/`, `/final-reflection/`, `/assistant/` |
 | **Job seeker (no account)** | A blind or partially sighted candidate who wants a link to share, without signing up | No | Choose a guide and create a shareable link; preview what the employer sees; use everything an employer can | Find their links again later (they aren't saved anywhere for them); delete a link | `/create-link/` |
 | **Job seeker (with account)** | A candidate who has registered with an email address and password | Yes (email + password only) | Everything above, plus: links they create are saved to "Your links", where they can copy, preview and delete them; choose a profile picture (a letter, an icon or their own photo) and its background colour; change their email address and password; delete their account and all its links | See whether an employer opened a link (employers should choose whether the candidate is told); see other people's links; use the admin | `/accounts/register/`, `/accounts/sign-in/`, `/accounts/my-links/`, `/accounts/settings/`, `/accounts/delete/` |
 | **Administrator** | A team member managing the prototype, created with `python manage.py createsuperuser` | Yes (superuser) | Use the Django admin to edit concerns, knowledge snippets, resources and guides (which also changes what the AI guide knows), and view or remove candidate links and user accounts | — | `/admin/` |
@@ -153,11 +153,12 @@ The steps are the same, except:
 | URL | Page | Notes |
 |---|---|---|
 | `/r/<slug>/` | A job seeker's shareable link | Remembers their chosen guide for the visit, then opens the welcome screen |
-| `/` | Welcome screen (step 1 of 4) | Introduces the guide |
-| `/concerns/` | Common questions (step 2) | Six employer concerns as cards, marked "Viewed" once read |
+| `/` | Welcome screen (step 1 of 5) | Introduces the guide |
+| `/concerns/` | Common questions (step 2) | Six employer concerns as cards that open their answers in place, with "Ask the guide about this" |
 | `/concerns/<slug>/` | One answer | "Read more", people-at-work films where relevant, next/back navigation |
-| `/fair-recruitment/` | Fair recruitment (step 3) | Key message, employers' responsibilities, a quick check before deciding |
-| `/next-steps/` | What happens next (step 4) | Next steps, people-at-work films, learn-more links |
+| `/fair-recruitment/` | Fair recruitment (step 3) | Key message, an optional three-question reflection with feedback, employers' responsibilities |
+| `/next-steps/` | What happens next (step 4) | Four practical action cards, a recruitment checklist, people-at-work films, learn-more links |
+| `/final-reflection/` | Final reflection (step 5) | Optional reflection questions and a personal action plan (print or download; kept in the browser tab only), a journey summary |
 | `/assistant/` | Ask the guide | Full-page AI chat with optional voice (also a floating panel on every other page) |
 
 ### Job seekers
