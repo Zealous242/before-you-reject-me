@@ -10,6 +10,7 @@
   <script>
     (function () {
       var c = document.documentElement.classList;
+      c.add("js");  // scripts run, so collapsible parts (e.g. question answers) may start closed
       try {
         var d = JSON.parse(localStorage.getItem("byrm-display") || "{}");
         if (d.size === "large" || d.size === "largest") c.add("text-" + d.size);

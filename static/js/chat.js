@@ -229,8 +229,22 @@
     renderAll();
     updateCount();
 
+    // The chat page can be opened with a draft question, /assistant/?q=...
+    // (the no-JavaScript fallback of the "Ask about this" buttons).
+    const draft = new URLSearchParams(window.location.search).get("q");
+    if (draft && !root.closest("dialog")) prefill(input, draft);
+
     // Small API for voice.js (Stage 5).
     root.chat = { ask, input };
+  }
+
+  // Put a draft question in the box (cut to the length limit) and tell the
+  // character counter. The visitor decides whether to send it.
+  function prefill(input, text) {
+    const max = Number(input.getAttribute("maxlength")) || 500;
+    input.value = text.trim().slice(0, max);
+    input.dispatchEvent(new Event("input"));
+    input.setSelectionRange(input.value.length, input.value.length);
   }
 
   // --- Floating dialog -------------------------------------------------------------
@@ -247,6 +261,9 @@
         event.preventDefault();
         opener = trigger;
         dialog.showModal();
+        // "Ask about this" buttons pass their topic as a draft question. It is
+        // only put in the box, never sent, so the visitor can edit it first.
+        if (trigger.dataset.chatPrefill) prefill(input, trigger.dataset.chatPrefill);
         input.focus();
         const messages = dialog.querySelector("[data-chat-messages]");
         messages.scrollTop = messages.scrollHeight;

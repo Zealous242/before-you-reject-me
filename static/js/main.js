@@ -13,6 +13,7 @@ document.addEventListener("DOMContentLoaded", () => {
   initDisplayOptions();
   initThemeToggle();
   initAvatarEditor();
+  initQuestionCards();
 
   // The account menu toggle is a link styled as a button (so it still works
   // without JavaScript). Buttons open with Space as well as Enter, so make
@@ -278,4 +279,79 @@ function initAvatarEditor() {
   });
   paintPicture();
   paintColour();
+}
+
+// Common questions page: the question cards open their answers in place
+// (Bootstrap collapse does the opening, closing and aria-expanded). This adds:
+// - the "Opened" badge and the "Questions you've opened" count, remembered in
+//   sessionStorage for this visit (nothing is sent to the server);
+// - the "Close answer" button, which returns focus to the question;
+// - opening a question from a link such as /concerns/#question-health-and-safety.
+function initQuestionCards() {
+  const cards = document.querySelectorAll("[data-question]");
+  if (!cards.length || !window.bootstrap) return;
+
+  const KEY = "byrm-opened-questions";
+  const meter = document.querySelector("[data-explore-meter]");
+  const total = meter ? Number(meter.dataset.total) : cards.length;
+  let opened;
+  try {
+    opened = new Set(JSON.parse(sessionStorage.getItem(KEY) || "[]"));
+  } catch {
+    opened = new Set();
+  }
+  // Answer pages visited this session are already marked by the server
+  cards.forEach((card) => {
+    if (card.classList.contains("is-opened")) opened.add(card.dataset.question);
+  });
+
+  function showCount(announce) {
+    const slugs = [...cards].map((card) => card.dataset.question);
+    const count = slugs.filter((slug) => opened.has(slug)).length;
+    if (!meter) return;
+    meter.querySelector("[data-explore-count]").textContent = count;
+    meter.querySelector("[data-explore-fill]").style.width = `${Math.round((count / total) * 100)}%`;
+    if (announce) {
+      meter.querySelector("[data-explore-status]").textContent = `Questions you've opened: ${count} of ${total}.`;
+    }
+  }
+
+  cards.forEach((card) => {
+    const slug = card.dataset.question;
+    const panel = card.querySelector(".collapse");
+    const toggle = card.querySelector("[data-bs-toggle='collapse']");
+    const badge = card.querySelector("[data-opened-badge]");
+    if (opened.has(slug)) {
+      card.classList.add("is-opened");
+      badge.hidden = false;
+    }
+
+    panel.addEventListener("show.bs.collapse", () => {
+      card.classList.add("is-open");
+      const isNew = !opened.has(slug);
+      opened.add(slug);
+      try { sessionStorage.setItem(KEY, JSON.stringify([...opened])); } catch { /* private mode */ }
+      card.classList.add("is-opened");
+      badge.hidden = false;
+      showCount(isNew);
+    });
+    panel.addEventListener("hide.bs.collapse", () => card.classList.remove("is-open"));
+
+    card.querySelector("[data-close-answer]")?.addEventListener("click", () => {
+      bootstrap.Collapse.getOrCreateInstance(panel, { toggle: false }).hide();
+      toggle.focus();
+    });
+  });
+
+  showCount(false);
+
+  // /concerns/#question-<slug> opens that question
+  function openFromHash() {
+    const target = location.hash ? document.getElementById(decodeURIComponent(location.hash.slice(1))) : null;
+    if (target && target.matches("[data-question]")) {
+      bootstrap.Collapse.getOrCreateInstance(target.querySelector(".collapse"), { toggle: false }).show();
+    }
+  }
+  openFromHash();
+  window.addEventListener("hashchange", openFromHash);
 }

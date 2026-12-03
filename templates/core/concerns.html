@@ -1,33 +1,137 @@
 {% extends "base.html" %}
-{% block title %}Common questions{% endblock %}
-{% block content %}
-<h1>Common questions</h1>
-<p class="lead">Choose a question to see a short answer. You can come back and explore as many as you like.</p>
-{% include "partials/guide.html" with message="Pick whichever question is on your mind. There are no wrong questions here." %}
+{% load static %}
+{% comment %}
+  Common questions (step 2 of the employer journey).
 
-{% if viewed_count %}
-<p class="viewed-summary">You've looked at {{ viewed_count }} of {{ concerns|length }} questions.</p>
+  Each question is a card that opens its answer in place, like an accordion
+  (Bootstrap's collapse plugin). Several can be open at once, so employers
+  can compare answers. The heading of each card holds a real <button> with
+  aria-expanded and aria-controls, so screen readers announce "collapsed" or
+  "expanded" (the WAI-ARIA accordion pattern).
+
+  Without JavaScript every answer is simply shown open (html.js is only set
+  when scripts run), so nothing is hidden.
+
+  The questions and answers come from the Concern model (core/fixtures/
+  content.json), the same approved text the AI guide uses; the answer page
+  (/concerns/<slug>/) still exists for links, films of people at work and
+  "Next question" browsing.
+
+  "Questions you've opened" is counted in the browser (sessionStorage, see
+  static/js/main.js), plus any answer pages already visited this session.
+  It only counts what's been opened; it never claims anything was learned.
+{% endcomment %}
+{% block title %}Common questions{% endblock %}
+{% block body_class %} class="page-concerns"{% endblock %}
+
+{% block content %}
+{% with guide_name=guide.name|default:"our guide" %}
+
+{# --- Introduction ---------------------------------------------------------- #}
+<header class="questions-intro" aria-labelledby="questions-title">
+  <div class="questions-intro__text">
+    <p class="eyebrow">For employers · {{ concerns|length }} questions</p>
+    <h1 id="questions-title" class="questions-intro__title">Common questions about sight loss and employment</h1>
+    <p class="questions-intro__lead">Explore some of the questions employers commonly ask about employing blind and partially sighted people. Discover the answers, challenge assumptions and learn how to create a more inclusive workplace.</p>
+  </div>
+  {% if guide %}
+  <figure class="questions-intro__guide">
+    <img src="{% static guide.image %}" alt="{{ guide.alt_text }}" width="120" height="120">
+    <figcaption class="questions-intro__bubble">
+      <span class="questions-intro__name">{{ guide.name }} says:</span>
+      Not sure where to start? Explore the questions below and discover what employers should know.
+    </figcaption>
+  </figure>
+  {% endif %}
+</header>
+
+{% if concerns %}
+{# --- How many questions have been opened ------------------------------------ #}
+<div class="explore-meter" data-explore-meter data-total="{{ concerns|length }}">
+  <p class="explore-meter__text" id="explore-meter-text">
+    Questions you've opened: <strong data-explore-count>{{ viewed_count }}</strong> of {{ concerns|length }}
+  </p>
+  <div class="explore-meter__bar" aria-hidden="true">
+    <span class="explore-meter__fill" data-explore-fill style="width: {% widthratio viewed_count concerns|length 100 %}%"></span>
+  </div>
+  {# Announced when a question is opened for the first time #}
+  <p class="visually-hidden" role="status" aria-live="polite" data-explore-status></p>
+</div>
 {% endif %}
 
-<ul class="concern-grid list-unstyled mt-3">
-  {% for concern in concerns %}
-  <li>
-    <a class="concern-card{% if concern.slug in viewed %} is-viewed{% endif %}" href="{{ concern.get_absolute_url }}">
-      {% if concern.icon %}<span class="concern-card__icon">{% include "icons/"|add:concern.icon|add:".svg" %}</span>{% endif %}
-      <h2 class="concern-card__title">{{ concern.question }}</h2>
-      <p class="concern-card__summary">{{ concern.summary }}</p>
-      {% if concern.slug in viewed %}
-      <span class="viewed-badge"><span aria-hidden="true">✓ </span>Viewed</span>
-      {% endif %}
-    </a>
-  </li>
-  {% empty %}
-  <li>No questions have been added yet.</li>
-  {% endfor %}
-</ul>
+{# --- The questions ----------------------------------------------------------- #}
+<section aria-labelledby="questions-list-title">
+  <h2 id="questions-list-title" class="visually-hidden">Questions</h2>
+  <p class="questions-hint">Choose a question to open its answer. You can open as many as you like.</p>
 
-<div class="d-flex flex-wrap align-items-center gap-3 mt-4">
-  <a class="btn btn-primary btn-lg" href="{% url 'core:fair_recruitment' %}">Continue to fair recruitment</a>
-  <a href="{% url 'assistant:chat_page' %}" data-open-chat>Have a different question? Ask the guide</a>
-</div>
+  <ol class="question-grid row row-cols-1 row-cols-md-2 g-3 g-lg-4 align-items-start list-unstyled">
+    {% for concern in concerns %}
+    <li class="col">
+      <article class="question-card{% if concern.slug in viewed %} is-opened{% endif %}" id="question-{{ concern.slug }}" data-question="{{ concern.slug }}">
+        <h3 class="question-card__heading">
+          <button type="button" class="question-card__toggle collapsed"
+                  data-bs-toggle="collapse" data-bs-target="#answer-{{ concern.slug }}"
+                  aria-expanded="false" aria-controls="answer-{{ concern.slug }}">
+            <span class="question-card__num" aria-hidden="true">{{ forloop.counter }}</span>
+            {% if concern.icon %}<span class="concern-card__icon">{% include "icons/"|add:concern.icon|add:".svg" %}</span>{% endif %}
+            <span class="question-card__body">
+              <span class="question-card__title"><span class="visually-hidden">Question {{ forloop.counter }}: </span>{{ concern.question }}</span>
+              <span class="question-card__summary">{{ concern.summary }}</span>
+            </span>
+            {# Visible state text and a chevron, so "open" never relies on colour; screen readers get aria-expanded instead #}
+            <span class="question-card__state" aria-hidden="true">
+              <span class="question-card__state-show">Show answer</span><span class="question-card__state-hide">Hide answer</span>
+              <span class="question-card__chevron"></span>
+            </span>
+          </button>
+        </h3>
+        <p class="question-card__opened" data-opened-badge{% if concern.slug not in viewed %} hidden{% endif %}><span aria-hidden="true">✓ </span>Opened</p>
+
+        <div class="collapse question-card__panel" id="answer-{{ concern.slug }}">
+          <div class="question-card__answer">
+            {% for para in concern.answer_paragraphs %}<p>{{ para }}</p>{% endfor %}
+            {% if concern.detail %}
+            <details class="question-card__more">
+              <summary>Read more<span class="visually-hidden"> about this question</span></summary>
+              {% for para in concern.detail_paragraphs %}<p>{{ para }}</p>{% endfor %}
+            </details>
+            {% endif %}
+            {% if concern.published_resources %}
+            <p class="question-card__films">
+              <a href="{{ concern.get_absolute_url }}#resources-heading">See films of people at work<span class="visually-hidden"> for this question</span></a>
+            </p>
+            {% endif %}
+          </div>
+          <div class="question-card__actions">
+            <a class="btn btn-primary" href="{% url 'assistant:chat_page' %}?q={{ concern.question|urlencode }}"
+               data-open-chat data-chat-prefill="Tell me more about this question: {{ concern.question }}">
+              Ask {{ guide_name }} about this<span class="visually-hidden">: {{ concern.question }}</span>
+            </a>
+            {# Closes this answer and returns focus to the question (main.js) #}
+            <button type="button" class="btn btn-outline-primary" data-close-answer>
+              Close answer<span class="visually-hidden">: {{ concern.question }}</span>
+            </button>
+          </div>
+        </div>
+      </article>
+    </li>
+    {% empty %}
+    <li class="col">No questions have been added yet.</li>
+    {% endfor %}
+  </ol>
+</section>
+
+{# --- Next step --------------------------------------------------------------- #}
+<section class="next-step-cta" aria-labelledby="next-step-title">
+  <div class="next-step-cta__text">
+    <h2 id="next-step-title" class="next-step-cta__title">Ready to challenge your assumptions?</h2>
+    <p class="mb-0">Understanding sight loss is the first step towards making fairer recruitment decisions. Continue to explore how you can make your recruitment process more inclusive.</p>
+  </div>
+  <div class="next-step-cta__actions">
+    <a class="btn btn-accent btn-lg" href="{% url 'core:fair_recruitment' %}">Explore Fair Recruitment{% include "icons/arrow-right.svg" %}</a>
+    <a class="next-step-cta__link" href="{% url 'assistant:chat_page' %}" data-open-chat>Have a different question? Ask {{ guide_name }}</a>
+  </div>
+</section>
+
+{% endwith %}
 {% endblock %}

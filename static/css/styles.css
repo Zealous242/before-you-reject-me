@@ -1710,3 +1710,247 @@ html.theme-dark .site-header .navbar-toggler-icon { filter: invert(1); }
   .is-current .journey-progress__num { forced-color-adjust: none; background: Highlight; color: HighlightText; }
   .journey-progress__item:not(:last-child)::after { border-top-color: CanvasText; }
 }
+
+/* ==========================================================================
+   Common questions page (templates/core/concerns.html, body.page-concerns)
+   Question cards open their answers in place (Bootstrap collapse); the
+   behaviour is in static/js/main.js, initQuestionCards().
+
+   The parts are written as reusable components:
+     .questions-intro  page introduction with a small guide figure
+     .explore-meter    "Questions you have opened: 2 of 6" with a bar
+     .question-card    a card that expands to show its answer
+     .next-step-cta    navy closing panel with an amber button
+     .btn-accent       amber button with navy text
+
+   Contrast (light): navy text on white 11.4:1, dark teal "Show answer"
+   6.8:1, navy on amber 6.4:1, white on the navy panel 11.4:1. An open card
+   is marked by a teal border, "Hide answer" and an upturned chevron, so it
+   never relies on colour alone.
+   ========================================================================== */
+.page-concerns main :is(h1, h2, h3) { font-family: var(--byrm-font-heading); letter-spacing: -0.01em; }
+.page-concerns .eyebrow { background: var(--byrm-accent-soft); color: var(--byrm-navy); }
+html.high-contrast .page-concerns .eyebrow { border: 2px solid var(--byrm-navy); }
+
+/* --- Amber button (on navy or white) --- */
+.btn-accent {
+  --bs-btn-bg: var(--byrm-brand-amber);
+  --bs-btn-border-color: var(--byrm-brand-amber);
+  --bs-btn-color: var(--byrm-brand-navy);
+  --bs-btn-hover-bg: #f7cd96;               /* navy text 8:1 */
+  --bs-btn-hover-border-color: #f7cd96;
+  --bs-btn-hover-color: var(--byrm-brand-navy);
+  --bs-btn-active-bg: #f7cd96;
+  --bs-btn-active-border-color: var(--byrm-brand-navy);
+  --bs-btn-active-color: var(--byrm-brand-navy);
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  min-height: 3.25rem;
+}
+.btn-accent:hover { text-decoration: underline; text-underline-offset: 0.2em; }
+.btn-accent .icon { width: 1em; height: 1em; flex: 0 0 auto; }
+html.high-contrast .btn-accent {
+  --bs-btn-bg: #ffffff; --bs-btn-border-color: #000000; --bs-btn-color: #000000;
+  --bs-btn-hover-bg: #ffffff; --bs-btn-hover-border-color: #000000; --bs-btn-hover-color: #000000;
+  --bs-btn-active-bg: #ffffff; --bs-btn-active-color: #000000;
+  border-width: 3px;
+}
+
+/* --- Introduction --- */
+.questions-intro {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1.5rem 2.5rem;
+  background: var(--byrm-white);
+  border: 2px solid var(--byrm-blue-soft);
+  border-radius: 1.5rem;
+  padding: clamp(1.5rem, 4vw, 2.75rem);
+  margin-bottom: 1.5rem;
+}
+.questions-intro__text { flex: 1 1 28rem; min-width: 0; }
+.questions-intro__title { font-size: clamp(1.9rem, 4.2vw, 2.8rem); font-weight: 800; line-height: 1.15; margin-bottom: 1rem; }
+.questions-intro__lead { font-size: clamp(1.1rem, 2vw, 1.25rem); max-width: 44rem; margin: 0; }
+.questions-intro__guide { flex: 0 1 23rem; margin: 0; display: flex; align-items: center; gap: 1rem; }
+.questions-intro__guide img {
+  flex: 0 0 auto;
+  width: 6.5rem;
+  height: 6.5rem;
+  border-radius: 50%;
+  border: 5px solid var(--byrm-accent);
+  background: var(--byrm-white);
+  padding: 0.35rem;
+}
+.questions-intro__bubble {
+  background: var(--byrm-blue-pale);
+  border: 2px solid var(--byrm-blue-soft);
+  border-radius: 1rem;
+  padding: 0.75rem 1rem;
+}
+.questions-intro__name { display: block; font-weight: 700; color: var(--byrm-navy); }
+@media (max-width: 575.98px) {
+  .questions-intro__guide img { width: 5rem; height: 5rem; }
+}
+
+/* --- Opened-questions meter --- */
+.explore-meter {
+  background: var(--byrm-white);
+  border: 2px solid var(--byrm-blue-soft);
+  border-radius: var(--byrm-radius);
+  padding: 0.9rem 1.25rem;
+  margin-bottom: 1.5rem;
+  max-width: 34rem;
+}
+.explore-meter__text { margin: 0 0 0.5rem; font-weight: 600; }
+.explore-meter__bar { height: 0.6rem; border-radius: 999px; background: var(--byrm-blue-soft); overflow: hidden; }
+.explore-meter__fill { display: block; height: 100%; background: var(--byrm-blue); border-radius: 999px; transition: width 0.3s ease; }
+html.high-contrast .explore-meter__bar { background: var(--byrm-white); border: 2px solid var(--byrm-navy); height: 0.9rem; }
+html.high-contrast .explore-meter__fill { background: var(--byrm-navy); }
+.questions-hint { font-weight: 600; margin-bottom: 1rem; }
+
+/* --- Question cards --- */
+.question-grid { margin-bottom: 0; }
+.question-card {
+  position: relative;
+  background: var(--byrm-white);
+  border: 2px solid var(--byrm-blue-soft);
+  border-top-width: 6px;
+  border-radius: var(--byrm-radius);
+  box-shadow: 0 2px 6px rgba(23, 61, 85, 0.06);
+  transition: border-color 0.15s, box-shadow 0.15s, transform 0.15s;
+}
+.question-card:hover { border-color: var(--byrm-blue); }
+.question-card:not(.is-open):hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(23, 61, 85, 0.1); }
+.question-card.is-open { border-color: var(--byrm-blue); box-shadow: 0 6px 16px rgba(23, 61, 85, 0.1); }
+.question-card__heading { margin: 0; font-size: inherit; }
+.question-card__toggle {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  padding: 1.25rem 1.25rem 1rem;
+  background: transparent;
+  border: 0;
+  border-radius: calc(var(--byrm-radius) - 4px);
+  color: var(--byrm-navy);
+  text-align: left;
+  cursor: pointer;
+}
+.question-card__num {
+  display: inline-grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 50%;
+  background: var(--byrm-brand-amber);
+  color: var(--byrm-brand-navy);
+  font-family: var(--byrm-font-heading);
+  font-weight: 800;
+}
+.question-card__toggle .concern-card__icon { margin: 0; }
+.question-card__body { flex: 1 0 100%; display: block; }
+.question-card__title {
+  display: block;
+  font-family: var(--byrm-font-heading);
+  font-size: 1.3rem;
+  font-weight: 800;
+  line-height: 1.25;
+  margin-bottom: 0.35rem;
+}
+.question-card__summary { display: block; font-size: 1.05rem; }
+.question-card__toggle:hover .question-card__title { text-decoration: underline; text-underline-offset: 0.2em; }
+.question-card__state {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--byrm-blue-dark);
+  font-weight: 700;
+}
+.question-card__state-hide { display: none; }
+.question-card__toggle[aria-expanded="true"] .question-card__state-show { display: none; }
+.question-card__toggle[aria-expanded="true"] .question-card__state-hide { display: inline; }
+/* Chevron drawn with borders: points down when closed, up when open */
+.question-card__chevron {
+  width: 0.6rem;
+  height: 0.6rem;
+  border-right: 3px solid currentColor;
+  border-bottom: 3px solid currentColor;
+  transform: translateY(-0.15rem) rotate(45deg);
+  transition: transform 0.2s;
+}
+.question-card__toggle[aria-expanded="true"] .question-card__chevron { transform: translateY(0.15rem) rotate(-135deg); }
+.question-card__opened {
+  position: absolute;
+  top: 1.35rem;
+  right: 1.25rem;
+  margin: 0;
+  padding: 0.1rem 0.65rem;
+  border-radius: 999px;
+  background: var(--byrm-chrome);
+  color: var(--byrm-on-chrome);
+  font-size: 0.9rem;
+  font-weight: 600;
+  pointer-events: none;   /* clicks fall through to the question button */
+}
+html.high-contrast .question-card__opened { border: 2px solid var(--byrm-on-chrome); }
+.question-card__panel { border-top: 2px dashed var(--byrm-blue-soft); }
+.question-card__answer { padding: 1.25rem 1.25rem 0; font-size: 1.08rem; }
+.question-card__answer p { max-width: 42rem; }
+.question-card__more { margin-bottom: 1rem; }
+.question-card__more summary { font-weight: 700; color: var(--byrm-blue-dark); cursor: pointer; }
+.question-card__more p { margin-top: 0.75rem; }
+.question-card__films a { font-weight: 600; }
+.question-card__actions { display: flex; flex-wrap: wrap; gap: 0.75rem; padding: 0.25rem 1.25rem 1.25rem; }
+.question-card__actions .btn { min-height: 2.75rem; display: inline-flex; align-items: center; }
+/* Without JavaScript nothing can be toggled, so every answer shows */
+html:not(.js) .question-card__panel.collapse { display: block; }
+html:not(.js) .question-card__state, html:not(.js) [data-close-answer] { display: none; }
+/* Phones: buttons fill the card width, and the badge sits under the summary */
+@media (max-width: 575.98px) {
+  .question-card__actions .btn { flex: 1 1 100%; justify-content: center; }
+  .question-card__opened { position: static; display: inline-block; margin: 0 1.25rem 1rem; }
+}
+/* Larger text: the badge moves into the flow so it never covers the title,
+   and the largest text has one card per row so answers stay readable */
+html:is(.text-large, .text-largest) .question-card__opened { position: static; display: inline-block; margin: 0 1.25rem 1rem; }
+html.text-largest .question-grid > .col { flex: 0 0 100%; max-width: 100%; }
+html.high-contrast :is(.question-card, .questions-intro, .questions-intro__bubble, .explore-meter) { border-color: var(--byrm-navy); box-shadow: none; }
+html.high-contrast .question-card.is-open { border-top-width: 10px; }
+html.high-contrast .question-card__num { background: var(--byrm-white); color: var(--byrm-navy); border: 2px solid var(--byrm-navy); }
+html.high-contrast .question-card__panel { border-top-color: var(--byrm-navy); }
+
+/* --- Closing call to action --- */
+.next-step-cta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem 2.5rem;
+  margin-top: clamp(2.5rem, 6vw, 4rem);
+  padding: clamp(1.5rem, 4vw, 2.75rem);
+  border-radius: 1.5rem;
+  background: var(--byrm-chrome);
+  color: var(--byrm-on-chrome);
+  border-left: 10px solid var(--byrm-brand-amber);
+}
+.next-step-cta__text { flex: 1 1 26rem; min-width: 0; }
+.next-step-cta__title { color: var(--byrm-on-chrome); font-size: clamp(1.6rem, 3vw, 2.1rem); font-weight: 800; }
+.next-step-cta__actions { display: flex; flex-direction: column; align-items: flex-start; gap: 1rem; }
+.next-step-cta__link { color: var(--byrm-on-chrome); font-weight: 600; text-decoration: underline; text-underline-offset: 0.2em; }
+.next-step-cta__link:hover { color: var(--byrm-on-chrome); text-decoration-thickness: 3px; }
+html.high-contrast .next-step-cta { border: 3px solid var(--byrm-on-chrome); }
+@media (max-width: 575.98px) {
+  .next-step-cta__actions, .next-step-cta__actions .btn { width: 100%; }
+}
+
+@media (forced-colors: active) {
+  .questions-intro, .explore-meter, .question-card, .next-step-cta { border: 2px solid CanvasText; }
+  .question-card.is-open { border-top-width: 10px; }
+  .explore-meter__bar { border: 1px solid CanvasText; }
+  .explore-meter__fill { forced-color-adjust: none; background: Highlight; }
+  .question-card__num { border: 2px solid CanvasText; }
+}

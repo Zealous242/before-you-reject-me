@@ -1,6 +1,7 @@
 import re
 from django.test import TestCase
 from django.urls import reverse
+from django.utils.html import escape
 
 from .models import CandidateLink, Concern, GuideCharacter, Resource
 
@@ -43,7 +44,7 @@ class JourneyTests(TestCase):
         self.client.get(concern.get_absolute_url())
         response = self.client.get(reverse("core:concerns"))
         self.assertIn(concern.slug, response.context["viewed"])
-        self.assertContains(response, "You've looked at 1 of 6 questions.")
+        self.assertContains(response, "<strong data-explore-count>1</strong> of 6")
 
     def test_progress_marks_current_step(self):
         response = self.client.get(reverse("core:fair_recruitment"))
@@ -441,3 +442,54 @@ class NavigationAndProgressTests(TestCase):
         html = self.client.get(reverse("core:fair_recruitment")).content.decode()
         self.assertLess(html.index("</header>"), html.index('class="journey-progress"'))
         self.assertLess(html.index('class="journey-progress"'), html.index('<main id="main-content"'))
+
+
+class CommonQuestionsPageTests(TestCase):
+    """The question cards open their answers in place (Bootstrap collapse)."""
+
+    fixtures = ["content"]
+
+    def setUp(self):
+        self.response = self.client.get(reverse("core:concerns"))
+        self.html = self.response.content.decode()
+
+    def test_intro_and_page_class(self):
+        self.assertContains(self.response, "<h1 id=\"questions-title\" class=\"questions-intro__title\">Common questions about sight loss and employment</h1>", html=False)
+        self.assertContains(self.response, 'class="page-concerns"')
+        self.assertContains(self.response, "Not sure where to start?")
+
+    def test_every_question_is_an_accessible_toggle(self):
+        for concern in Concern.objects.filter(is_published=True):
+            with self.subTest(slug=concern.slug):
+                self.assertRegex(
+                    self.html,
+                    rf'data-bs-target="#answer-{concern.slug}"\s+aria-expanded="false" aria-controls="answer-{concern.slug}"',
+                )
+                self.assertIn(f'<div class="collapse question-card__panel" id="answer-{concern.slug}">', self.html)
+        self.assertEqual(self.html.count('class="question-card__toggle collapsed"'), 6)
+
+    def test_answers_are_on_the_page_unchanged(self):
+        for concern in Concern.objects.filter(is_published=True):
+            for para in concern.answer_paragraphs + concern.detail_paragraphs:
+                with self.subTest(slug=concern.slug):
+                    self.assertIn(escape(para), self.html)
+
+    def test_ask_the_guide_about_each_question(self):
+        self.assertContains(self.response, 'data-chat-prefill="Tell me more about this question: What about health and safety?"')
+        self.assertContains(self.response, 'href="/assistant/?q=What%20about%20health%20and%20safety%3F"')
+        self.assertEqual(self.html.count("Ask Olly about this"), 6)
+
+    def test_opened_count_and_badges(self):
+        self.assertIn("Questions you've opened: <strong data-explore-count>0</strong> of 6", self.html.replace("&#x27;", "'"))
+        self.client.get(reverse("core:concern_detail", args=["health-and-safety"]))
+        html = self.client.get(reverse("core:concerns")).content.decode().replace("&#x27;", "'")
+        self.assertIn("<strong data-explore-count>1</strong> of 6", html)
+        self.assertIn('id="question-health-and-safety" data-question="health-and-safety"', html)
+        self.assertIn('question-card is-opened', html)
+
+    def test_next_step_goes_to_fair_recruitment(self):
+        self.assertContains(self.response, "Ready to challenge your assumptions?")
+        self.assertRegex(self.html, r'<a class="btn btn-accent btn-lg" href="/fair-recruitment/">Explore Fair Recruitment')
+
+    def test_films_link_only_where_there_are_films(self):
+        self.assertEqual(self.html.count("See films of people at work"), 2)
