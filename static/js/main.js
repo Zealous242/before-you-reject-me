@@ -14,6 +14,7 @@ document.addEventListener("DOMContentLoaded", () => {
   initThemeToggle();
   initAvatarEditor();
   initQuestionCards();
+  initReflection();
 
   // The account menu toggle is a link styled as a button (so it still works
   // without JavaScript). Buttons open with Space as well as Enter, so make
@@ -354,4 +355,117 @@ function initQuestionCards() {
   }
   openFromHash();
   window.addEventListener("hashchange", openFromHash);
+}
+
+// Fair recruitment page: the optional reflection exercise.
+// Bootstrap collapse opens and closes each card (and sets aria-expanded).
+// This adds:
+// - "explored": a card counts once it has been opened. The count says only
+//   that a question was opened, never that it was understood or agreed with;
+// - feedback for the chosen answer, copied into a polite live region so
+//   screen readers read it;
+// - remembering opened cards and choices in this browser tab only
+//   (sessionStorage). Nothing is sent to the server.
+function initReflection() {
+  const cards = document.querySelectorAll("[data-reflect]");
+  if (!cards.length || !window.bootstrap) return;
+
+  const KEY = "byrm-reflection";
+  let saved;
+  try {
+    saved = JSON.parse(sessionStorage.getItem(KEY) || "{}");
+  } catch {
+    saved = {};
+  }
+  const explored = new Set(saved.explored || []);
+  const answers = saved.answers || {};
+  const save = () => {
+    try {
+      sessionStorage.setItem(KEY, JSON.stringify({ explored: [...explored], answers }));
+    } catch { /* private browsing: just don't remember */ }
+  };
+
+  const progress = document.querySelector("[data-reflect-progress]");
+  const total = progress ? Number(progress.dataset.total) : cards.length;
+
+  function showProgress(announce) {
+    if (!progress) return;
+    const count = [...cards].filter((card) => explored.has(card.dataset.reflect)).length;
+    progress.querySelector("[data-reflect-count]").textContent = count;
+    progress.querySelectorAll("[data-reflect-step]").forEach((step) => {
+      const done = explored.has(step.dataset.reflectStep);
+      step.classList.toggle("is-explored", done);
+      step.querySelector("[data-reflect-state]").textContent = done ? "Explored" : "Not explored yet";
+    });
+    if (announce) {
+      progress.querySelector("[data-reflect-status]").textContent = `Reflection progress: ${count} of ${total} questions explored.`;
+    }
+  }
+
+  cards.forEach((card) => {
+    const slug = card.dataset.reflect;
+    const panel = card.querySelector(".collapse");
+    const badge = card.querySelector("[data-reflect-badge]");
+    const feedback = card.querySelector("[data-reflect-feedback]");
+    const clear = card.querySelector("[data-reflect-clear]");
+    const radios = card.querySelectorAll("input[type=radio]");
+
+    function markExplored() {
+      badge.hidden = false;
+      card.classList.add("is-explored");
+    }
+
+    // Show the feedback for a choice (or clear it when value is empty)
+    function showFeedback(value) {
+      feedback.replaceChildren();
+      clear.hidden = !value;
+      if (!value) return;
+      const source = card.querySelector(`[data-feedback="${value}"]`);
+      if (!source) return;
+      const title = document.createElement("p");
+      title.className = "reflect-feedback__title";
+      title.textContent = "Something to consider";
+      const text = document.createElement("p");
+      text.className = "mb-0";
+      text.textContent = source.textContent;
+      feedback.append(title, text);
+    }
+
+    if (explored.has(slug)) markExplored();
+    if (answers[slug]) {
+      const radio = card.querySelector(`input[value="${answers[slug]}"]`);
+      if (radio) {
+        radio.checked = true;
+        showFeedback(answers[slug]);
+      }
+    }
+
+    panel.addEventListener("show.bs.collapse", () => {
+      card.classList.add("is-open");
+      const isNew = !explored.has(slug);
+      explored.add(slug);
+      save();
+      markExplored();
+      showProgress(isNew);
+    });
+    panel.addEventListener("hide.bs.collapse", () => card.classList.remove("is-open"));
+
+    radios.forEach((radio) => {
+      radio.addEventListener("change", () => {
+        answers[slug] = radio.value;
+        save();
+        showFeedback(radio.value);
+      });
+    });
+
+    clear.addEventListener("click", () => {
+      radios.forEach((radio) => { radio.checked = false; });
+      delete answers[slug];
+      save();
+      showFeedback("");
+      radios[0].focus();
+    });
+  });
+
+  showProgress(false);
 }

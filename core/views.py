@@ -3,6 +3,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 
 from .forms import CreateLinkForm
 from .models import CandidateLink, Concern, GuideCharacter, Resource
+from .reflection import REFLECTIONS
 
 VIEWED_SESSION_KEY = "viewed_concerns"
 
@@ -66,7 +67,8 @@ def concern_detail(request, slug):
 
 
 def fair_recruitment(request):
-    return render(request, "core/fair_recruitment.html")
+    """Reflection exercise before deciding (content in core/reflection.py)."""
+    return render(request, "core/fair_recruitment.html", {"reflections": REFLECTIONS})
 
 
 def next_steps(request):

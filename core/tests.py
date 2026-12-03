@@ -454,7 +454,7 @@ class CommonQuestionsPageTests(TestCase):
         self.html = self.response.content.decode()
 
     def test_intro_and_page_class(self):
-        self.assertContains(self.response, "<h1 id=\"questions-title\" class=\"questions-intro__title\">Common questions about sight loss and employment</h1>", html=False)
+        self.assertContains(self.response, "<h1 id=\"questions-title\" class=\"page-intro__title\">Common questions about sight loss and employment</h1>", html=False)
         self.assertContains(self.response, 'class="page-concerns"')
         self.assertContains(self.response, "Not sure where to start?")
 
@@ -493,3 +493,67 @@ class CommonQuestionsPageTests(TestCase):
 
     def test_films_link_only_where_there_are_films(self):
         self.assertEqual(self.html.count("See films of people at work"), 2)
+
+
+class FairRecruitmentPageTests(TestCase):
+    """The optional reflection exercise on the Fair recruitment page."""
+
+    fixtures = ["content"]
+
+    def setUp(self):
+        from .reflection import REFLECTIONS
+
+        self.reflections = REFLECTIONS
+        self.response = self.client.get(reverse("core:fair_recruitment"))
+        self.html = self.response.content.decode()
+
+    def test_the_three_original_questions_are_kept(self):
+        self.assertEqual(len(self.reflections), 3)
+        for question in [
+            "Does the candidate meet the essential criteria for the role?",
+            "Is any doubt I have based on evidence, or on an assumption about sight loss?",
+            "Is there something I should ask the candidate, rather than guess?",
+        ]:
+            self.assertIn(escape(question), self.html)
+
+    def test_intro(self):
+        self.assertContains(self.response, "Pause. Reflect. Recruit fairly.")
+        self.assertContains(self.response, 'class="page-fair"')
+
+    def test_each_card_is_an_accessible_toggle(self):
+        for r in self.reflections:
+            with self.subTest(slug=r["slug"]):
+                self.assertRegex(
+                    self.html,
+                    rf'data-bs-target="#reflect-{r["slug"]}-panel"\s+aria-expanded="false" aria-controls="reflect-{r["slug"]}-panel"',
+                )
+
+    def test_every_choice_has_a_label_and_feedback(self):
+        for r in self.reflections:
+            self.assertIn(f"<legend", self.html)
+            for value, label, feedback in r["options"]:
+                with self.subTest(slug=r["slug"], value=value):
+                    input_id = f'reflect-{r["slug"]}-{value}'
+                    self.assertIn(f'id="{input_id}" value="{value}"', self.html)
+                    self.assertIn(f'<label class="reflect-choice__label" for="{input_id}">{escape(label)}</label>', self.html)
+                    self.assertIn(f'data-feedback="{value}">{escape(feedback)}</p>', self.html)
+        # The feedback areas are live regions that start empty
+        self.assertEqual(self.html.count('<div class="reflect-feedback" data-reflect-feedback aria-live="polite"></div>'), 3)
+
+    def test_choices_are_optional_and_not_judgemental(self):
+        self.assertNotIn("required", re.sub(r"requirements?", "", self.html.split('class="reflection"')[1].split("</section>")[0]))
+        text = " ".join(f for r in self.reflections for _, _, f in r["options"]).lower()
+        for word in ["wrong", "should be ashamed", "discriminat", "illegal"]:
+            self.assertNotIn(word, text)
+
+    def test_progress_and_ask_the_guide(self):
+        self.assertIn("Reflection progress: <strong data-reflect-count>0</strong> of 3 questions explored", self.html)
+        self.assertEqual(self.html.count("Not explored yet"), 3)
+        self.assertEqual(self.html.count("Ask Olly about this"), 3)
+        self.assertIn('href="/assistant/?q=Does%20the%20candidate%20meet%20the%20essential%20criteria%20for%20the%20role%3F"', self.html)
+
+    def test_learning_points_and_next_steps(self):
+        for title in ["Assess skills, not assumptions", "Consider reasonable adjustments", "Ask, don&#x27;t assume", "Focus on potential"]:
+            self.assertIn(title.replace("&#x27;", "'"), self.html.replace("&#x27;", "'"))
+        self.assertContains(self.response, "Before making your next recruitment decision…")
+        self.assertRegex(self.html, r'<a class="btn btn-accent btn-lg" href="/next-steps/">Continue to Next Steps')

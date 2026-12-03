@@ -1717,7 +1717,7 @@ html.theme-dark .site-header .navbar-toggler-icon { filter: invert(1); }
    behaviour is in static/js/main.js, initQuestionCards().
 
    The parts are written as reusable components:
-     .questions-intro  page introduction with a small guide figure
+     .page-intro  page introduction with a small guide figure
      .explore-meter    "Questions you have opened: 2 of 6" with a bar
      .question-card    a card that expands to show its answer
      .next-step-cta    navy closing panel with an amber button
@@ -1728,9 +1728,9 @@ html.theme-dark .site-header .navbar-toggler-icon { filter: invert(1); }
    is marked by a teal border, "Hide answer" and an upturned chevron, so it
    never relies on colour alone.
    ========================================================================== */
-.page-concerns main :is(h1, h2, h3) { font-family: var(--byrm-font-heading); letter-spacing: -0.01em; }
-.page-concerns .eyebrow { background: var(--byrm-accent-soft); color: var(--byrm-navy); }
-html.high-contrast .page-concerns .eyebrow { border: 2px solid var(--byrm-navy); }
+:is(.page-concerns, .page-fair) main :is(h1, h2, h3) { font-family: var(--byrm-font-heading); letter-spacing: -0.01em; }
+:is(.page-concerns, .page-fair) .eyebrow { background: var(--byrm-accent-soft); color: var(--byrm-navy); }
+html.high-contrast :is(.page-concerns, .page-fair) .eyebrow { border: 2px solid var(--byrm-navy); }
 
 /* --- Amber button (on navy or white) --- */
 .btn-accent {
@@ -1760,7 +1760,7 @@ html.high-contrast .btn-accent {
 }
 
 /* --- Introduction --- */
-.questions-intro {
+.page-intro {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -1771,11 +1771,11 @@ html.high-contrast .btn-accent {
   padding: clamp(1.5rem, 4vw, 2.75rem);
   margin-bottom: 1.5rem;
 }
-.questions-intro__text { flex: 1 1 28rem; min-width: 0; }
-.questions-intro__title { font-size: clamp(1.9rem, 4.2vw, 2.8rem); font-weight: 800; line-height: 1.15; margin-bottom: 1rem; }
-.questions-intro__lead { font-size: clamp(1.1rem, 2vw, 1.25rem); max-width: 44rem; margin: 0; }
-.questions-intro__guide { flex: 0 1 23rem; margin: 0; display: flex; align-items: center; gap: 1rem; }
-.questions-intro__guide img {
+.page-intro__text { flex: 1 1 28rem; min-width: 0; }
+.page-intro__title { font-size: clamp(1.9rem, 4.2vw, 2.8rem); font-weight: 800; line-height: 1.15; margin-bottom: 1rem; }
+.page-intro__lead { font-size: clamp(1.1rem, 2vw, 1.25rem); max-width: 44rem; margin: 0; }
+.page-intro__guide { flex: 0 1 23rem; margin: 0; display: flex; align-items: center; gap: 1rem; }
+.page-intro__guide img {
   flex: 0 0 auto;
   width: 6.5rem;
   height: 6.5rem;
@@ -1784,15 +1784,15 @@ html.high-contrast .btn-accent {
   background: var(--byrm-white);
   padding: 0.35rem;
 }
-.questions-intro__bubble {
+.page-intro__bubble {
   background: var(--byrm-blue-pale);
   border: 2px solid var(--byrm-blue-soft);
   border-radius: 1rem;
   padding: 0.75rem 1rem;
 }
-.questions-intro__name { display: block; font-weight: 700; color: var(--byrm-navy); }
+.page-intro__name { display: block; font-weight: 700; color: var(--byrm-navy); }
 @media (max-width: 575.98px) {
-  .questions-intro__guide img { width: 5rem; height: 5rem; }
+  .page-intro__guide img { width: 5rem; height: 5rem; }
 }
 
 /* --- Opened-questions meter --- */
@@ -1918,7 +1918,7 @@ html:not(.js) .question-card__state, html:not(.js) [data-close-answer] { display
    and the largest text has one card per row so answers stay readable */
 html:is(.text-large, .text-largest) .question-card__opened { position: static; display: inline-block; margin: 0 1.25rem 1rem; }
 html.text-largest .question-grid > .col { flex: 0 0 100%; max-width: 100%; }
-html.high-contrast :is(.question-card, .questions-intro, .questions-intro__bubble, .explore-meter) { border-color: var(--byrm-navy); box-shadow: none; }
+html.high-contrast :is(.question-card, .page-intro, .page-intro__bubble, .explore-meter) { border-color: var(--byrm-navy); box-shadow: none; }
 html.high-contrast .question-card.is-open { border-top-width: 10px; }
 html.high-contrast .question-card__num { background: var(--byrm-white); color: var(--byrm-navy); border: 2px solid var(--byrm-navy); }
 html.high-contrast .question-card__panel { border-top-color: var(--byrm-navy); }
@@ -1948,9 +1948,222 @@ html.high-contrast .next-step-cta { border: 3px solid var(--byrm-on-chrome); }
 }
 
 @media (forced-colors: active) {
-  .questions-intro, .explore-meter, .question-card, .next-step-cta { border: 2px solid CanvasText; }
+  .page-intro, .explore-meter, .question-card, .next-step-cta { border: 2px solid CanvasText; }
   .question-card.is-open { border-top-width: 10px; }
   .explore-meter__bar { border: 1px solid CanvasText; }
   .explore-meter__fill { forced-color-adjust: none; background: Highlight; }
   .question-card__num { border: 2px solid CanvasText; }
+}
+
+/* ==========================================================================
+   Fair recruitment page (templates/core/fair_recruitment.html, body.page-fair)
+   Reuses .page-intro, .next-step-cta and .btn-accent from the Common
+   questions section above. Behaviour: initReflection() in static/js/main.js;
+   text: core/reflection.py.
+
+   States never rely on colour alone: explored steps get a tick and the word
+   "Explored"; a chosen answer keeps the native radio dot and turns bold with
+   a thicker border; an open card says "Hide" with an upturned chevron.
+   ========================================================================== */
+.fair-intro__more { margin: 1rem 0 0.75rem; max-width: 44rem; }
+.fair-intro__strong { font-weight: 800; font-size: 1.2rem; margin-bottom: 0.5rem; }
+
+.reflection { margin-top: clamp(2rem, 5vw, 3rem); }
+.reflection__title, .principles__title { font-size: clamp(1.6rem, 3vw, 2.1rem); font-weight: 800; margin-bottom: 0.5rem; }
+.reflection__intro { font-size: 1.1rem; max-width: 46rem; }
+
+/* --- Progress: one marker per question --- */
+.reflect-progress {
+  background: var(--byrm-white);
+  border: 2px solid var(--byrm-blue-soft);
+  border-radius: var(--byrm-radius);
+  padding: 0.9rem 1.25rem;
+  margin: 1.25rem 0 1.5rem;
+}
+.reflect-progress__text { font-weight: 600; margin: 0 0 0.6rem; }
+.reflect-progress__list { display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; list-style: none; margin: 0; padding: 0; }
+.reflect-progress__item { display: inline-flex; align-items: center; gap: 0.5rem; }
+.reflect-progress__mark {
+  display: inline-grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  border: 2px dashed var(--byrm-navy);
+  font-weight: 800;
+}
+.reflect-progress__item.is-explored .reflect-progress__mark { border: 2px solid var(--byrm-blue); background: var(--byrm-blue); color: var(--byrm-on-accent); }
+.reflect-progress__item.is-explored .reflect-progress__state { font-weight: 700; }
+.reflect-progress__item.is-explored .reflect-progress__state::before { content: "✓ "; }
+
+/* --- Reflection cards --- */
+.reflect-cards { display: grid; gap: 1.25rem; margin: 0; }
+.reflect-card {
+  background: var(--byrm-white);
+  border: 2px solid var(--byrm-blue-soft);
+  border-left: 8px solid var(--byrm-blue-soft);
+  border-radius: var(--byrm-radius);
+  box-shadow: 0 2px 6px rgba(23, 61, 85, 0.06);
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+.reflect-card:hover, .reflect-card.is-open { border-color: var(--byrm-blue); }
+.reflect-card.is-open { box-shadow: 0 6px 16px rgba(23, 61, 85, 0.1); }
+.reflect-card__head { display: flex; gap: 1rem; padding: 1.25rem; }
+.reflect-card__num {
+  flex: 0 0 auto;
+  display: inline-grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50%;
+  background: var(--byrm-brand-amber);
+  color: var(--byrm-brand-navy);
+  font-family: var(--byrm-font-heading);
+  font-weight: 800;
+  font-size: 1.15rem;
+}
+.reflect-card__icon {
+  flex: 0 0 auto;
+  display: inline-grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50%;
+  background: var(--byrm-blue-pale);
+  color: var(--byrm-blue-dark);
+  font-size: 1.3rem;
+}
+.reflect-card__intro { flex: 1 1 auto; min-width: 0; }
+.reflect-card__question { font-size: clamp(1.25rem, 2.4vw, 1.5rem); font-weight: 800; line-height: 1.25; margin: 0.25rem 0 0.6rem; }
+.reflect-card__why { max-width: 46rem; margin-bottom: 1rem; }
+.reflect-card__toggle { display: inline-flex; align-items: center; gap: 0.6rem; min-height: 2.75rem; font-weight: 700; }
+.reflect-card__toggle-hide { display: none; }
+.reflect-card__toggle[aria-expanded="true"] .reflect-card__toggle-show { display: none; }
+.reflect-card__toggle[aria-expanded="true"] .reflect-card__toggle-hide { display: inline; }
+.reflect-card__toggle[aria-expanded="true"] .question-card__chevron { transform: translateY(0.15rem) rotate(-135deg); }
+.reflect-card__explored {
+  display: inline-block;
+  margin: 0 0 0 0.75rem;
+  padding: 0.1rem 0.65rem;
+  border-radius: 999px;
+  background: var(--byrm-chrome);
+  color: var(--byrm-on-chrome);
+  font-size: 0.9rem;
+  font-weight: 600;
+  vertical-align: middle;
+}
+.reflect-card__panel { border-top: 2px dashed var(--byrm-blue-soft); }
+.reflect-card__body { padding: 1.25rem 1.25rem 1.25rem calc(1.25rem + 6.5rem); max-width: calc(48rem + 7.75rem); }
+.reflect-card__subhead { font-size: 1.1rem; font-weight: 800; margin-bottom: 0.5rem; }
+.reflect-card__body > p { max-width: 46rem; }
+
+/* Answer choices: large tiles with the native radio inside */
+.reflect-choice { margin: 1.5rem 0 0; padding: 0; border: 0; min-width: 0; }
+.reflect-choice legend { float: none; width: auto; padding: 0; }
+.reflect-choice__optional { font-weight: 400; font-size: 1rem; }
+.reflect-choice__options { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 0.5rem; }
+.reflect-choice__option { position: relative; }
+.reflect-choice__input {
+  position: absolute;
+  left: 1rem;
+  top: 50%;
+  width: 1.25rem;
+  height: 1.25rem;
+  margin: 0;
+  transform: translateY(-50%);
+  accent-color: var(--byrm-blue);
+}
+.reflect-choice__label {
+  display: flex;
+  align-items: center;
+  min-height: 3rem;
+  padding: 0.5rem 1.25rem 0.5rem 2.9rem;
+  border: 2px solid var(--byrm-blue-soft);
+  border-radius: 999px;
+  background: var(--byrm-white);
+  cursor: pointer;
+  font-weight: 600;
+}
+.reflect-choice__label:hover { border-color: var(--byrm-blue); text-decoration: underline; text-underline-offset: 0.2em; }
+.reflect-choice__input:checked + .reflect-choice__label { border: 3px solid var(--byrm-blue); background: var(--byrm-surface-alt); font-weight: 800; }
+.reflect-choice__input:focus-visible { outline: none; box-shadow: none !important; }
+.reflect-choice__input:focus-visible + .reflect-choice__label {
+  outline: 3px solid var(--byrm-focus);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 6px var(--byrm-navy);
+}
+
+/* Feedback for the chosen answer (empty until an answer is chosen) */
+.reflect-feedback {
+  margin-top: 1rem;
+  padding: 1rem 1.25rem;
+  border-left: 6px solid var(--byrm-brand-amber);
+  border-radius: 0.75rem;
+  background: var(--byrm-accent-soft);
+  max-width: 46rem;
+}
+.reflect-feedback:empty { padding: 0; margin: 0; border: 0; }
+.reflect-feedback__title { font-weight: 800; margin-bottom: 0.25rem; }
+.reflect-card__actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.5rem; }
+.reflect-card__actions .btn { min-height: 2.75rem; display: inline-flex; align-items: center; }
+
+/* Without JavaScript: every card open; the choices and toggle can't work, so hide them */
+html:not(.js) .reflect-card__panel.collapse { display: block; }
+html:not(.js) :is(.reflect-card__toggle, .reflect-choice, .reflect-progress) { display: none; }
+
+/* Tablets and phones: the body lines up with the card edge, buttons fill the width */
+@media (max-width: 767.98px) {
+  .reflect-card__head { flex-wrap: wrap; gap: 0.75rem; }
+  .reflect-card__intro { flex-basis: 100%; }
+  .reflect-card__body { padding-left: 1.25rem; }
+}
+@media (max-width: 575.98px) {
+  .reflect-choice__options { flex-direction: column; }
+  .reflect-card__actions .btn, .reflect-card__toggle { width: 100%; justify-content: center; }
+  .reflect-card__explored { margin: 0.75rem 0 0; }
+}
+html.text-largest .reflect-card__body { padding-left: 1.25rem; }
+
+/* --- Key learning points --- */
+.principles { margin-top: clamp(2.5rem, 6vw, 3.5rem); }
+.principles .row { margin-top: 0.5rem; }
+.principle-card {
+  height: 100%;
+  background: var(--byrm-white);
+  border: 2px solid var(--byrm-blue-soft);
+  border-top: 6px solid var(--byrm-blue);
+  border-radius: var(--byrm-radius);
+  padding: 1.25rem;
+}
+.principle-card__icon {
+  display: inline-grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  margin-bottom: 0.75rem;
+  border-radius: 50%;
+  background: var(--byrm-accent-soft);
+  color: var(--byrm-navy);
+  font-size: 1.4rem;
+}
+.principle-card__title { font-size: 1.2rem; font-weight: 800; margin-bottom: 0.5rem; }
+
+/* --- Closing panel: the three principles --- */
+.next-step-cta__points { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.4rem; font-weight: 700; }
+.next-step-cta__points li { display: flex; align-items: center; gap: 0.6rem; }
+.next-step-cta__points .icon { display: inline-block; flex: 0 0 auto; width: 1.15em; height: 1.15em; color: var(--byrm-brand-amber); }
+html.high-contrast .next-step-cta__points .icon { color: var(--byrm-on-chrome); }
+
+/* --- High contrast and forced colours --- */
+html.high-contrast :is(.reflect-progress, .reflect-card, .principle-card, .reflect-choice__label) { border-color: var(--byrm-navy); box-shadow: none; }
+html.high-contrast .reflect-card.is-open { border-left-width: 12px; }
+html.high-contrast :is(.reflect-card__num, .reflect-card__icon, .principle-card__icon) { background: var(--byrm-white); color: var(--byrm-navy); border: 2px solid var(--byrm-navy); }
+html.high-contrast .reflect-card__panel { border-top-color: var(--byrm-navy); }
+html.high-contrast .reflect-feedback:not(:empty) { background: var(--byrm-white); border: 2px solid var(--byrm-navy); border-left-width: 8px; }
+html.high-contrast .reflect-card__explored { border: 2px solid var(--byrm-on-chrome); }
+@media (forced-colors: active) {
+  .reflect-progress, .reflect-card, .principle-card, .reflect-choice__label, .reflect-feedback:not(:empty) { border: 2px solid CanvasText; }
+  .reflect-choice__input:checked + .reflect-choice__label { border-width: 4px; }
+  .reflect-progress__mark, .reflect-card__num { border: 2px solid CanvasText; }
+  .reflect-progress__item.is-explored .reflect-progress__mark { forced-color-adjust: none; background: Highlight; color: HighlightText; }
 }

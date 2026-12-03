@@ -1,11 +1,158 @@
 {% extends "base.html" %}
+{% load static %}
+{% comment %}
+  Fair recruitment (step 3 of the employer journey).
+
+  The heart of the page is a short, optional reflection exercise: the three
+  questions from core/reflection.py, each in a card. "Explore and reflect"
+  opens the card (Bootstrap collapse, aria-expanded); inside are a little
+  more to read, optional answer choices with feedback, and "Ask <guide>
+  about this", which opens the chat with the question as a draft.
+
+  Nothing is compulsory and nothing is sent to the server: choices and the
+  "explored" count live in this browser tab only (initReflection in
+  static/js/main.js). Without JavaScript every card shows open and the
+  answer choices are hidden, as they'd do nothing.
+{% endcomment %}
 {% block title %}Fair recruitment{% endblock %}
+{% block body_class %} class="page-fair"{% endblock %}
+
 {% block content %}
-<section class="fair-banner" aria-labelledby="fair-heading">
-  <h1 id="fair-heading">Before you decide</h1>
-  <p class="fair-banner__lead">Before making a decision, consider the candidate's skills, qualifications, experience and suitability for the role.</p>
-  <p class="fair-banner__strong">Don't let assumptions about sight loss make the decision for you.</p>
-  <p class="mb-0">If the candidate meets the requirements of the role, give them the opportunity to demonstrate their abilities.</p>
+{% with guide_name=guide.name|default:"our guide" %}
+
+{# --- Introduction ---------------------------------------------------------- #}
+<header class="page-intro" aria-labelledby="fair-heading">
+  <div class="page-intro__text">
+    <p class="eyebrow">Before you decide</p>
+    <h1 id="fair-heading" class="page-intro__title">Pause. Reflect. Recruit fairly.</h1>
+    <p class="page-intro__lead">Every candidate deserves to be assessed on their skills, experience and potential. Before making a recruitment decision, take a moment to consider whether assumptions about sight loss could be influencing your judgement.</p>
+    <p class="fair-intro__more">Before making a decision, consider the candidate's skills, qualifications, experience and suitability for the role. Assumptions can feel like common sense, but they can lead you to turn away someone who could do the job well.</p>
+    <p class="fair-intro__strong">Don't let assumptions about sight loss make the decision for you.</p>
+    <p class="mb-0">If the candidate meets the requirements of the role, give them the opportunity to demonstrate their abilities.</p>
+  </div>
+  {% if guide %}
+  <figure class="page-intro__guide">
+    <img src="{% static guide.image %}" alt="{{ guide.alt_text }}" width="120" height="120">
+    <figcaption class="page-intro__bubble">
+      <span class="page-intro__name">{{ guide.name }} says:</span>
+      You don't need to have all the answers. The candidate is the expert on what works for them.
+    </figcaption>
+  </figure>
+  {% endif %}
+</header>
+
+{# --- Reflection exercise ------------------------------------------------------ #}
+<section class="reflection" aria-labelledby="reflect-heading">
+  <h2 id="reflect-heading" class="reflection__title">A quick check before you decide</h2>
+  <p class="reflection__intro">Three questions to ask yourself. Open each one to explore it and, if you like, choose an answer to see something to consider. Answering is optional, and your choices stay in this browser tab.</p>
+
+  <div class="reflect-progress" data-reflect-progress data-total="{{ reflections|length }}">
+    <p class="reflect-progress__text">Reflection progress: <strong data-reflect-count>0</strong> of {{ reflections|length }} questions explored</p>
+    <ol class="reflect-progress__list">
+      {% for r in reflections %}
+      <li class="reflect-progress__item" data-reflect-step="{{ r.slug }}">
+        <span class="reflect-progress__mark" aria-hidden="true">{{ forloop.counter }}</span>
+        <span class="visually-hidden">Question {{ forloop.counter }}: </span><span class="reflect-progress__state" data-reflect-state>Not explored yet</span>
+      </li>
+      {% endfor %}
+    </ol>
+    <p class="visually-hidden" role="status" aria-live="polite" data-reflect-status></p>
+  </div>
+
+  <ol class="reflect-cards list-unstyled">
+    {% for r in reflections %}
+    <li>
+      <article class="reflect-card" id="reflect-{{ r.slug }}" data-reflect="{{ r.slug }}" aria-labelledby="reflect-{{ r.slug }}-q">
+        <div class="reflect-card__head">
+          <span class="reflect-card__num" aria-hidden="true">{{ forloop.counter }}</span>
+          <span class="reflect-card__icon">{% include "icons/"|add:r.icon|add:".svg" %}</span>
+          <div class="reflect-card__intro">
+            <h3 class="reflect-card__question" id="reflect-{{ r.slug }}-q"><span class="visually-hidden">Question {{ forloop.counter }}: </span>{{ r.question }}</h3>
+            <p class="reflect-card__why"><strong>Why it matters:</strong> {{ r.why }}</p>
+            <button type="button" class="btn btn-outline-primary reflect-card__toggle collapsed"
+                    data-bs-toggle="collapse" data-bs-target="#reflect-{{ r.slug }}-panel"
+                    aria-expanded="false" aria-controls="reflect-{{ r.slug }}-panel">
+              <span class="reflect-card__toggle-show">Explore and reflect</span><span class="reflect-card__toggle-hide">Hide</span><span class="visually-hidden">: {{ r.question }}</span>
+              <span class="question-card__chevron" aria-hidden="true"></span>
+            </button>
+            <p class="reflect-card__explored" data-reflect-badge hidden><span aria-hidden="true">✓ </span>Explored</p>
+          </div>
+        </div>
+
+        <div class="collapse reflect-card__panel" id="reflect-{{ r.slug }}-panel">
+          <div class="reflect-card__body">
+            <h4 class="reflect-card__subhead">Explore further</h4>
+            {% for para in r.explore %}<p>{{ para }}</p>{% endfor %}
+
+            <fieldset class="reflect-choice" data-reflect-choice>
+              <legend class="reflect-card__subhead">{{ r.legend }} <span class="reflect-choice__optional">(optional)</span></legend>
+              <div class="reflect-choice__options">
+                {% for value, label, feedback in r.options %}
+                <div class="reflect-choice__option">
+                  <input class="reflect-choice__input" type="radio" name="reflect-{{ r.slug }}" id="reflect-{{ r.slug }}-{{ value }}" value="{{ value }}">
+                  <label class="reflect-choice__label" for="reflect-{{ r.slug }}-{{ value }}">{{ label }}</label>
+                </div>
+                {% endfor %}
+              </div>
+              {% comment %}
+                Feedback for each choice. The script copies the chosen one into the
+                live region below, which is always on the page (empty at first) so
+                screen readers announce the new text.
+              {% endcomment %}
+              {% for value, label, feedback in r.options %}
+              <p hidden data-feedback="{{ value }}">{{ feedback }}</p>
+              {% endfor %}
+              <div class="reflect-feedback" data-reflect-feedback aria-live="polite"></div>
+            </fieldset>
+
+            <div class="reflect-card__actions">
+              <a class="btn btn-primary" href="{% url 'assistant:chat_page' %}?q={{ r.question|urlencode }}"
+                 data-open-chat data-chat-prefill="Help me think about this question before I make a recruitment decision: {{ r.question }}">
+                Ask {{ guide_name }} about this<span class="visually-hidden">: {{ r.question }}</span>
+              </a>
+              <button type="button" class="btn btn-outline-primary" data-reflect-clear hidden>Clear my answer<span class="visually-hidden"> to question {{ forloop.counter }}</span></button>
+            </div>
+          </div>
+        </div>
+      </article>
+    </li>
+    {% endfor %}
+  </ol>
+</section>
+
+{# --- Key learning points ------------------------------------------------------- #}
+<section class="principles" aria-labelledby="principles-heading">
+  <h2 id="principles-heading" class="principles__title">What does fair recruitment look like?</h2>
+  <ul class="row row-cols-1 row-cols-md-2 row-cols-xl-4 g-3 list-unstyled">
+    <li class="col">
+      <div class="principle-card">
+        <span class="principle-card__icon">{% include "icons/circle-check.svg" %}</span>
+        <h3 class="principle-card__title">Assess skills, not assumptions</h3>
+        <p class="mb-0">Evaluate candidates against the essential requirements of the role rather than assumptions about sight loss.</p>
+      </div>
+    </li>
+    <li class="col">
+      <div class="principle-card">
+        <span class="principle-card__icon">{% include "icons/universal-access.svg" %}</span>
+        <h3 class="principle-card__title">Consider reasonable adjustments</h3>
+        <p class="mb-0">Explore whether adjustments to equipment, software, communication or working arrangements could enable the candidate to perform the role.</p>
+      </div>
+    </li>
+    <li class="col">
+      <div class="principle-card">
+        <span class="principle-card__icon">{% include "icons/comments.svg" %}</span>
+        <h3 class="principle-card__title">Ask, don't assume</h3>
+        <p class="mb-0">Every individual's needs and preferences are different. Ask candidates what support or adjustments would help them.</p>
+      </div>
+    </li>
+    <li class="col">
+      <div class="principle-card">
+        <span class="principle-card__icon">{% include "icons/lightbulb.svg" %}</span>
+        <h3 class="principle-card__title">Focus on potential</h3>
+        <p class="mb-0">Don't let misconceptions about sight loss overshadow someone's qualifications, experience and ability.</p>
+      </div>
+    </li>
+  </ul>
 </section>
 
 <section class="responsibility mt-4" aria-labelledby="responsibility-heading">
@@ -14,19 +161,22 @@
   <p class="mb-0">This is general information, not legal advice. If you need advice about a specific situation, speak to an HR or employment law professional.</p>
 </section>
 
-<section class="reflect mt-4" aria-labelledby="reflect-heading">
-  <h2 id="reflect-heading" class="h4">A quick check before you decide</h2>
-  <ul class="reflect__list">
-    <li>Does the candidate meet the essential criteria for the role?</li>
-    <li>Is any doubt I have based on evidence, or on an assumption about sight loss?</li>
-    <li>Is there something I should ask the candidate, rather than guess?</li>
-  </ul>
+{# --- Closing reflection ---------------------------------------------------------- #}
+<section class="next-step-cta" aria-labelledby="next-step-title">
+  <div class="next-step-cta__text">
+    <h2 id="next-step-title" class="next-step-cta__title">Before making your next recruitment decision…</h2>
+    <p>Take a moment to consider whether you have evaluated the candidate fairly, challenged your assumptions and explored appropriate adjustments.</p>
+    <ul class="next-step-cta__points">
+      <li>{% include "icons/circle-check.svg" %}<span>Assess candidates objectively.</span></li>
+      <li>{% include "icons/circle-check.svg" %}<span>Challenge assumptions.</span></li>
+      <li>{% include "icons/circle-check.svg" %}<span>Consider individual adjustments.</span></li>
+    </ul>
+  </div>
+  <div class="next-step-cta__actions">
+    <a class="btn btn-accent btn-lg" href="{% url 'core:next_steps' %}">Continue to Next Steps{% include "icons/arrow-right.svg" %}</a>
+    <a class="next-step-cta__link" href="{% url 'core:concerns' %}">Back to common questions</a>
+  </div>
 </section>
 
-{% include "partials/guide.html" with message="You don't need to have all the answers. The candidate is the expert on what works for them." %}
-
-<div class="d-flex flex-wrap gap-3">
-  <a class="btn btn-outline-primary btn-lg" href="{% url 'core:concerns' %}">Back to questions</a>
-  <a class="btn btn-primary btn-lg" href="{% url 'core:next_steps' %}">What happens next?</a>
-</div>
+{% endwith %}
 {% endblock %}

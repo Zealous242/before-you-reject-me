@@ -28,17 +28,17 @@
 {% with guide_name=guide.name|default:"our guide" %}
 
 {# --- Introduction ---------------------------------------------------------- #}
-<header class="questions-intro" aria-labelledby="questions-title">
-  <div class="questions-intro__text">
+<header class="page-intro" aria-labelledby="questions-title">
+  <div class="page-intro__text">
     <p class="eyebrow">For employers · {{ concerns|length }} questions</p>
-    <h1 id="questions-title" class="questions-intro__title">Common questions about sight loss and employment</h1>
-    <p class="questions-intro__lead">Explore some of the questions employers commonly ask about employing blind and partially sighted people. Discover the answers, challenge assumptions and learn how to create a more inclusive workplace.</p>
+    <h1 id="questions-title" class="page-intro__title">Common questions about sight loss and employment</h1>
+    <p class="page-intro__lead">Explore some of the questions employers commonly ask about employing blind and partially sighted people. Discover the answers, challenge assumptions and learn how to create a more inclusive workplace.</p>
   </div>
   {% if guide %}
-  <figure class="questions-intro__guide">
+  <figure class="page-intro__guide">
     <img src="{% static guide.image %}" alt="{{ guide.alt_text }}" width="120" height="120">
-    <figcaption class="questions-intro__bubble">
-      <span class="questions-intro__name">{{ guide.name }} says:</span>
+    <figcaption class="page-intro__bubble">
+      <span class="page-intro__name">{{ guide.name }} says:</span>
       Not sure where to start? Explore the questions below and discover what employers should know.
     </figcaption>
   </figure>
