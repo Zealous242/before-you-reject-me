@@ -47,7 +47,8 @@
 
 {% if concerns %}
 {# --- How many questions have been opened ------------------------------------ #}
-<div class="explore-meter" data-explore-meter data-total="{{ concerns|length }}">
+<div class="explore-meter" data-explore-meter data-total="{{ concerns|length }}"
+     data-explore-key="byrm-opened-questions" data-explore-label="Questions you&#x27;ve opened">
   <p class="explore-meter__text" id="explore-meter-text">
     Questions you've opened: <strong data-explore-count>{{ viewed_count }}</strong> of {{ concerns|length }}
   </p>
@@ -67,7 +68,7 @@
   <ol class="question-grid row row-cols-1 row-cols-md-2 g-3 g-lg-4 align-items-start list-unstyled">
     {% for concern in concerns %}
     <li class="col">
-      <article class="question-card{% if concern.slug in viewed %} is-opened{% endif %}" id="question-{{ concern.slug }}" data-question="{{ concern.slug }}">
+      <article class="question-card{% if concern.slug in viewed %} is-opened{% endif %}" id="question-{{ concern.slug }}" data-explore-item="{{ concern.slug }}">
         <h3 class="question-card__heading">
           <button type="button" class="question-card__toggle collapsed"
                   data-bs-toggle="collapse" data-bs-target="#answer-{{ concern.slug }}"

@@ -13,7 +13,8 @@ document.addEventListener("DOMContentLoaded", () => {
   initDisplayOptions();
   initThemeToggle();
   initAvatarEditor();
-  initQuestionCards();
+  initExploreCards();
+  initChecklist();
   initReflection();
 
   // The account menu toggle is a link styled as a button (so it still works
@@ -282,18 +283,25 @@ function initAvatarEditor() {
   paintColour();
 }
 
-// Common questions page: the question cards open their answers in place
-// (Bootstrap collapse does the opening, closing and aria-expanded). This adds:
-// - the "Opened" badge and the "Questions you've opened" count, remembered in
-//   sessionStorage for this visit (nothing is sent to the server);
-// - the "Close answer" button, which returns focus to the question;
-// - opening a question from a link such as /concerns/#question-health-and-safety.
-function initQuestionCards() {
-  const cards = document.querySelectorAll("[data-question]");
+// Expandable cards with an "explored" count, used on the Common questions
+// page (question cards) and the Next steps page (action cards).
+// Bootstrap collapse does the opening, closing and aria-expanded. This adds:
+// - an "Opened"/"Explored" badge on each card and the count in the meter,
+//   remembered in sessionStorage for this visit (nothing is sent to the server);
+// - a close button inside the card ([data-close-answer]) that returns focus
+//   to the card's toggle;
+// - opening a card from a link such as /concerns/#question-health-and-safety.
+//
+// Markup: a meter <div data-explore-meter data-total data-explore-key
+// data-explore-label> and cards <article data-explore-item="slug"> holding
+// a .collapse panel and a [data-opened-badge].
+function initExploreCards() {
+  const cards = document.querySelectorAll("[data-explore-item]");
   if (!cards.length || !window.bootstrap) return;
 
-  const KEY = "byrm-opened-questions";
   const meter = document.querySelector("[data-explore-meter]");
+  const KEY = meter?.dataset.exploreKey || "byrm-explored";
+  const label = meter?.dataset.exploreLabel || "Explored";
   const total = meter ? Number(meter.dataset.total) : cards.length;
   let opened;
   try {
@@ -301,24 +309,24 @@ function initQuestionCards() {
   } catch {
     opened = new Set();
   }
-  // Answer pages visited this session are already marked by the server
+  // Cards the server already marked (e.g. answer pages visited this session)
   cards.forEach((card) => {
-    if (card.classList.contains("is-opened")) opened.add(card.dataset.question);
+    if (card.classList.contains("is-opened")) opened.add(card.dataset.exploreItem);
   });
 
   function showCount(announce) {
-    const slugs = [...cards].map((card) => card.dataset.question);
-    const count = slugs.filter((slug) => opened.has(slug)).length;
+    const count = [...cards].filter((card) => opened.has(card.dataset.exploreItem)).length;
     if (!meter) return;
     meter.querySelector("[data-explore-count]").textContent = count;
-    meter.querySelector("[data-explore-fill]").style.width = `${Math.round((count / total) * 100)}%`;
+    const fill = meter.querySelector("[data-explore-fill]");
+    if (fill) fill.style.width = `${Math.round((count / total) * 100)}%`;
     if (announce) {
-      meter.querySelector("[data-explore-status]").textContent = `Questions you've opened: ${count} of ${total}.`;
+      meter.querySelector("[data-explore-status]").textContent = `${label}: ${count} of ${total}.`;
     }
   }
 
   cards.forEach((card) => {
-    const slug = card.dataset.question;
+    const slug = card.dataset.exploreItem;
     const panel = card.querySelector(".collapse");
     const toggle = card.querySelector("[data-bs-toggle='collapse']");
     const badge = card.querySelector("[data-opened-badge]");
@@ -346,10 +354,10 @@ function initQuestionCards() {
 
   showCount(false);
 
-  // /concerns/#question-<slug> opens that question
+  // A link to #<card id> opens that card
   function openFromHash() {
     const target = location.hash ? document.getElementById(decodeURIComponent(location.hash.slice(1))) : null;
-    if (target && target.matches("[data-question]")) {
+    if (target && target.matches("[data-explore-item]")) {
       bootstrap.Collapse.getOrCreateInstance(target.querySelector(".collapse"), { toggle: false }).show();
     }
   }
@@ -468,4 +476,43 @@ function initReflection() {
   });
 
   showProgress(false);
+}
+
+// Next steps page: the inclusive recruitment checklist.
+// Plain checkboxes (so ticking works by keyboard and screen reader as
+// normal). This adds the "Items ticked: N of 8" count, announced politely,
+// a "Clear all ticks" button, and remembers ticks in this browser tab only
+// (sessionStorage). Nothing is sent to the server.
+function initChecklist() {
+  const root = document.querySelector("[data-checklist]");
+  if (!root) return;
+
+  const KEY = root.dataset.checklistKey || "byrm-checklist";
+  const boxes = [...root.querySelectorAll("input[type=checkbox]")];
+  const countEl = root.querySelector("[data-checklist-count]");
+  const status = root.querySelector("[data-checklist-status]");
+  const clear = root.querySelector("[data-checklist-clear]");
+
+  let saved = [];
+  try {
+    saved = JSON.parse(sessionStorage.getItem(KEY) || "[]");
+  } catch { /* ignore */ }
+  boxes.forEach((box) => { box.checked = saved.includes(box.value); });
+
+  function update(announce) {
+    const ticked = boxes.filter((box) => box.checked);
+    countEl.textContent = ticked.length;
+    clear.hidden = ticked.length === 0;
+    boxes.forEach((box) => box.closest("li").classList.toggle("is-ticked", box.checked));
+    try { sessionStorage.setItem(KEY, JSON.stringify(ticked.map((box) => box.value))); } catch { /* private mode */ }
+    if (announce) status.textContent = `Items ticked: ${ticked.length} of ${boxes.length}.`;
+  }
+
+  boxes.forEach((box) => box.addEventListener("change", () => update(true)));
+  clear.addEventListener("click", () => {
+    boxes.forEach((box) => { box.checked = false; });
+    update(true);
+    boxes[0].focus();
+  });
+  update(false);
 }

@@ -484,7 +484,7 @@ class CommonQuestionsPageTests(TestCase):
         self.client.get(reverse("core:concern_detail", args=["health-and-safety"]))
         html = self.client.get(reverse("core:concerns")).content.decode().replace("&#x27;", "'")
         self.assertIn("<strong data-explore-count>1</strong> of 6", html)
-        self.assertIn('id="question-health-and-safety" data-question="health-and-safety"', html)
+        self.assertIn('id="question-health-and-safety" data-explore-item="health-and-safety"', html)
         self.assertIn('question-card is-opened', html)
 
     def test_next_step_goes_to_fair_recruitment(self):
@@ -557,3 +557,73 @@ class FairRecruitmentPageTests(TestCase):
             self.assertIn(title.replace("&#x27;", "'"), self.html.replace("&#x27;", "'"))
         self.assertContains(self.response, "Before making your next recruitment decision…")
         self.assertRegex(self.html, r'<a class="btn btn-accent btn-lg" href="/next-steps/">Continue to Next Steps')
+
+
+class NextStepsPageTests(TestCase):
+    """Practical actions, checklist and closing reflection on Next steps."""
+
+    fixtures = ["content"]
+
+    def setUp(self):
+        from .actions import INCLUSIVE_ACTIONS, RECRUITMENT_CHECKLIST
+
+        self.actions = INCLUSIVE_ACTIONS
+        self.checklist = RECRUITMENT_CHECKLIST
+        self.response = self.client.get(reverse("core:next_steps"))
+        self.html = self.response.content.decode()
+
+    def test_intro_and_original_content_kept(self):
+        self.assertContains(self.response, "Turn understanding into action.")
+        self.assertContains(self.response, 'class="page-next"')
+        for text in [
+            "See blind and partially sighted people at work",
+            "https://www.gov.uk/access-to-work",
+            "https://www.rnib.org.uk/",
+            "https://www.guidedogs.org.uk/",
+            "Taking a few minutes to learn helps make recruitment fairer.",
+        ]:
+            self.assertContains(self.response, text)
+
+    def test_four_action_cards_open_accessibly(self):
+        self.assertContains(self.response, "Four ways to make recruitment more inclusive")
+        self.assertEqual(len(self.actions), 4)
+        for action in self.actions:
+            with self.subTest(slug=action["slug"]):
+                self.assertIn(escape(action["title"]), self.html)
+                self.assertRegex(
+                    self.html,
+                    rf'data-bs-target="#action-{action["slug"]}-more"\s+aria-expanded="false" aria-controls="action-{action["slug"]}-more"',
+                )
+                self.assertIn(f'data-explore-item="{action["slug"]}"', self.html)
+                for item in action["suggestions"]:
+                    self.assertIn(escape(item), self.html)
+        self.assertIn("Actions explored: <strong data-explore-count>0</strong> of 4", self.html)
+        self.assertEqual(self.html.count("Ask Olly about this"), 4)
+
+    def test_checklist_items_have_labels(self):
+        self.assertEqual(len(self.checklist), 8)
+        for n, item in enumerate(self.checklist, start=1):
+            with self.subTest(item=item):
+                self.assertIn(f'<input class="checklist__input" type="checkbox" id="check-{n}"', self.html)
+                self.assertIn(f'<label class="checklist__label" for="check-{n}">{escape(item)}</label>', self.html)
+        self.assertIn("Items ticked: <strong data-checklist-count>0</strong> of 8", self.html)
+        self.assertContains(self.response, "not a legal compliance assessment")
+
+    def test_ask_the_guide_with_a_starter_question(self):
+        self.assertContains(self.response, "Need a little guidance? Ask Olly.")
+        self.assertContains(
+            self.response,
+            "data-chat-prefill=\"I'm reviewing how to make my recruitment process more inclusive. Can you suggest some practical improvements I could introduce?\"",
+        )
+        self.assertContains(self.response, "Ask Olly a question")
+
+    def test_closing_reflection_is_optional_and_not_submitted(self):
+        self.assertContains(self.response, "A fairer opportunity starts with you.")
+        self.assertIn('<textarea class="form-control closing__textarea" id="one-change"', self.html)
+        self.assertNotIn('name="one-change"', self.html)
+        self.assertNotIn("<form", self.html.split('class="closing"')[1].split("</section>")[0])
+
+    def test_final_navigation(self):
+        closing = self.html.split('class="closing__actions"')[1]
+        self.assertIn('href="/fair-recruitment/"', closing)
+        self.assertIn('href="/"', closing)

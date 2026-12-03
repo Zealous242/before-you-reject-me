@@ -1,49 +1,209 @@
 {% extends "base.html" %}
-{% block title %}What happens next?{% endblock %}
-{% block content %}
-<h1>What happens next?</h1>
-{% include "partials/guide.html" with message="Thanks for taking the time. Here's what you can do now." %}
+{% load static %}
 {% comment %}
-  Step cards. role="list" keeps list semantics in Safari/VoiceOver, which
-  drops them when list-style is removed. The big numbers are decorative
-  (aria-hidden): screen readers announce the item number from the list.
+  Next steps (step 4, the last stage of the employer journey).
+
+  Sections, top to bottom:
+  1. Introduction with the guide.
+  2. What to do with the candidate now (the original four step cards).
+  3. Four ways to make recruitment more inclusive: action cards from
+     core/actions.py. "More guidance" opens each one (Bootstrap collapse);
+     "Actions explored" counts opened cards (initExploreCards in main.js).
+  4. A checklist to tick while reviewing a recruitment process
+     (initChecklist). Ticks stay in this browser tab; it is not a legal
+     compliance assessment.
+  5. Ask the guide, with a starter question already typed in.
+  6. Keep learning: films of people at work and trusted links.
+  7. A closing reflection with an optional note that isn't saved or sent.
+
+  Nothing here is compulsory, and nothing is stored in the database.
 {% endcomment %}
-<ol class="step-cards" role="list">
-  <li class="step-card">
-    <span class="step-card__num" aria-hidden="true">1</span>
-    <p class="step-card__title">Evaluate the candidate</p>
-    <p class="step-card__text">Against the actual job requirements.</p>
-  </li>
-  <li class="step-card">
-    <span class="step-card__num" aria-hidden="true">2</span>
-    <p class="step-card__title">Consider reasonable adjustments</p>
-    <p class="step-card__text">Where they're needed. Employers have a legal duty to consider them.</p>
-  </li>
-  <li class="step-card">
-    <span class="step-card__num" aria-hidden="true">3</span>
-    <p class="step-card__title">Ask the candidate</p>
-    <p class="step-card__text">About their individual access requirements, rather than making assumptions.</p>
-  </li>
-  <li class="step-card">
-    <span class="step-card__num" aria-hidden="true">4</span>
-    <p class="step-card__title">Offer an interview</p>
-    <p class="step-card__text">If the candidate meets the required standard.</p>
-  </li>
-</ol>
+{% block title %}What happens next?{% endblock %}
+{% block body_class %} class="page-next"{% endblock %}
 
-{% include "partials/resources.html" with resources=work_examples heading="See blind and partially sighted people at work" heading_id="work-heading" intro="Short films showing people in a wide range of jobs, and the skills and technology they use." %}
+{% block content %}
+{% with guide_name=guide.name|default:"our guide" %}
 
-<section class="mt-5" aria-labelledby="more-heading">
-  <h2 id="more-heading" class="h4">Want to learn more?</h2>
-  <ul class="resource-list">
-    <li><a href="https://www.gov.uk/access-to-work">Access to Work on GOV.UK</a>: official information about practical and financial support.</li>
-    <li><a href="https://www.rnib.org.uk/">RNIB</a>: information about sight loss, and employment advice.</li>
-    <li><a href="https://www.guidedogs.org.uk/">Guide Dogs</a>: practical advice, including technology for people with sight loss.</li>
+{# --- 1. Introduction ---------------------------------------------------------- #}
+<header class="page-intro" aria-labelledby="next-heading">
+  <div class="page-intro__text">
+    <p class="eyebrow">What happens next?</p>
+    <h1 id="next-heading" class="page-intro__title">Turn understanding into action.</h1>
+    <p class="page-intro__lead">Creating a fairer recruitment process starts with small, meaningful changes. Explore practical steps you can take to make your workplace more accessible and give blind and partially sighted candidates a fair opportunity to demonstrate their potential.</p>
+    <p class="mb-0 mt-3">Inclusive recruitment doesn't have to mean major changes or expensive technology. Often, asking candidates about their individual requirements and making reasonable adjustments makes a real difference.</p>
+  </div>
+  {% if guide %}
+  <figure class="page-intro__guide">
+    <img src="{% static guide.image %}" alt="{{ guide.alt_text }}" width="120" height="120">
+    <figcaption class="page-intro__bubble">
+      <span class="page-intro__name">{{ guide.name }} says:</span>
+      Thanks for taking the time. Here's what you can do now.
+    </figcaption>
+  </figure>
+  {% endif %}
+</header>
+
+{# --- 2. With this candidate ----------------------------------------------------- #}
+<section class="next-section" aria-labelledby="candidate-heading">
+  <h2 id="candidate-heading" class="next-section__title">If you're deciding about a candidate now</h2>
+  <p class="next-section__intro">Four steps to take before you decide.</p>
+  {% comment %}
+    role="list" keeps list semantics in Safari/VoiceOver, which drops them
+    when list-style is removed. The big numbers are decorative (aria-hidden):
+    screen readers announce the item number from the list.
+  {% endcomment %}
+  <ol class="step-cards" role="list">
+    <li class="step-card">
+      <span class="step-card__num" aria-hidden="true">1</span>
+      <p class="step-card__title">Evaluate the candidate</p>
+      <p class="step-card__text">Against the actual job requirements.</p>
+    </li>
+    <li class="step-card">
+      <span class="step-card__num" aria-hidden="true">2</span>
+      <p class="step-card__title">Consider reasonable adjustments</p>
+      <p class="step-card__text">Where they're needed. Employers have a legal duty to consider them.</p>
+    </li>
+    <li class="step-card">
+      <span class="step-card__num" aria-hidden="true">3</span>
+      <p class="step-card__title">Ask the candidate</p>
+      <p class="step-card__text">About their individual access requirements, rather than making assumptions.</p>
+    </li>
+    <li class="step-card">
+      <span class="step-card__num" aria-hidden="true">4</span>
+      <p class="step-card__title">Offer an interview</p>
+      <p class="step-card__text">If the candidate meets the required standard.</p>
+    </li>
+  </ol>
+</section>
+
+{# --- 3. Four ways to make recruitment more inclusive ---------------------------- #}
+<section class="next-section" aria-labelledby="actions-heading">
+  <h2 id="actions-heading" class="next-section__title">Four ways to make recruitment more inclusive</h2>
+  <p class="next-section__intro">Practical changes for your recruitment process and workplace. Open "More guidance" on any card for a little more detail.</p>
+
+  <div class="explore-meter" data-explore-meter data-total="{{ actions|length }}"
+       data-explore-key="byrm-explored-actions" data-explore-label="Actions explored">
+    <p class="explore-meter__text">Actions explored: <strong data-explore-count>0</strong> of {{ actions|length }}</p>
+    <div class="explore-meter__bar" aria-hidden="true"><span class="explore-meter__fill" data-explore-fill style="width: 0%"></span></div>
+    <p class="explore-meter__note">This only counts the guidance you've opened.</p>
+    <p class="visually-hidden" role="status" aria-live="polite" data-explore-status></p>
+  </div>
+
+  <ul class="row row-cols-1 row-cols-lg-2 g-3 g-lg-4 align-items-stretch list-unstyled">
+    {% for action in actions %}
+    <li class="col">
+      <article class="action-card" id="action-{{ action.slug }}" data-explore-item="{{ action.slug }}" aria-labelledby="action-{{ action.slug }}-title">
+        <div class="action-card__head">
+          <span class="action-card__icon">{% include "icons/"|add:action.icon|add:".svg" %}</span>
+          <h3 class="action-card__title" id="action-{{ action.slug }}-title">{{ action.title }}</h3>
+          <p class="action-card__opened" data-opened-badge hidden><span aria-hidden="true">✓ </span>Explored</p>
+        </div>
+        <p class="action-card__summary">{{ action.summary }}</p>
+        <ul class="action-card__list">
+          {% for item in action.suggestions %}<li>{{ item }}</li>{% endfor %}
+        </ul>
+        <button type="button" class="btn btn-outline-primary action-card__toggle collapsed"
+                data-bs-toggle="collapse" data-bs-target="#action-{{ action.slug }}-more"
+                aria-expanded="false" aria-controls="action-{{ action.slug }}-more">
+          <span class="action-card__toggle-show">More guidance</span><span class="action-card__toggle-hide">Hide guidance</span><span class="visually-hidden">: {{ action.title }}</span>
+          <span class="question-card__chevron" aria-hidden="true"></span>
+        </button>
+        <div class="collapse action-card__more" id="action-{{ action.slug }}-more">
+          {% for para in action.more %}<p>{{ para }}</p>{% endfor %}
+          <div class="action-card__actions">
+            <a class="btn btn-primary" href="{% url 'assistant:chat_page' %}?q={{ action.title|urlencode }}"
+               data-open-chat data-chat-prefill="How can I {{ action.title|lower }}? I'd like some practical suggestions.">
+              Ask {{ guide_name }} about this<span class="visually-hidden">: {{ action.title }}</span>
+            </a>
+            <button type="button" class="btn btn-outline-primary" data-close-answer>Close guidance<span class="visually-hidden">: {{ action.title }}</span></button>
+          </div>
+        </div>
+      </article>
+    </li>
+    {% endfor %}
   </ul>
 </section>
 
-<div class="thank-you mt-5">
-  <h2 class="h4">Thank you</h2>
-  <p class="mb-0">Taking a few minutes to learn helps make recruitment fairer. Still have a question? <a href="{% url 'assistant:chat_page' %}" data-open-chat>Ask the guide</a>.</p>
+{# --- 4. Checklist ------------------------------------------------------------- #}
+<section class="next-section" aria-labelledby="checklist-heading">
+  <div class="checklist" data-checklist data-checklist-key="byrm-checklist">
+    <div class="checklist__head">
+      <span class="checklist__icon">{% include "icons/list-check.svg" %}</span>
+      <div>
+        <h2 id="checklist-heading" class="next-section__title mb-1">Your inclusive recruitment checklist</h2>
+        <p class="mb-0" id="checklist-hint">Tick the things your recruitment process already does, to see where to start. It's a prompt for review, not a legal compliance assessment, and ticking every item doesn't guarantee an accessible process. Your ticks stay in this browser tab only.</p>
+      </div>
+    </div>
+
+    <p class="checklist__progress" data-checklist-progress>Items ticked: <strong data-checklist-count>0</strong> of {{ checklist|length }}</p>
+    <p class="visually-hidden" role="status" aria-live="polite" data-checklist-status></p>
+
+    <fieldset class="checklist__fieldset" aria-describedby="checklist-hint">
+      <legend class="visually-hidden">Recruitment checklist</legend>
+      <ul class="checklist__list">
+        {% for item in checklist %}
+        <li class="checklist__item">
+          <input class="checklist__input" type="checkbox" id="check-{{ forloop.counter }}" value="{{ forloop.counter }}">
+          <label class="checklist__label" for="check-{{ forloop.counter }}">{{ item }}</label>
+        </li>
+        {% endfor %}
+      </ul>
+    </fieldset>
+    <button type="button" class="btn btn-outline-primary" data-checklist-clear>Clear all ticks</button>
+  </div>
+</section>
+
+{# --- 5. Ask the guide --------------------------------------------------------------- #}
+<section class="ask-guide" aria-labelledby="ask-heading">
+  {% if guide %}<img class="ask-guide__image" src="{% static guide.image %}" alt="" width="96" height="96">{% endif %}
+  <div class="ask-guide__text">
+    <h2 id="ask-heading" class="next-section__title">Need a little guidance? Ask {{ guide_name }}.</h2>
+    <p class="mb-0">Not sure where to start? {{ guide_name }} can help you explore practical ways to make your recruitment process more inclusive.</p>
+  </div>
+  <a class="btn btn-primary btn-lg ask-guide__button" href="{% url 'assistant:chat_page' %}?q={{ "I'm reviewing how to make my recruitment process more inclusive. Can you suggest some practical improvements I could introduce?"|urlencode }}"
+     data-open-chat data-chat-prefill="I'm reviewing how to make my recruitment process more inclusive. Can you suggest some practical improvements I could introduce?">
+    Ask {{ guide_name }} a question
+  </a>
+</section>
+
+{# --- 6. Keep learning ----------------------------------------------------------------- #}
+<div class="row g-4 next-section">
+  <div class="col-lg-7">
+    {% include "partials/resources.html" with resources=work_examples heading="See blind and partially sighted people at work" heading_id="work-heading" intro="Short films showing people in a wide range of jobs, and the skills and technology they use." %}
+  </div>
+  <div class="col-lg-5">
+    <section class="learn-more" aria-labelledby="more-heading">
+      <h2 id="more-heading" class="h4">Want to learn more?</h2>
+      <ul class="resource-list">
+        <li><a href="https://www.gov.uk/access-to-work">Access to Work on GOV.UK</a>: official information about practical and financial support.</li>
+        <li><a href="https://www.rnib.org.uk/">RNIB</a>: information about sight loss, and employment advice.</li>
+        <li><a href="https://www.guidedogs.org.uk/">Guide Dogs</a>: practical advice, including technology for people with sight loss.</li>
+      </ul>
+    </section>
+  </div>
 </div>
+
+{# --- 7. Closing reflection ------------------------------------------------------------ #}
+<section class="closing" aria-labelledby="closing-heading">
+  <h2 id="closing-heading" class="closing__title">A fairer opportunity starts with you.</h2>
+  <p>Blind and partially sighted candidates should have the opportunity to demonstrate their skills, experience and potential without being disadvantaged by assumptions about sight loss. By making small, thoughtful changes to recruitment practices, employers can help create a fairer experience for everyone.</p>
+
+  <div class="closing__note">
+    <label class="closing__label" for="one-change">What is one change you could make to your recruitment process today? <span class="closing__optional">(optional)</span></label>
+    <p class="closing__hint" id="one-change-hint">Just for you: this isn't saved or sent anywhere, so copy it somewhere if you'd like to keep it. Please don't include anyone's personal details.</p>
+    <textarea class="form-control closing__textarea" id="one-change" rows="3" aria-describedby="one-change-hint"></textarea>
+  </div>
+
+  <div class="thank-you-line">
+    <h3 class="h5">Thank you</h3>
+    <p class="mb-0">Taking a few minutes to learn helps make recruitment fairer. Still have a question? <a href="{% url 'assistant:chat_page' %}" data-open-chat>Ask the guide</a>.</p>
+  </div>
+
+  <div class="closing__actions">
+    <a class="btn btn-outline-primary btn-lg" href="{% url 'core:fair_recruitment' %}">Back to fair recruitment</a>
+    <a class="btn btn-primary btn-lg" href="{% url 'core:home' %}">Return to the start</a>
+  </div>
+</section>
+
+{% endwith %}
 {% endblock %}

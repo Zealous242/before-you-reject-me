@@ -1714,7 +1714,7 @@ html.theme-dark .site-header .navbar-toggler-icon { filter: invert(1); }
 /* ==========================================================================
    Common questions page (templates/core/concerns.html, body.page-concerns)
    Question cards open their answers in place (Bootstrap collapse); the
-   behaviour is in static/js/main.js, initQuestionCards().
+   behaviour is in static/js/main.js, initExploreCards().
 
    The parts are written as reusable components:
      .page-intro  page introduction with a small guide figure
@@ -1728,9 +1728,9 @@ html.theme-dark .site-header .navbar-toggler-icon { filter: invert(1); }
    is marked by a teal border, "Hide answer" and an upturned chevron, so it
    never relies on colour alone.
    ========================================================================== */
-:is(.page-concerns, .page-fair) main :is(h1, h2, h3) { font-family: var(--byrm-font-heading); letter-spacing: -0.01em; }
-:is(.page-concerns, .page-fair) .eyebrow { background: var(--byrm-accent-soft); color: var(--byrm-navy); }
-html.high-contrast :is(.page-concerns, .page-fair) .eyebrow { border: 2px solid var(--byrm-navy); }
+:is(.page-concerns, .page-fair, .page-next) main :is(h1, h2, h3) { font-family: var(--byrm-font-heading); letter-spacing: -0.01em; }
+:is(.page-concerns, .page-fair, .page-next) .eyebrow { background: var(--byrm-accent-soft); color: var(--byrm-navy); }
+html.high-contrast :is(.page-concerns, .page-fair, .page-next) .eyebrow { border: 2px solid var(--byrm-navy); }
 
 /* --- Amber button (on navy or white) --- */
 .btn-accent {
@@ -2166,4 +2166,203 @@ html.high-contrast .reflect-card__explored { border: 2px solid var(--byrm-on-chr
   .reflect-choice__input:checked + .reflect-choice__label { border-width: 4px; }
   .reflect-progress__mark, .reflect-card__num { border: 2px solid CanvasText; }
   .reflect-progress__item.is-explored .reflect-progress__mark { forced-color-adjust: none; background: Highlight; color: HighlightText; }
+}
+
+/* ==========================================================================
+   Next steps page (templates/core/next_steps.html, body.page-next)
+   Reuses .page-intro, .explore-meter, .step-cards and .resources. Behaviour:
+   initExploreCards() and initChecklist() in static/js/main.js; text:
+   core/actions.py.
+
+   States never rely on colour alone: an explored card gets "✓ Explored";
+   a ticked checklist item keeps the native tick and its label turns bold;
+   "More guidance" changes to "Hide guidance" with an upturned chevron.
+   ========================================================================== */
+.next-section { margin-top: clamp(2.25rem, 5vw, 3.25rem); }
+.next-section__title { font-size: clamp(1.5rem, 3vw, 2rem); font-weight: 800; margin-bottom: 0.5rem; }
+.next-section__intro { font-size: 1.1rem; max-width: 46rem; margin-bottom: 1.25rem; }
+.explore-meter__note { margin: 0.5rem 0 0; font-size: 0.95rem; }
+
+/* --- Action cards --- */
+.action-card {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  background: var(--byrm-white);
+  border: 2px solid var(--byrm-blue-soft);
+  border-top: 6px solid var(--byrm-blue);
+  border-radius: var(--byrm-radius);
+  padding: 1.25rem 1.25rem 1.5rem;
+  box-shadow: 0 2px 6px rgba(23, 61, 85, 0.06);
+}
+.action-card.is-open { border-color: var(--byrm-blue); box-shadow: 0 6px 16px rgba(23, 61, 85, 0.1); }
+.action-card__head { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; margin-bottom: 0.75rem; }
+.action-card__icon {
+  flex: 0 0 auto;
+  display: inline-grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 50%;
+  background: var(--byrm-accent-soft);
+  color: var(--byrm-navy);
+  font-size: 1.4rem;
+}
+.action-card__title { flex: 1 1 12rem; margin: 0; font-size: 1.35rem; font-weight: 800; line-height: 1.25; }
+.action-card__opened {
+  margin: 0;
+  padding: 0.1rem 0.65rem;
+  border-radius: 999px;
+  background: var(--byrm-chrome);
+  color: var(--byrm-on-chrome);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+.action-card__summary { font-weight: 600; }
+.action-card__list { padding-left: 1.25rem; margin-bottom: 1.25rem; }
+.action-card__list li { margin-bottom: 0.4rem; }
+.action-card__list li::marker { color: var(--byrm-blue-dark); }
+.action-card__toggle { align-self: flex-start; margin-top: auto; display: inline-flex; align-items: center; gap: 0.6rem; min-height: 2.75rem; font-weight: 700; }
+.action-card__toggle-hide { display: none; }
+.action-card__toggle[aria-expanded="true"] .action-card__toggle-show { display: none; }
+.action-card__toggle[aria-expanded="true"] .action-card__toggle-hide { display: inline; }
+.action-card__toggle[aria-expanded="true"] .question-card__chevron { transform: translateY(0.15rem) rotate(-135deg); }
+.action-card__more > :first-child { margin-top: 1.25rem; padding-top: 1.25rem; border-top: 2px dashed var(--byrm-blue-soft); }
+.action-card__actions { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+.action-card__actions .btn { min-height: 2.75rem; display: inline-flex; align-items: center; }
+html:not(.js) .action-card__more.collapse { display: block; }
+html:not(.js) :is(.action-card__toggle, .page-next .explore-meter, [data-close-answer]) { display: none; }
+
+/* --- Checklist --- */
+.checklist {
+  background: var(--byrm-white);
+  border: 2px solid var(--byrm-blue-soft);
+  border-left: 8px solid var(--byrm-brand-amber);
+  border-radius: 1.25rem;
+  padding: clamp(1.25rem, 3vw, 2rem);
+}
+.checklist__head { display: flex; gap: 1rem; align-items: flex-start; margin-bottom: 1rem; }
+.checklist__head p { max-width: 46rem; }
+.checklist__icon {
+  flex: 0 0 auto;
+  display: inline-grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 50%;
+  background: var(--byrm-blue-pale);
+  color: var(--byrm-blue-dark);
+  font-size: 1.4rem;
+}
+.checklist__progress { font-weight: 700; margin-bottom: 0.75rem; }
+.checklist__fieldset { border: 0; margin: 0 0 1rem; padding: 0; min-width: 0; }
+.checklist__list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.5rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 24rem), 1fr)); }
+.checklist__item { position: relative; }
+.checklist__input {
+  position: absolute;
+  left: 1rem;
+  top: 0.95rem;
+  width: 1.35rem;
+  height: 1.35rem;
+  margin: 0;
+  accent-color: var(--byrm-blue);
+}
+.checklist__label {
+  display: block;
+  min-height: 3.1rem;
+  height: 100%;
+  padding: 0.7rem 1rem 0.7rem 3.1rem;
+  border: 2px solid var(--byrm-blue-soft);
+  border-radius: 0.75rem;
+  cursor: pointer;
+}
+.checklist__label:hover { border-color: var(--byrm-blue); }
+.checklist__input:checked + .checklist__label { border-color: var(--byrm-blue); background: var(--byrm-surface-alt); font-weight: 700; }
+.checklist__input:focus-visible { outline: none; box-shadow: none !important; }
+.checklist__input:focus-visible + .checklist__label { outline: 3px solid var(--byrm-focus); outline-offset: 2px; box-shadow: 0 0 0 6px var(--byrm-navy); }
+[data-checklist-clear] { min-height: 2.75rem; }
+html:not(.js) :is(.checklist__progress, [data-checklist-clear]) { display: none; }
+
+/* --- Ask the guide --- */
+.ask-guide {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1.25rem 2rem;
+  margin-top: clamp(2.25rem, 5vw, 3.25rem);
+  padding: clamp(1.25rem, 3vw, 2rem);
+  background: var(--byrm-surface-alt);
+  border: 2px solid var(--byrm-blue);
+  border-radius: 1.25rem;
+}
+.ask-guide__image {
+  width: 5.5rem;
+  height: 5.5rem;
+  border-radius: 50%;
+  border: 5px solid var(--byrm-accent);
+  background: var(--byrm-white);
+  padding: 0.3rem;
+}
+.ask-guide__text { flex: 1 1 22rem; min-width: 0; }
+.ask-guide__button { min-height: 3.25rem; display: inline-flex; align-items: center; }
+
+/* --- Keep learning --- */
+.page-next .resources { max-width: none; height: 100%; margin-top: 0; }
+.learn-more {
+  height: 100%;
+  background: var(--byrm-white);
+  border: 2px solid var(--byrm-blue-soft);
+  border-radius: var(--byrm-radius);
+  padding: 1.5rem;
+}
+
+/* --- Closing reflection --- */
+.closing {
+  margin-top: clamp(2.5rem, 6vw, 4rem);
+  padding: clamp(1.5rem, 4vw, 2.75rem);
+  background: var(--byrm-chrome);
+  color: var(--byrm-on-chrome);
+  border-left: 10px solid var(--byrm-brand-amber);
+  border-radius: 1.5rem;
+}
+.closing__title { color: var(--byrm-on-chrome); font-size: clamp(1.7rem, 3.4vw, 2.3rem); font-weight: 800; }
+.closing > p { max-width: 48rem; font-size: 1.1rem; }
+.closing__note { max-width: 44rem; margin: 1.5rem 0; }
+.closing__label { display: block; font-weight: 800; font-size: 1.15rem; margin-bottom: 0.25rem; }
+.closing__optional { font-weight: 400; }
+.closing__hint { margin-bottom: 0.5rem; }
+.closing__textarea { border: 2px solid var(--byrm-on-chrome); }
+.thank-you-line { max-width: 48rem; padding-top: 1.25rem; border-top: 1px solid rgba(255, 255, 255, 0.35); }
+.thank-you-line h3 { color: var(--byrm-on-chrome); }
+.closing a:not(.btn) { color: var(--byrm-on-chrome); font-weight: 700; text-decoration: underline; }
+.closing__actions { display: flex; flex-wrap: wrap; gap: 0.75rem 1rem; margin-top: 1.5rem; }
+/* Buttons on the navy panel: amber primary, white outline secondary */
+.closing .btn-primary {
+  --bs-btn-bg: var(--byrm-brand-amber); --bs-btn-border-color: var(--byrm-brand-amber); --bs-btn-color: var(--byrm-brand-navy);
+  --bs-btn-hover-bg: #f7cd96; --bs-btn-hover-border-color: #f7cd96; --bs-btn-hover-color: var(--byrm-brand-navy);
+  --bs-btn-active-bg: #f7cd96; --bs-btn-active-color: var(--byrm-brand-navy);
+  font-weight: 700;
+}
+.closing .btn-outline-primary {
+  --bs-btn-color: var(--byrm-on-chrome); --bs-btn-border-color: var(--byrm-on-chrome); --bs-btn-bg: transparent;
+  --bs-btn-hover-bg: var(--byrm-on-chrome); --bs-btn-hover-color: var(--byrm-chrome); --bs-btn-hover-border-color: var(--byrm-on-chrome);
+  --bs-btn-active-bg: var(--byrm-on-chrome); --bs-btn-active-color: var(--byrm-chrome);
+}
+.closing .btn { min-height: 3.25rem; display: inline-flex; align-items: center; }
+@media (max-width: 575.98px) {
+  .action-card__toggle, .action-card__actions .btn, .ask-guide__button, .closing__actions .btn, [data-checklist-clear] { width: 100%; justify-content: center; }
+}
+
+/* --- High contrast and forced colours --- */
+html.high-contrast :is(.action-card, .checklist, .checklist__label, .ask-guide, .learn-more) { border-color: var(--byrm-navy); box-shadow: none; }
+html.high-contrast .action-card.is-open { border-top-width: 10px; }
+html.high-contrast :is(.action-card__icon, .checklist__icon) { background: var(--byrm-white); color: var(--byrm-navy); border: 2px solid var(--byrm-navy); }
+html.high-contrast .action-card__opened { border: 2px solid var(--byrm-on-chrome); }
+html.high-contrast .checklist__input:checked + .checklist__label { border-width: 4px; }
+html.high-contrast :is(.closing, .ask-guide) { border: 3px solid var(--byrm-navy); }
+html.high-contrast .closing { border-color: var(--byrm-on-chrome); }
+html.high-contrast .closing .btn-primary { --bs-btn-bg: #ffffff; --bs-btn-border-color: #ffffff; --bs-btn-color: #000000; --bs-btn-hover-bg: #ffffff; --bs-btn-hover-color: #000000; }
+@media (forced-colors: active) {
+  .action-card, .checklist, .checklist__label, .ask-guide, .learn-more, .closing { border: 2px solid CanvasText; }
+  .checklist__input:checked + .checklist__label { border-width: 4px; }
 }

@@ -1,6 +1,7 @@
 from django.db.models import F
 from django.shortcuts import get_object_or_404, redirect, render
 
+from .actions import INCLUSIVE_ACTIONS, RECRUITMENT_CHECKLIST
 from .forms import CreateLinkForm
 from .models import CandidateLink, Concern, GuideCharacter, Resource
 from .reflection import REFLECTIONS
@@ -72,8 +73,11 @@ def fair_recruitment(request):
 
 
 def next_steps(request):
+    """Practical actions, a checklist and resources (content in core/actions.py)."""
     context = {
         "work_examples": Resource.objects.filter(is_published=True, show_on_next_steps=True),
+        "actions": INCLUSIVE_ACTIONS,
+        "checklist": RECRUITMENT_CHECKLIST,
     }
     return render(request, "core/next_steps.html", context)
 
